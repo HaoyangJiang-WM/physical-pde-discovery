@@ -7,7 +7,7 @@ This repository answers that with one noise model. The model fixes how the equat
 - **Active E-SINDy** (Fasel et al. 2022): ensemble variance.
 - ***How Low Can You Go?***: D-optimal design.
 
-Slides (25 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
+Slides (26 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
 
 ## The idea in one formula
 
