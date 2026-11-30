@@ -158,6 +158,8 @@ An arm is written `identification+acquisition` and parsed by `run_trial` in `src
 | | `esindy_wb` | whitening + ARD inside the ensemble (variant for collinear libraries) |
 | | `sbl` / `wsbl` | Bayesian SINDy (sparse Bayesian learning) / with our whitening |
 | | `wsindy` / `msindy` | Weak SINDy / Modified SINDy (trajectories only) |
+| | `jukf` | joint state-parameter unscented Kalman filter with sequential thresholding (trajectories only) |
+| | `esindy_wts` | ours + UKF/RTS smoother front end (trajectories only; tested, not adopted) |
 | acquisition | `variance` / `dopt` / `iopt` / `random` | section 5; `iopt` is ours |
 
 - `esindy+variance` is the published Active E-SINDy, and `esindy+dopt` is the D-optimal of *How Low Can You Go?*.

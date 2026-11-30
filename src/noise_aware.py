@@ -219,6 +219,8 @@ def identify(rows, rng, lam, weighted, test, block=1, passes=3, solver="stlsq"):
         for _ in range(passes if weighted and dA is not None else 1):
             S, xi, ens = esindy(Aw.reshape(-1, A.shape[-1]), bw.ravel(), rng, lam, test, solver=solver)
             e = dict(c=c, support=S, xi=xi, ensemble=ens, A=Aw.reshape(-1, A.shape[-1]))
+            res = bw.ravel() - e["A"][:, S] @ xi
+            e["s2"] = float(res @ res / max(len(res) - len(S), 1))          # with whitened rows: estimate of sigma^2
             if not weighted:
                 break
             Aw, bw = whiten(A, B[..., c], dA, None if dB is None else dB[..., c, :], e)

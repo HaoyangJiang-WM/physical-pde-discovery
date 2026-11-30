@@ -83,7 +83,9 @@ def init_odeformer(pkg, weights):
     pathlib.PosixPath = pathlib.WindowsPath                 # checkpoint was saved on Linux
     torch.set_num_threads(4)
     from odeformer.model import SymbolicTransformerRegressor
-    model = torch.load(weights, weights_only=False, map_location="cpu")
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    model = torch.load(weights, weights_only=False, map_location=dev)
+    model.device = dev
     reg = SymbolicTransformerRegressor(model=model, from_pretrained=False)
     reg.set_model_args({"beam_size": 50, "beam_type": "sampling", "beam_temperature": 0.1})
     _REG["reg"] = reg

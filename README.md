@@ -7,7 +7,7 @@ This repository answers that with one noise model. The model fixes how the equat
 - **Active E-SINDy** (Fasel et al. 2022): ensemble variance.
 - ***How Low Can You Go?***: D-optimal design.
 
-Slides (24 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
+Slides (25 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
 
 ## The idea in one formula
 
@@ -38,6 +38,18 @@ Settings are all special cases of the same formula:
 | trajectories (integral form) | ±1 at window ends minus quadrature weights × `∇f`; one trajectory is one correlated block | ensemble variance (see limits) |
 | PDE (noise on `u_t` only) | constant, so weights are 1 | I-optimal |
 | network dynamics (graph known) | 10×10 per snapshot, sparse along the edges | I-optimal |
+
+## A time-series and state-estimation view
+
+A trajectory experiment is a state-space model: `x_{k+1} = F(x_k; ξ) + w_k`, `y_k = x_k + v_k`. The noise formula above is the linearised measurement model of an extended Kalman filter, applied to the regression residual instead of the state. Whitening with `σ²JJᵀ` marginalises the state noise to first order; it never conditions on an estimate of the state.
+
+Three experiments place the method next to standard time-series tools (details in [docs/RESULTS.md](docs/RESULTS.md), sections 11–12):
+
+| Question | Result |
+|---|---|
+| **Classical joint state-parameter estimation.** An unscented Kalman filter on the augmented state `[x, coefficients]` with sequential thresholding (`jukf`), 8 trajectory configurations | mean recovery 28.2 passive, 43.5 with our active selection; ours 61.1. Ours is better in 6 of 8 and tied in 2. Our acquisition improves the joint UKF in 7 of 8 |
+| **Smoothing as a front end.** UKF + Rauch–Tung–Striebel smoother with process noise from the E-SINDy ensemble; regression rows rebuilt from smoothed states with the smoother's joint covariance (`esindy_wts`) | the smoother is calibrated (state RMSE 1.59 → 0.50 on Lorenz, predicted sd 0.51), but structure recovery does not improve: 7 ties and 1 loss (Lorenz 10%: 12.8 vs 26.2). Smoothing with the current model pulls the states toward its false terms. **Not adopted** |
+| **Transformer proposes, probabilistic model verifies.** A pretrained ODEFormer returns a beam of 10 candidates; each is scored with the likelihood of our noise model (whitened BIC) | ODEFormer's top candidate is exactly right in 10.9% of 384 trajectories. When the truth is in its beam (75 cases), our score picks it in 72. Our identification alone: 45.6%; choosing among ours plus the beam: **51.3%** (+5.7 ± 1.5) |
 
 ## One run, step by step
 
@@ -150,8 +162,10 @@ python src/slide_figs.py
 | `src/domains.py` | general function library; 11 biology, chemistry and materials models |
 | `src/expand.py` | protocol where experiments may leave the initial range |
 | `src/graphs.py` | network-dynamics protocol: graph library with exact gradients, snapshot experiments |
-| `src/baselines.py` | Weak SINDy, Bayesian SINDy (SBL) and Modified SINDy, re-implemented from the papers |
+| `src/baselines.py` | Weak SINDy, Bayesian SINDy (SBL) and Modified SINDy, re-implemented from the papers; joint state-parameter UKF |
+| `src/state_estimation.py` | unscented Kalman filter and RTS smoother for the trajectory setting; rows rebuilt from smoothed states |
 | `src/compare_pretrained.py` | passive comparison with the pretrained ODEFormer |
+| `src/generate_verify.py` | ODEFormer beam candidates scored by the whitened BIC of our noise model |
 | `src/report.py`, `src/plot.py`, `src/noise_explain.py`, `src/process_fig.py`, `src/slide_figs.py` | tables and figures (`slide_figs.py` draws the slide figures) |
 | `slides/` | the slide deck as PDF |
 | `results/` | raw results (`*.json`) and printed summaries (`*.txt`) |
@@ -167,5 +181,6 @@ python src/slide_figs.py
 - S. Zhang, G. Lin. Robust data-driven discovery of governing physical laws with error bars. *Proc. R. Soc. A* 474 (2018).
 - K. Kaheman, S. L. Brunton, J. N. Kutz. Automatic differentiation to simultaneously identify nonlinear dynamics and extract noise probability distributions. *Mach. Learn.: Sci. Technol.* 3 (2022).
 - S. d'Ascoli et al. ODEFormer. *ICLR* (2024).
+- S. Särkkä. Unscented Rauch–Tung–Striebel smoother. *IEEE Trans. Autom. Control* 53 (2008).
 
 This is a research prototype on synthetic benchmarks, not a peer-reviewed result.

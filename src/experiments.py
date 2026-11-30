@@ -33,6 +33,7 @@ from scipy.stats import qmc
 
 import baselines as bl
 import noise_aware as na
+import state_estimation as se
 
 ODE_ARMS = ["esindy+variance", "esindy+dopt", "esindy+random", "esindy_w+random", "esindy_t+random",
             "esindy_wt+random", "esindy_wt+variance", "esindy_wt+iopt"]
@@ -126,6 +127,16 @@ class Trajectories:
         self.free[i] = False
         return self._measure(self.actions[i])
 
+    # --- with the state estimator (flag s): rows from UKF/RTS-smoothed states, noise model = smoother covariance
+    def smoothed(self, eqs, sigma2):
+        return na.flat(se.smoothed_rows(self.lib, eqs, np.stack(self.Ys), sigma2, self.sim, self.dt, self.window))
+
+    def smoothed_candidates(self, eqs, sigma2):
+        idx = np.nonzero(self.free)[0]
+        C, _ = se.models(eqs, self.C.shape)
+        Y = na.simulate(self.lib, C, self.actions[idx], **self.sim)      # predicted record; its smoother covariance needs no data
+        return se.smoothed_rows(self.lib, eqs, Y, sigma2, self.sim, self.dt, self.window), idx
+
 
 def etdrk4(u0, L, k, dt, n_steps, every):
     """u_t = L u - (u^2/2)_x, pseudo-spectral ETDRK4 (Kassam & Trefethen 2005)."""
@@ -211,7 +222,7 @@ def run_trial(args):
     env = np.random.default_rng([seed, 0])                    # shared by all arms
     rng = np.random.default_rng([seed, zlib.crc32(arm.encode())])
     prob = PROTOCOLS[protocol](env, system, noise)
-    baseline = ident in ("wsindy", "sbl", "wsbl", "msindy")     # literature identifiers (baselines.py)
+    baseline = ident in ("wsindy", "sbl", "wsbl", "msindy", "jukf")     # literature identifiers (baselines.py)
     if protocol == "traj":      # whitening makes the shortest window optimal; unweighted rows need a long one
         prob.window = 1 if ("w" in flags or baseline) else 5
         prob.block = prob.n_points - prob.window
@@ -226,6 +237,10 @@ def run_trial(args):
             eqs = (bl.identify(ident, rows, prob, rng) if baseline else
                    na.identify(rows, rng, prob.lam, "w" in flags, "t" in flags, prob.block,
                                solver="ard" if "b" in flags else "stlsq"))
+        smooth = eqs is not None and "s" in flags and protocol == "traj"
+        if smooth:                                 # E-step with the current model, then identify again
+            s2 = se.noise_variance(eqs)
+            eqs = na.identify(prob.smoothed(eqs, s2), rng, prob.lam, True, "t" in flags, prob.block)
         if step in checks:
             mask = np.zeros_like(prob.truth)
             for e in eqs:
@@ -234,7 +249,7 @@ def run_trial(args):
                             extra=int((mask & ~prob.truth).sum()), missing=int((~mask & prob.truth).sum())))
         if step == prob.n_steps:
             break
-        cand, idx = prob.candidates(eqs)
+        cand, idx = prob.smoothed_candidates(eqs, s2) if smooth else prob.candidates(eqs)
         score = (na.variance_score(eqs, cand) if acq == "variance" else
                  na.prediction_score(eqs, cand) if acq == "iopt" else
                  na.dopt_score(eqs, cand) if acq == "dopt" else rng.random(len(idx)))

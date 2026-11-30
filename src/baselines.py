@@ -9,6 +9,8 @@ experiment loop (only the identifier changes; the acquisition gets their coeffic
   msindy  Modified SINDy (Kaheman, Brunton & Kutz 2022): coefficients and the noise on every
           measured state are optimised together (derivative loss + multi-step simulation
           loss), with sequential thresholding.                                        trajectories only
+  jukf    Joint state-parameter estimation: unscented Kalman filter on the augmented state
+          [x, coefficients], with sequential thresholding.                            trajectories only
 
 All use the same library and lambda = 0.2 as E-SINDy, and no ground truth.
 """
@@ -142,6 +144,65 @@ def msindy(lib, Ys, dt, sim, lam, C0, iters=300, cycles=4, q=3):
     return (Xi * mask).detach().numpy()
 
 
+# ------------------------------------------- joint state-parameter estimation (UKF)
+def joint_ukf(lib, Ys, dt, sim, lam, sweeps=2, max_rounds=8):
+    """Classical dual estimation: an unscented Kalman filter on the augmented state [x, theta]
+    (theta = the active library coefficients, static), run over all trajectories; the state is
+    re-initialised at each trajectory, the parameters carry over.  Sparsity by sequential
+    thresholding at lambda, as in SINDy: filter, drop |theta| < lambda, filter again.
+    Initial theta and the noise variance come from least squares on the integral rows."""
+    import state_estimation as se
+    Y = np.stack(Ys)
+    E, n, d = Y.shape
+    A, B, _, _ = na.flat(na.integral_rows(lib, Y, dt, 1))
+    C = np.stack([np.linalg.lstsq(A, B[:, c], rcond=None)[0] for c in range(d)], 1)
+    sigma2 = max(float(np.mean((B - A @ C) ** 2)) / 2, 1e-300)        # a window-1 row carries two measurements
+    active = np.ones(C.shape, bool)
+    for _ in range(max_rounds):
+        ii, cc = np.nonzero(active)
+        k = len(ii)
+        if not k:
+            break
+        th = np.zeros(k)
+        for c in range(d):
+            S = np.nonzero(active[:, c])[0]
+            if len(S):
+                th[cc == c] = np.linalg.lstsq(A[:, S], B[:, c], rcond=None)[0]
+        Pth = np.diag((0.5 * np.abs(th) + lam) ** 2)
+        N = d + k
+        w = np.r_[1.0, np.full(2 * N, 0.5)] / (N + 1.0)
+        R, H = sigma2 * np.eye(d), np.eye(d, N)
+        try:
+            for _ in range(sweeps):
+                for e in range(E):
+                    m = np.r_[Y[e, 0], th]
+                    P = np.zeros((N, N)); P[:d, :d] = R; P[d:, d:] = Pth
+                    for t in range(n - 1):
+                        L = np.linalg.cholesky(P + 1e-9 * sigma2 * np.eye(N)) * np.sqrt(N + 1.0)
+                        Z = np.concatenate([m[None], m + L.T, m - L.T])
+                        Cs = np.zeros((len(Z),) + C.shape); Cs[:, ii, cc] = Z[:, d:]
+                        Zp = Z.copy(); Zp[:, :d] = se.flow(lib, Cs, Z[:, :d], sim)
+                        mp = w @ Zp
+                        dZ = Zp - mp
+                        Pp = (w[:, None] * dZ).T @ dZ + 1e-9 * sigma2 * np.eye(N)
+                        K = Pp @ H.T @ np.linalg.inv(H @ Pp @ H.T + R)
+                        m = mp + K @ (Y[e, t + 1] - mp[:d])
+                        P = (np.eye(N) - K @ H) @ Pp @ (np.eye(N) - K @ H).T + K @ R @ K.T
+                    th, Pth = m[d:], P[d:, d:]
+                    if not np.isfinite(th).all():
+                        raise np.linalg.LinAlgError
+        except np.linalg.LinAlgError:                                  # filter diverged: keep the least-squares values
+            pass
+        C = np.zeros(C.shape); C[ii, cc] = th
+        small = active & (np.abs(C) < lam)
+        if not small.any():
+            break
+        active &= ~small
+        C[~active] = 0.0
+    C[~active] = 0.0
+    return C
+
+
 # ---------------------------------------------------------------- shared plumbing
 def as_eqs(rows, C, block):
     """Coefficients -> the per-equation dicts the acquisition scores use (rows whitened at C)."""
@@ -167,6 +228,8 @@ def identify(name, rows, prob, rng):
         Ys = prob.Ys
         if name == "wsindy":
             C = wsindy(prob.lib, Ys, prob.dt, d)
+        elif name == "jukf":
+            C = joint_ukf(prob.lib, Ys, prob.dt, prob.sim, prob.lam)
         else:
             C0 = np.stack([np.linalg.lstsq(A, B[:, c], rcond=None)[0] for c in range(d)], 1)
             C = msindy(prob.lib, Ys, prob.dt, prob.sim, prob.lam, C0)

@@ -313,3 +313,69 @@ Noisy features also shrink the coefficients. In the point setting, with 100 rand
 | 20% | 0.935–0.959 |
 
 This does not cause structural errors. Second-order debiasing brings the ratio back to 1.00–1.01, but increases the variance, so the coefficient error does not improve. It is not part of the method.
+
+## 11. Probabilistic state estimation in the trajectory setting
+
+A trajectory experiment is the state-space model `x_{k+1} = F(x_k; ξ) + w_k`, `y_k = x_k + v_k`. Code: `src/state_estimation.py`, `joint_ukf` in `src/baselines.py`. Results: `results/state_estimation.json`, 32 seeds, 8 configurations, mean recovery over the acquisition curve.
+
+| System | Noise | Joint UKF + random | Joint UKF + active | Ours + smoother | **Ours** |
+|---|---|---|---|---|---|
+| Lorenz | 5% | 7.8 | 15.0 | 50.0 | **55.6** |
+| Lorenz | 10% | 1.9 | 2.5 | 12.8 | **26.2** |
+| Van der Pol | 5% | 63.4 | 72.5 | **73.1** | 72.2 |
+| Van der Pol | 10% | 46.9 | 61.6 | 63.1 | **63.7** |
+| Hopf | 5% | 42.5 | 60.0 | 68.8 | **69.7** |
+| Hopf | 10% | 18.8 | 38.8 | **60.6** | **60.6** |
+| Lotka–Volterra | 5% | 33.4 | 53.8 | **74.1** | **74.1** |
+| Lotka–Volterra | 10% | 11.2 | 43.8 | 64.4 | **66.6** |
+| **mean** | | 28.2 | 43.5 | 58.4 | **61.1** |
+| ours: better / tie / worse | | 8/0/0 | 6/2/0 | 1/7/0 | |
+
+"Ours" is `esindy_wt+variance`. "Ours + smoother" is `esindy_wts+variance`. "Joint UKF + active" uses our I-optimal acquisition.
+
+**Joint UKF baseline.** An unscented Kalman filter runs on the augmented state `[x, θ]`, where θ holds the active library coefficients. The state is reset at each trajectory and the parameters carry over. Sparsity comes from sequential thresholding at λ. It keeps many more false terms than our method. Our active selection helps it in 7 of 8 configurations.
+
+**Smoother front end.** The filter is an unscented Kalman filter and the smoother is the unscented Rauch–Tung–Striebel smoother.
+
+- *Process noise* is not tuned: `Q_k` is the spread of the one-step predictions of the E-SINDy ensemble members.
+- *Measurement noise* `σ²` is estimated from the whitened regression residuals.
+- *Rows* are rebuilt from the smoothed states, and their noise model becomes `J Σ Jᵀ`, with Σ the smoother's joint covariance over the trajectory.
+- *Candidates* get the covariance the smoother would have along their predicted trajectory; this needs no data.
+
+With the true model the smoother is calibrated: on Lorenz at 10% noise the state RMSE drops from 1.59 to 0.50, and the predicted sd is 0.51.
+
+It does not improve structure recovery. Seven configurations tie, and Lorenz 10% is worse (12.8 vs 26.2). The smoother conditions on the current model, which early in a run still contains false terms. The smoothed states move toward that model, so the false terms become harder to remove: the mean number of extra terms on Lorenz rises from 7.2 to 7.8 at 5% and from 7.9 to 8.9 at 10% (16-seed pilot). Whitening avoids this, because it marginalises the state noise instead of conditioning on a state estimate. The smoother is therefore not part of the method.
+
+With I-optimal acquisition the smoother version (`esindy_wts+iopt`, mean 53.9) also stays below ours: better in none, worse in 5.
+
+## 12. Transformer proposes, probabilistic model verifies
+
+Code: `src/generate_verify.py`. Results: `results/generate_verify.json`. The setting is passive: one 100-sample noisy trajectory per seed, 6 systems × 5, 10% noise × 32 seeds = 384 trajectories. The pretrained ODEFormer (official weights, beam size 50, no tuning) returns its 10 best candidates. For each equation, every candidate structure is scored with the Gaussian likelihood of our noise model:
+
+```
+BIC(S) = n log(RSS_w / n) + log det(J Jᵀ) + |S| log n        rows whitened at the fit on S
+```
+
+Exact structure (%):
+
+| System | Noise | Our identification | ODEFormer top-1 | Truth in beam | Beam, picked by our BIC | Ours + beam, picked by our BIC |
+|---|---|---|---|---|---|---|
+| Lorenz | 5% | 37.5 | 0.0 | 0.0 | 0.0 | 37.5 |
+| Lorenz | 10% | 0.0 | 0.0 | 0.0 | 0.0 | 6.2 |
+| Chen | 5% | 37.5 | 0.0 | 0.0 | 0.0 | 34.4 |
+| Chen | 10% | 9.4 | 0.0 | 0.0 | 0.0 | 9.4 |
+| Van der Pol | 5% | 100.0 | 12.5 | 43.8 | 37.5 | 93.8 |
+| Van der Pol | 10% | 93.8 | 9.4 | 31.2 | 28.1 | 90.6 |
+| Duffing | 5% | 56.2 | 6.2 | 15.6 | 15.6 | 62.5 |
+| Duffing | 10% | 34.4 | 0.0 | 6.2 | 6.2 | 46.9 |
+| Hopf | 5% | 59.4 | 0.0 | 0.0 | 0.0 | 50.0 |
+| Hopf | 10% | 3.1 | 0.0 | 0.0 | 0.0 | 3.1 |
+| Lotka–Volterra | 5% | 65.6 | 65.6 | 78.1 | 78.1 | 96.9 |
+| Lotka–Volterra | 10% | 50.0 | 37.5 | 59.4 | 59.4 | 84.4 |
+| **mean** | | 45.6 | 10.9 | 19.5 | 18.8 | **51.3** |
+
+- **Verification works.** The truth is in the beam in 75 of 384 trajectories. ODEFormer ranks it first in 42 of them; our score picks it in 72.
+- **The combination helps on average.** Choosing among our structure plus the beam gives 51.3% against 45.6% for ours alone (paired +5.7 ± 1.5; 29 trajectories gained, 7 lost). The gain is on Lotka–Volterra and Duffing.
+- **It can also hurt.** Van der Pol and Hopf 5% lose 3–9 points: the BIC sometimes prefers a beam candidate over our correct structure, because it has no minimum-effect threshold.
+- **Three-dimensional systems get nothing from the beam.** ODEFormer never proposes the true Lorenz, Chen or Hopf structure.
+- **Run-to-run variation.** ODEFormer's beam sampling is unseeded. Its top-1 on Lotka–Volterra is 65.6 / 37.5 here, against 28.1 / 25.0 in the earlier run of section 8, which ran on CPU. We have not found the cause of a difference this large.
