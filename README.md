@@ -51,6 +51,14 @@ Three experiments place the method next to standard time-series tools (details i
 | **Smoothing as a front end.** UKF + Rauch–Tung–Striebel smoother with process noise from the E-SINDy ensemble; regression rows rebuilt from smoothed states with the smoother's joint covariance (`esindy_wts`) | the smoother is calibrated (state RMSE 1.59 → 0.50 on Lorenz, predicted sd 0.51), but structure recovery does not improve: 7 ties and 1 loss (Lorenz 10%: 12.8 vs 26.2). Smoothing with the current model pulls the states toward its false terms. **Not adopted** |
 | **Transformer proposes, probabilistic model verifies.** A pretrained ODEFormer returns a beam of 10 candidates; each is scored with the likelihood of our noise model (whitened BIC) | ODEFormer's top candidate is exactly right in 10.9% of 384 trajectories. When the truth is in its beam (75 cases), our score picks it in 72. Our identification alone: 45.6%; choosing among ours plus the beam: **51.3%** (+5.7 ± 1.5) |
 
+## Not specific to SINDy
+
+The same test was run with a different proposer: a genetic-programming symbolic regressor whose Pareto front is the committee (query-by-committee, as in Haut et al. 2023), with no SINDy and no fixed library. See [docs/RESULTS.md](docs/RESULTS.md), section 13.
+
+- Committee disagreement picks points with 1.5–1.9× the average noise, 79–98% of them at the edge of the box, and is worse than random sampling in all 8 configurations.
+- I-optimal design on the committee's genes, with whitened rows and a noise-weighted fit, beats disagreement in 8 of 8 and random in 6 of 8 (2 ties).
+- Simply dividing the disagreement by the local noise does not fix it.
+
 ## One run, step by step
 
 The run uses Selkov glycolysis at 5% state noise. Twenty initial points come from a limited range, and later experiments may leave it.
@@ -166,6 +174,7 @@ python src/slide_figs.py
 | `src/state_estimation.py` | unscented Kalman filter and RTS smoother for the trajectory setting; rows rebuilt from smoothed states |
 | `src/compare_pretrained.py` | passive comparison with the pretrained ODEFormer |
 | `src/generate_verify.py` | ODEFormer beam candidates scored by the whitened BIC of our noise model |
+| `src/pareto_committee.py` | the same diagnosis and fix on a different proposer: a genetic-programming Pareto committee |
 | `src/report.py`, `src/plot.py`, `src/noise_explain.py`, `src/process_fig.py`, `src/slide_figs.py` | tables and figures (`slide_figs.py` draws the slide figures) |
 | `slides/` | the slide deck as PDF |
 | `results/` | raw results (`*.json`) and printed summaries (`*.txt`) |

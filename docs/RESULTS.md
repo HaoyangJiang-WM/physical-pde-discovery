@@ -379,3 +379,32 @@ Exact structure (%):
 - **It can also hurt.** Van der Pol and Hopf 5% lose 3–9 points: the BIC sometimes prefers a beam candidate over our correct structure, because it has no minimum-effect threshold.
 - **Three-dimensional systems get nothing from the beam.** ODEFormer never proposes the true Lorenz, Chen or Hopf structure.
 - **Run-to-run variation.** ODEFormer's beam sampling is unseeded. Its top-1 on Lotka–Volterra is 65.6 / 37.5 here, against 28.1 / 25.0 in the earlier run of section 8, which ran on CPU. We have not found the cause of a difference this large.
+
+## 13. Is the acquisition bias specific to E-SINDy? A Pareto-committee test
+
+Code: `src/pareto_committee.py`. Results: `results/pareto_committee.json`, `results/pareto_committee_iopt.json`.
+
+The proposer here is not SINDy. It is a multi-gene genetic-programming symbolic regressor with no fixed library. Its Pareto front (complexity against error) is the committee, as in query-by-committee active symbolic regression (Haut, Banzhaf & Punch 2023). The protocol is the point protocol: 20 noisy states, then one of 200 candidates per step up to 100 points. There are 4 systems × 10, 20% noise × 32 seeds.
+
+Prediction error (NMSE on 2000 clean test states, geometric mean over seeds) after 100 points:
+
+| System | Noise | Random | Committee disagreement | Disagreement ÷ noise, weighted fit | I-optimal, whitened | **I-optimal, whitened, weighted fit** |
+|---|---|---|---|---|---|---|
+| Lorenz | 10% | 4.7e-3 | 1.1e-2 | 1.0e-2 | 2.8e-3 | **1.8e-3** |
+| Lorenz | 20% | 1.9e-2 | 4.0e-2 | 3.4e-2 | 1.0e-2 | **9.2e-3** |
+| Van der Pol | 10% | 9.0e-3 | 1.7e-2 | 1.5e-2 | 4.9e-3 | **1.9e-3** |
+| Van der Pol | 20% | 3.3e-2 | 6.2e-2 | 4.1e-2 | 2.4e-2 | **1.4e-2** |
+| Hopf | 10% | 4.5e-3 | 1.1e-2 | 9.4e-3 | 3.2e-3 | **1.4e-3** |
+| Hopf | 20% | 1.7e-2 | 3.7e-2 | 2.5e-2 | 1.4e-2 | **6.7e-3** |
+| Lotka–Volterra | 10% | 1.4e-3 | 1.6e-2 | 1.5e-2 | 1.7e-3 | **1.2e-3** |
+| Lotka–Volterra | 20% | **7.0e-3** | 3.2e-2 | 3.6e-2 | 8.6e-3 | 8.2e-3 |
+| better / tie / worse than random | | | 0 / 0 / 8 | 0 / 1 / 7 | 4 / 4 / 0 | **6 / 2 / 0** |
+| better / tie / worse than disagreement | | 8 / 0 / 0 | | 4 / 4 / 0 | 8 / 0 / 0 | **8 / 0 / 0** |
+
+Comparisons are paired by seed on log NMSE, beyond 2 standard errors.
+
+- **The diagnosis carries over.** Committee disagreement chooses points with 1.5–1.9× the average local noise, and 79–98% of them lie at the edge of the box (random: 18–28%). It is worse than random sampling in all 8 configurations. Active E-SINDy on Lorenz gave 1.56× and 96%.
+- **Dividing the disagreement by the local noise is not enough.** It never reaches random, and on Hopf, without the weighted fit, it is worse than plain disagreement: the points collapse into the low-noise centre.
+- **The full method carries over.** I-optimal design on the union of the committee's genes, with rows whitened by `‖∇f̂‖` and the fit weighted by the same noise model, beats disagreement in all 8 configurations and random in 6, with 2 ties.
+- **Both parts matter here too.** Whitened acquisition alone beats random in 4 of 8; adding the weighted fit raises that to 6.
+- **Scope.** This genetic-programming regressor rarely recovers the exact structure (it keeps many extra terms), so the comparison is on prediction error and sampling location, not on exact recovery. The systems are polynomial and the genes are polynomial.
