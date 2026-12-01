@@ -156,6 +156,7 @@ An arm is written `identification+acquisition` and parsed by `run_trial` in `src
 |---|---|---|
 | identification | `esindy` | original E-SINDy |
 | | `esindy_w` / `esindy_t` / `esindy_wt` | + whitening / + significance test / both (ours) |
+| | `esindy_wtd` / `esindy_wtD` | ours + second-order correction of the features, with estimated / true σ² (point-type settings; tested, not adopted) |
 | | `esindy_wb` | whitening + ARD inside the ensemble (variant for collinear libraries) |
 | | `sbl` / `wsbl` | Bayesian SINDy (sparse Bayesian learning) / with our whitening |
 | | `wsindy` / `msindy` | Weak SINDy / Modified SINDy (trajectories only) |

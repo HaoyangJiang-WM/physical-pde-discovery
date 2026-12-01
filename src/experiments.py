@@ -84,7 +84,11 @@ class Points:
 
     def _measure(self, X):
         noisy = X + self.sigma * self.env.standard_normal(X.shape)
+        self.H = getattr(self, "H", []) + [na.laplacian(self.lib, noisy, 1e-3 * (self.hi - self.lo))]
         return self.lib(noisy), self.lib(X) @ self.C, self.lib.grad(noisy), None
+
+    def debiased(self, rows, sigma2):           # second-order correction: E a(x + e) = a(x) + sigma^2/2 * Laplacian a(x)
+        return (rows[0] - 0.5 * sigma2 * np.concatenate(self.H),) + tuple(rows[1:])
 
     def initial(self):
         return self._measure(self._states(self.n_init))
@@ -218,7 +222,7 @@ PROTOCOLS = dict(points=Points, traj=Trajectories, pde=PDEPoints)
 def run_trial(args):
     protocol, system, noise, arm, seed = args
     ident, acq = arm.split("+")
-    flags = ident.partition("_")[2]            # w: noise weights, t: significance test, b: ARD inside the ensemble
+    flags = ident.partition("_")[2]            # w: noise weights, t: significance test, b: ARD inside the ensemble, d: debiased features
     env = np.random.default_rng([seed, 0])                    # shared by all arms
     rng = np.random.default_rng([seed, zlib.crc32(arm.encode())])
     prob = PROTOCOLS[protocol](env, system, noise)
@@ -237,6 +241,12 @@ def run_trial(args):
             eqs = (bl.identify(ident, rows, prob, rng) if baseline else
                    na.identify(rows, rng, prob.lam, "w" in flags, "t" in flags, prob.block,
                                solver="ard" if "b" in flags else "stlsq"))
+        if eqs is not None and "d" in flags and hasattr(prob, "debiased"):   # one pass; sigma^2 from the whitened residuals
+            s2 = [e["s2_robust"] for e in eqs if len(e["support"])]
+            if s2:
+                eqs = na.identify(prob.debiased(rows, min(s2)), rng, prob.lam, True, "t" in flags, prob.block)
+        if eqs is not None and "D" in flags:                                # diagnostic only: the true sigma^2
+            eqs = na.identify(prob.debiased(rows, prob.sigma ** 2), rng, prob.lam, True, "t" in flags, prob.block)
         smooth = eqs is not None and "s" in flags and protocol == "traj"
         if smooth:                                 # E-step with the current model, then identify again
             s2 = se.noise_variance(eqs)

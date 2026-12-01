@@ -121,6 +121,13 @@ def whiten(A, b, dA, dB, e):
     return np.linalg.solve(L, A), None if b is None else np.linalg.solve(L, b[..., None])[..., 0]
 
 
+def laplacian(lib, X, h):
+    """Sum of the second derivatives of every library column with respect to the state, [..., p]
+    (central differences with steps h [d])."""
+    E, A0 = np.diag(h), lib(X)
+    return sum((lib(X + E[k]) - 2 * A0 + lib(X - E[k])) / h[k] ** 2 for k in range(len(h)))
+
+
 # --------------------------------------------------------- identification
 def stlsq(A, b, lam, test):
     """Sequential thresholding: drop every term with |xi| < lam.  With `test`,
@@ -221,6 +228,7 @@ def identify(rows, rng, lam, weighted, test, block=1, passes=3, solver="stlsq"):
             e = dict(c=c, support=S, xi=xi, ensemble=ens, A=Aw.reshape(-1, A.shape[-1]))
             res = bw.ravel() - e["A"][:, S] @ xi
             e["s2"] = float(res @ res / max(len(res) - len(S), 1))          # with whitened rows: estimate of sigma^2
+            e["s2_robust"] = float(np.median(res ** 2) / 0.4549)             # the same from the median (chi-square, 1 d.o.f.)
             if not weighted:
                 break
             Aw, bw = whiten(A, B[..., c], dA, None if dB is None else dB[..., c, :], e)

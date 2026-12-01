@@ -312,7 +312,7 @@ Noisy features also shrink the coefficients. In the point setting, with 100 rand
 | 10% | 0.983–0.991 |
 | 20% | 0.935–0.959 |
 
-This does not cause structural errors. Second-order debiasing brings the ratio back to 1.00–1.01, but increases the variance, so the coefficient error does not improve. It is not part of the method.
+With random sampling this does not cause structural errors. Second-order debiasing brings the ratio back to 1.00–1.01, but increases the variance, so the coefficient error does not improve. It is not part of the method. With active selection on curved libraries the second-order effects do cause extra terms; see section 14.
 
 ## 11. Probabilistic state estimation in the trajectory setting
 
@@ -474,7 +474,35 @@ The diagnostic repeats the experiment with noise that follows the first-order mo
 - **The cause is what the first-order noise model leaves out.** Noisy features also carry a second-order bias (section 10) and non-Gaussian, higher-order noise. The whitening corrects the variance only.
 - **Active selection exposes it.** Our acquisition puts 62–72% of its points within 5% of the box edge (random: 19%), where the features are large and curved. It also concentrates information, so standard errors shrink and the significance test accepts the bias as real terms. Random sampling has too little information for the test to see the bias.
 - The chosen points do not have more noise than the pool (ratio 0.62–1.13), so this is not the high-noise bias of ensemble variance.
-- This is a limit of the noise model, not of the criterion. A second-order correction of the features is the natural fix. It has not been done.
+- This is a limit of the noise model, not of the criterion. A second-order correction of the features was tried next; it removes only part of the loss.
+
+### Second-order correction of the features (tried, not adopted)
+
+Code: flag `d` in the identifier name (`esindy_wtd`), `laplacian` in `src/noise_aware.py`, `debiased` in `src/experiments.py`. Results: `results/debias_test.json`. 4 models × 5, 10% noise × 32 seeds.
+
+A noisy feature has the mean `a(x) + ½σ² Δa(x)`, so each row is replaced by `a(x̃) − ½σ̂² Δa(x̃)` and the identification is repeated once. `σ̂²` is the median-based variance of the whitened residuals, so nothing is tuned. The flag `D` uses the true `σ²` and is a diagnostic only.
+
+Mean recovery (%), random / our acquisition; the sign compares ours with random, paired by seed:
+
+| Model | Noise | No correction | Correction, estimated σ² | Correction, true σ² (diagnostic) |
+|---|---|---|---|---|
+| toggle | 5% | 69.4 / 46.9 (−) | 69.1 / 60.4 (=) | 69.4 / 57.6 (=) |
+| toggle | 10% | 48.3 / 28.5 (−) | 29.9 / 24.7 (=) | 34.0 / 29.2 (=) |
+| Allen–Cahn | 5% | 94.8 / 88.9 (−) | 92.0 / 87.8 (=) | 94.4 / 94.4 (=) |
+| Allen–Cahn | 10% | 78.5 / 63.2 (−) | 75.3 / 57.6 (−) | 81.9 / 53.8 (−) |
+| Selkov | 5% | 64.9 / 75.0 (=) | 56.6 / 74.3 (+) | 60.1 / 72.9 (=) |
+| Selkov | 10% | 16.3 / 6.6 (−) | 14.2 / 20.8 (=) | 17.7 / 20.1 (=) |
+| Brusselator | 5% | 74.3 / 79.9 (=) | 73.6 / 85.4 (+) | 78.1 / 80.6 (=) |
+| Brusselator | 10% | 33.0 / 40.6 (=) | 29.5 / 42.4 (+) | 22.9 / 38.9 (+) |
+| **mean** | | 59.9 / 53.7 | 55.0 / 56.7 | 57.3 / 55.9 |
+| ours against random: better / tie / worse | | 0 / 3 / 5 | 3 / 4 / 1 | 1 / 6 / 1 |
+
+- **The correction removes part of the loss.** With our acquisition the mean rises from 53.7 to 56.7, most on Selkov 10% (6.6 to 20.8) and toggle 5% (46.9 to 60.4). So the second-order bias is one real cause.
+- **It is not the whole cause.** Even with the true `σ²`, our acquisition still loses to random on Allen–Cahn 10%, whose library goes up to degree 5. Terms beyond second order remain.
+- **It hurts random sampling.** With random sampling the mean falls from 59.9 to 55.0 (toggle 10%: 48.3 to 29.9). The correction adds variance, as section 10 found, and random designs gain nothing in return.
+- **It is fragile.** With 20 points `σ̂²` is occasionally wrong by a factor of 15 to 1350. Michaelis–Menten was left out: its feature `S/(K+S)` has a pole next to the range, where the second derivative is up to 3×10⁵ times the feature and the expansion fails. Two earlier versions (mean-based `σ̂²`, two iterations) diverged.
+
+**Not adopted.** The gain is partial, it costs random sampling about 5 points, and it needs a library without poles. The loss to random on these models stays as a stated limit of the first-order noise model.
 
 ### Pivoted QR: a simpler form of the same score
 
