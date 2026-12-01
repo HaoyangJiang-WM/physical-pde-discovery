@@ -446,9 +446,35 @@ When the identifier does not whiten (`esindy`), a whitened acquisition whitens t
 - **Against the two published active criteria, our acquisition is better with either identifier.** With our identifier it is better in 33 and worse in 6 configurations against ensemble variance, and better in 39 and worse in 2 against D-optimal. With the E-SINDy identifier the counts are 29 / 16 and 29 / 7.
 - **The two published criteria are worse than random sampling in all four point-type settings, with either identifier.** Example, our identifier: 86.1 and 86.4 against 90.5 on points; 67.1 and 66.4 against 77.5 on graphs.
 - **Against random sampling the gain is small.** With our identifier: +2.9 on points, +2.5 on the widened range, +1.6 on graphs, and −1.9 on the domain models. With the E-SINDy identifier our acquisition only matches random (21 better, 13 worse): that identifier's errors are extra terms, which no choice of points removes.
-- **Domain models, original range: our acquisition loses to random in 6 configurations.** These are toggle (5, 10%), Allen–Cahn (5, 10%), Selkov 10% and Michaelis–Menten 10%, mostly libraries with nearly parallel columns. The cause has not been investigated. The two published criteria are lower still there.
+- **Domain models, original range: our acquisition loses to random in 6 configurations.** These are toggle (5, 10%), Allen–Cahn (5, 10%), Selkov 10% and Michaelis–Menten 10%. The cause is the second-order effect of state noise, which the first-order noise model omits (below). The two published criteria are lower still there.
 - **Trajectories: ensemble variance is the best acquisition** with either identifier (section 6). All three active criteria are far above random.
 - **PDE: the three active criteria are close**, and all are far above random.
+
+### Why selection loses to random on some domain models
+
+Code: `src/selection_diagnosis.py`. Results: `results/selection_diagnosis.json`. 8 configurations (the 6 losses and 2 wins as controls), 32 seeds, our identifier.
+
+The errors are extra terms, and they grow with the data. On toggle 5%, exact recovery with random sampling rises from 22% at 20 points to 91% at 100; with our acquisition it peaks near 60 points and falls to 44%, while the mean number of extra terms rises to 1.84 (random: 0.41). On Allen–Cahn no true term is ever missed.
+
+The diagnostic repeats the experiment with noise that follows the first-order model exactly: features from the true state, target `f(x) + σ ∇f(x)·e`. Everything else is unchanged.
+
+| Model | Noise | Real state noise: random / ours | First-order noise: random / ours | Share of our picks at the edge (random) |
+|---|---|---|---|---|
+| toggle | 5% | **69.4** / 46.9 | 69.4 / **73.3** | 0.62 (0.19) |
+| toggle | 10% | **48.3** / 28.5 | 33.3 / **42.7** | 0.70 (0.19) |
+| Allen–Cahn | 5% | **94.8** / 88.9 | 94.1 / **98.6** | 0.25 (0.09) |
+| Allen–Cahn | 10% | **78.5** / 63.2 | 92.4 / **95.5** | 0.16 (0.09) |
+| Selkov | 10% | **16.3** / 6.6 | 39.2 / **52.8** | 0.72 (0.19) |
+| Michaelis–Menten | 10% | **42.4** / 33.7 | 47.2 / **54.2** | 0.70 (0.19) |
+| Selkov (control) | 5% | 64.9 / **75.0** | 70.1 / **83.7** | 0.65 (0.19) |
+| Brusselator (control) | 5% | 74.3 / **79.9** | 80.9 / **82.3** | 0.62 (0.19) |
+| ours: better / tie / worse | | 0 / 3 / 5 | 2 / 6 / 0 | |
+
+- **With first-order noise the loss disappears.** Our acquisition is at least as good as random in all 8 configurations. So the selection geometry is not the cause.
+- **The cause is what the first-order noise model leaves out.** Noisy features also carry a second-order bias (section 10) and non-Gaussian, higher-order noise. The whitening corrects the variance only.
+- **Active selection exposes it.** Our acquisition puts 62–72% of its points within 5% of the box edge (random: 19%), where the features are large and curved. It also concentrates information, so standard errors shrink and the significance test accepts the bias as real terms. Random sampling has too little information for the test to see the bias.
+- The chosen points do not have more noise than the pool (ratio 0.62–1.13), so this is not the high-noise bias of ensemble variance.
+- This is a limit of the noise model, not of the criterion. A second-order correction of the features is the natural fix. It has not been done.
 
 ### Pivoted QR: a simpler form of the same score
 

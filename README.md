@@ -112,7 +112,7 @@ With our identifier:
 
 - **Collinear libraries.** The "threshold + test" selection is weaker than ARD (Bayesian SINDy) when library columns are nearly parallel. Examples are the Hill toggle switch, Selkov at 10% on its original range, and SIS at 20% on a graph, where column correlations are 0.95–0.99. ARD is weaker on high-noise polynomial systems (Lorenz 20%: 19 vs 77). We tried to unify the two and failed. Every unified variant lost badly on one side.
 - **PDE with target-only noise.** Whitening does nothing there, and ARD wins on Burgers.
-- **Against random sampling on the domain models.** With the identifier fixed, our acquisition is lower than random in 6 of 22 configurations (toggle, Allen–Cahn, Selkov 10%, Michaelis–Menten 10%). The cause has not been investigated.
+- **Against random sampling on the domain models.** With the identifier fixed, our acquisition is lower than random in 6 of 22 configurations (toggle, Allen–Cahn, Selkov 10%, Michaelis–Menten 10%). The errors are extra terms that grow with the data. When the noise follows the first-order model exactly, the loss disappears (ours is at least as good as random in all 8 tested configurations), so the cause is the second-order effect of state noise that the noise model omits. Active selection concentrates points at the edge of the range and makes the test sensitive to it.
 - **Trajectories.** I-optimal must predict which states a candidate initial condition will visit, using the current, possibly wrong, model. It trails ensemble variance by 3–11 points. With the true model's prediction it catches up, so the trajectory setting keeps ensemble variance and only the identification changes.
 - **Acquisition gain over random on graphs is small** (+1.6 on average). Random network states already cover the space evenly, so most of the gain there comes from identification.
 - **Information limits.** On the original range, Arrhenius cannot be identified by any sampling: a c-optimal bound needs over 10⁴ points. Allowing experiments outside the range helps, but only partly (Arrhenius 10%: 7.6%).
@@ -198,6 +198,7 @@ python src/slide_figs.py
 | `src/generate_verify.py` | ODEFormer beam candidates scored by the whitened BIC of our noise model |
 | `src/pareto_committee.py` | the same diagnosis and fix on a different proposer: a genetic-programming Pareto committee |
 | `src/selection.py` | selection-only tables: the identifier is fixed and only the acquisition changes |
+| `src/selection_diagnosis.py` | why selection loses to random on some domain models: first-order-noise control and sampling locations |
 | `src/report.py`, `src/plot.py`, `src/noise_explain.py`, `src/process_fig.py`, `src/slide_figs.py` | tables and figures (`slide_figs.py` draws the slide figures) |
 | `slides/` | the slide deck as PDF |
 | `results/` | raw results (`*.json`) and printed summaries (`*.txt`) |
