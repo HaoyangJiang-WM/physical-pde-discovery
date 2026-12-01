@@ -133,6 +133,7 @@ Competitor scores:
 | `variance` | Active E-SINDy: standard deviation of the ensemble prediction | `variance_score` |
 | `dopt` | *How Low Can You Go?*: D-optimal, raw features, noise-blind, unit-information prior | `dopt_score` |
 | `qr` | pivoted QR on the whitened library: the whitened leverage, i.e. I-optimal without the range average `P`. Equivalent on polynomial libraries, about 3 points lower on the domain models (RESULTS.md, section 14) | `qr_score` |
+| `kl` / `ydis` | trajectories only: every ensemble member simulates the candidate; whitened residual discrimination between members / spread of their predicted trajectories. Matches ensemble variance, does not beat it (RESULTS.md, section 14) | `Trajectories.member_score` |
 | `random` | reference only, not an active method | `run_trial` |
 
 ## 6. Hyperparameters

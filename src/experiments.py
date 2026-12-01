@@ -131,6 +131,31 @@ class Trajectories:
         self.free[i] = False
         return self._measure(self.actions[i])
 
+    def member_score(self, eqs, kind, n_members=20):
+        """Model discrimination with every ensemble member simulating the candidate itself.
+        ydis: spread of the members' predicted trajectories (the measurement has the same noise everywhere,
+              so this is the symmetric KL between members in measurement space).
+        kl:   the same in regression space: the residual of member v on member u's predicted trajectory,
+              whitened with v's noise model J J^T, averaged over pairs.  sigma cancels in both."""
+        idx = np.nonzero(self.free)[0]
+        _, Cm = se.models(eqs, self.C.shape, n_members)
+        Y = np.stack([na.simulate(self.lib, C, self.actions[idx], **self.sim) for C in Cm])      # [M, Na, n, d]
+        if kind == "ydis":
+            return Y.var(0).sum((1, 2))
+        total = np.zeros(len(idx))
+        for u in range(len(Cm)):
+            A, B, dA, dB = na.integral_rows(self.lib, Y[u], self.dt, self.window)
+            for v in range(len(Cm)):
+                if v == u:
+                    continue
+                r = B - A @ Cm[v]                                                               # [Na, K, d]
+                J = dB - np.einsum("akpm,pc->akcm", dA, Cm[v])                                  # [Na, K, d, n d]
+                for c in range(r.shape[-1]):
+                    cov = J[:, :, c] @ np.swapaxes(J[:, :, c], -1, -2)
+                    cov = cov + (1e-3 * np.mean(np.diagonal(cov, axis1=-2, axis2=-1)) + 1e-300) * np.eye(cov.shape[-1])
+                    total += np.einsum("ak,ak->a", r[..., c], np.linalg.solve(cov, r[..., c][..., None])[..., 0])
+        return total
+
     # --- with the state estimator (flag s): rows from UKF/RTS-smoothed states, noise model = smoother covariance
     def smoothed(self, eqs, sigma2):
         return na.flat(se.smoothed_rows(self.lib, eqs, np.stack(self.Ys), sigma2, self.sim, self.dt, self.window))
@@ -265,6 +290,7 @@ def run_trial(args):
         score = (na.variance_score(eqs, cand) if acq == "variance" else
                  na.prediction_score(eqs, cand) if acq == "iopt" else
                  na.qr_score(eqs, cand) if acq == "qr" else
+                 prob.member_score(eqs, acq) if acq in ("ydis", "kl") else
                  na.dopt_score(eqs, cand) if acq == "dopt" else rng.random(len(idx)))
         rows = na.stack(rows, prob.measure(idx[int(np.argmax(np.nan_to_num(score, nan=-np.inf)))]))
     return dict(protocol=protocol, system=system, noise=noise, arm=arm, seed=seed, log=log)

@@ -504,6 +504,32 @@ Mean recovery (%), random / our acquisition; the sign compares ours with random,
 
 **Not adopted.** The gain is partial, it costs random sampling about 5 points, and it needs a library without poles. The loss to random on these models stays as a stated limit of the first-order noise model.
 
+### Trajectories: every ensemble member simulates the candidate
+
+Code: `member_score` in `src/experiments.py` (acquisitions `kl` and `ydis`). Results: `results/selM_traj.json`. 8 configurations, 64 seeds.
+
+I-optimal trails ensemble variance on trajectories because one point model predicts the states a candidate will visit (section 6). Here each of 20 ensemble members simulates the candidate initial state itself, and the candidate is scored by how well it tells the members apart (Box & Hill 1967):
+
+- `ydis`: the spread of the members' predicted trajectories. The measurement has the same noise everywhere, so this is the symmetric KL divergence between members in measurement space.
+- `kl`: the same in regression space. The residual of member v on member u's predicted trajectory is whitened with v's noise model `JJᵀ` and averaged over pairs.
+
+`σ` cancels in both, and nothing is tuned.
+
+| Identifier | Random | Ensemble variance | D-optimal | I-optimal | Pivoted QR | `ydis` | `kl` |
+|---|---|---|---|---|---|---|---|
+| ours | 44.1 | **60.7** | 57.5 | 57.6 | 57.2 | 57.8 | 59.3 |
+| original E-SINDy | 28.2 | 45.2 | 40.9 | 38.2 | 39.4 | 44.4 | **46.4** |
+
+| `kl` against (better / tie / worse) | Ensemble variance | I-optimal | Random |
+|---|---|---|---|
+| our identifier | 0 / 7 / 1 | 2 / 6 / 0 | 8 / 0 / 0 |
+| original E-SINDy identifier | 2 / 6 / 0 | 8 / 0 / 0 | 8 / 0 / 0 |
+
+- **Member-wise simulation closes most of the gap.** With our identifier `kl` reaches 59.3, against 57.6 for I-optimal and 60.7 for ensemble variance. With the E-SINDy identifier it is the best acquisition (46.4) and beats I-optimal in all 8 configurations.
+- **It matches ensemble variance; it does not beat it.** With our identifier it ties in 7 and loses on Lorenz 10% (17.0 against 25.5). So the trajectory setting keeps ensemble variance.
+- **Whitening helps a little.** `kl` is above `ydis` by 1.5 and 2.0 points on average.
+- This confirms the cause given in section 6: the weakness of I-optimal on trajectories is the single-model prediction of the candidate, not the criterion.
+
 ### Pivoted QR: a simpler form of the same score
 
 `qr_score` drops the range-average matrix `P` of the I-optimal score and keeps one quantity, the whitened leverage `a_w G_w⁻¹ a_wᵀ` (for an experiment with several rows, `log det(I + A_w G_w⁻¹ A_wᵀ)`). This is the pivot rule of column-pivoted QR and QDEIM sensor placement, and the Christoffel function of optimal weighted least squares, applied to the noise-whitened library. D-optimal design is the same quantity without whitening.
