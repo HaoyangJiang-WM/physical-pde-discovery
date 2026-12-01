@@ -229,6 +229,17 @@ def identify(rows, rng, lam, weighted, test, block=1, passes=3, solver="stlsq"):
 
 
 # ------------------------------------------------------------- acquisition
+def whitened(eqs, rows, block=1):
+    """Copies of the equations whose data rows are whitened with the noise model of their own
+    coefficients.  Lets the I-optimal score be used after an identifier that does not whiten."""
+    A, B, dA, dB = (None if x is None else x.reshape((-1, block) + x.shape[1:]) for x in rows)
+    out = []
+    for e in eqs:
+        Aw, _ = whiten(A, B[..., e["c"]], dA, None if dB is None else dB[..., e["c"], :], e)
+        out.append(dict(e, A=Aw.reshape(-1, A.shape[-1])))
+    return out
+
+
 def dopt_score(eqs, cand):
     """Baseline from "How Low Can You Go?": D-optimal (leverage) on the raw library features,
     noise-blind, log det(I + A G^-1 A^T) with a unit-information prior diag(G)/n."""
@@ -239,6 +250,27 @@ def dopt_score(eqs, cand):
         G = G + np.diag(np.diag(G)) / len(e["A"]) + 1e-300 * np.eye(len(G))
         M = np.eye(Aa.shape[1]) + np.einsum("amp,pq,anq->amn", Aa, np.linalg.inv(G), Aa)
         total = total + np.linalg.slogdet(M)[1]
+    return total
+
+
+def qr_score(eqs, cand):
+    """Pivoted QR on the noise-whitened library: the next experiment is the one whose whitened
+    rows are least covered by the data, log det(I + A_w G_w^-1 A_w^T) (for one row: the leverage
+    a_w G_w^-1 a_w^T).  No prior and no tuning; invariant to the scaling of the library columns."""
+    Aa, _, dAa, dBa = cand
+    total = 0.0
+    for e in eqs:
+        Aw, _ = whiten(Aa, None, dAa, None if dBa is None else dBa[..., e["c"], :], e)
+        G = e["A"].T @ e["A"]
+        d = np.sqrt(np.diag(G)); d[d <= 1e-12 * max(d.max(), 1e-300)] = 1.0
+        Gi = np.linalg.inv(G / np.outer(d, d) + 1e-6 * np.eye(len(G)))
+        As = Aw / d
+        bad = ~np.isfinite(As).all((1, 2)) | (np.abs(np.nan_to_num(As)).max((1, 2)) > 1e100)
+        As[bad] = 0.0
+        M = np.eye(As.shape[1]) + np.einsum("amp,pq,anq->amn", As, Gi, As)
+        bad = bad | ~np.isfinite(M).all((1, 2))
+        M[bad] = np.eye(As.shape[1])
+        total = total + np.where(bad, -np.inf, np.linalg.slogdet(M)[1])
     return total
 
 

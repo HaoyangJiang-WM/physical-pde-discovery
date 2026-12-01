@@ -1,0 +1,155 @@
+1408 trials in 520s
+
+== sir, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             88  100  100  100  100  100  100  100  100   98.6
+esindy+qr                75   97   97  100   97   97  100  100  100   95.8
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           -2.8 +- 1.2
+
+== sir, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             56   84   84   91   88   94   97   97   97   87.5
+esindy+qr                16   66   59   72   81   84   81   84   88   70.1
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          -17.4 +- 4.8
+
+== fhn, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             97  100  100  100  100  100  100  100  100   99.7
+esindy+qr                91  100  100  100  100  100  100  100  100   99.0
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           -0.7 +- 0.7
+
+== fhn, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             94  100  100  100   97  100  100  100  100   99.0
+esindy+qr                59   78   84   91   91   88   88   81   91   83.3
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          -15.6 +- 3.8
+
+== selkov, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             22   50   66   69   72   72   75   81   78   64.9
+esindy+qr                 0   12   12   28   28   38   31   47   47   27.1
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          -37.8 +- 5.4
+
+== selkov, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr              3    6    0    3    6    0    0    0    0   2.1
+esindy+qr                 0    0    0    0    0    0    0    0    3   0.3
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           -1.7 +- 0.9
+
+== toggle, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             34   44   53   44   47   41   41   38   34   41.7
+esindy+qr                 3   19   34   41   44   50   47   47   47   36.8
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           -4.9 +- 7.1
+
+== toggle, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr              3    9   22   25   16   16   19   22   19   16.7
+esindy+qr                 0    0    3    3    6   12   22   12   22   9.0
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           -7.6 +- 4.5
+
+== mm, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             53   78   78   72   69   59   53   47   41   61.1
+esindy+qr                 3    3   12   16    9    6    3    6    3   6.9
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          -54.2 +- 4.9
+
+== mm, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             22   50   50   44   34   25   28   25   16   32.6
+esindy+qr                 0    6    0    0    0    0    0    0    0   0.7
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          -31.9 +- 4.6
+
+== brusselator, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             44   78   84   94   97   97   91   91   84   84.4
+esindy+qr                 0   16   16   25   28   44   50   47   53   30.9
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          -53.5 +- 4.8
+
+== brusselator, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr              3   38   38   47   47   41   38   44   50   38.2
+esindy+qr                 0    0    0    0    0    0    0    3    3   0.7
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          -37.5 +- 5.5
+
+== binding, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             81  100  100  100  100  100  100  100  100   97.9
+esindy+qr                75   97   97  100  100  100  100  100   97   96.2
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           -1.7 +- 0.9
+
+== binding, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             56   88   94   94   94   94   97   97  100   90.3
+esindy+qr                12   72   78   84   81   91   94   94   94   77.8
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          -12.5 +- 3.3
+
+== arrhenius, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             16    9    3    6    6    6    0    3    3   5.9
+esindy+qr                 0    0    0    0    0    0    0    0    0   0.0
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           -5.9 +- 2.3
+
+== arrhenius, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr              3    0    0    0    0    0    0    0    0   0.3
+esindy+qr                 0    0    0    0    0    0    0    0    0   0.0
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           -0.3 +- 0.3
+
+== allencahn, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             94   84   81   75   75   75   72   75   78   78.8
+esindy+qr                38   38   28   16   12    6    3    3    0   16.0
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          -62.8 +- 6.0
+
+== allencahn, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             81   72   62   66   62   56   53   50   44   60.8
+esindy+qr                 0    9    6    3    0    0    0    0    0   2.1
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          -58.7 +- 6.4
+
+== grain, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr            100  100  100  100  100  100  100  100  100   100.0
+esindy+qr               100  100  100  100  100  100  100  100  100   100.0
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           +0.0 +- 0.0
+
+== grain, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr            100  100  100  100  100  100  100  100  100   100.0
+esindy+qr                81   94  100  100  100  100   97  100  100   96.9
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           -3.1 +- 1.1
+
+== landau, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr             16   41   53   41   38   28   31   25   25   33.0
+esindy+qr                25   19   19   25   31   28   41   47   47   31.2
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr           -1.7 +- 7.9
+
+== landau, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+qr              3    6    9   12   31   50   56   59   69   33.0
+esindy+qr                 3   16   28   47   47   59   72   72   78   46.9
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wt+qr          +13.9 +- 5.9

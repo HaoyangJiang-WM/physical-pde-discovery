@@ -132,6 +132,7 @@ Competitor scores:
 |---|---|---|
 | `variance` | Active E-SINDy: standard deviation of the ensemble prediction | `variance_score` |
 | `dopt` | *How Low Can You Go?*: D-optimal, raw features, noise-blind, unit-information prior | `dopt_score` |
+| `qr` | pivoted QR on the whitened library: the whitened leverage, i.e. I-optimal without the range average `P`. Equivalent on polynomial libraries, about 3 points lower on the domain models (RESULTS.md, section 14) | `qr_score` |
 | `random` | reference only, not an active method | `run_trial` |
 
 ## 6. Hyperparameters
@@ -160,7 +161,7 @@ An arm is written `identification+acquisition` and parsed by `run_trial` in `src
 | | `wsindy` / `msindy` | Weak SINDy / Modified SINDy (trajectories only) |
 | | `jukf` | joint state-parameter unscented Kalman filter with sequential thresholding (trajectories only) |
 | | `esindy_wts` | ours + UKF/RTS smoother front end (trajectories only; tested, not adopted) |
-| acquisition | `variance` / `dopt` / `iopt` / `random` | section 5; `iopt` is ours |
+| acquisition | `variance` / `dopt` / `iopt` / `qr` / `random` | section 5; `iopt` is ours, `qr` is its simplified form |
 
 - `esindy+variance` is the published Active E-SINDy, and `esindy+dopt` is the D-optimal of *How Low Can You Go?*.
 - Our method:

@@ -1,0 +1,49 @@
+768 trials in 341s   (each side of the box grows by 0.5 x its width)
+
+== lorenz 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           86.1 /   96.9 / 0.94
+  esindy+qr              16.0 /   37.5 / 0.94
+
+== lorenz 20%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           75.3 /   87.5 / 0.92
+  esindy+qr               2.4 /    6.2 / 0.93
+
+== vanderpol 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           94.8 /  100.0 / 0.94
+  esindy+qr              66.0 /   84.4 / 0.94
+
+== vanderpol 20%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           63.9 /   81.2 / 0.93
+  esindy+qr              37.8 /   62.5 / 0.94
+
+== hopf 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           99.0 /  100.0 / 0.71
+  esindy+qr              85.4 /   81.2 / 0.75
+
+== hopf 20%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           90.6 /  100.0 / 0.69
+  esindy+qr              41.3 /   81.2 / 0.83
+
+== lotka 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           99.3 /  100.0 / 0.57
+  esindy+qr              99.0 /  100.0 / 0.57
+
+== lotka 20%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           96.2 /  100.0 / 0.53
+  esindy+qr              92.7 /  100.0 / 0.53
+
+== chen 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           85.8 /   90.6 / 0.98
+  esindy+qr               8.3 /   18.8 / 0.98
+
+== chen 20%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           79.9 /   90.6 / 0.97
+  esindy+qr               0.3 /    3.1 / 0.97
+
+== duffing 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr          100.0 /  100.0 / 0.96
+  esindy+qr              88.9 /   90.6 / 0.98
+
+== duffing 20%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+qr           99.7 /  100.0 / 0.96
+  esindy+qr              55.6 /   75.0 / 0.99

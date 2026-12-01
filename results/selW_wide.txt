@@ -1,0 +1,89 @@
+1408 trials in 493s   (each side of the box grows by 0.5 x its width)
+
+== sir 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       99.0 /  100.0 / 0.71
+  esindy_wt+dopt         99.0 /  100.0 / 1.00
+
+== sir 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       91.0 /  100.0 / 0.71
+  esindy_wt+dopt         95.5 /  100.0 / 1.00
+
+== fhn 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       99.7 /  100.0 / 0.75
+  esindy_wt+dopt        100.0 /  100.0 / 1.00
+
+== fhn 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       99.3 /  100.0 / 0.75
+  esindy_wt+dopt         99.3 /  100.0 / 1.00
+
+== selkov 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       77.4 /   96.9 / 0.54
+  esindy_wt+dopt         62.8 /   62.5 / 1.00
+
+== selkov 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       44.4 /   71.9 / 0.54
+  esindy_wt+dopt          8.3 /    0.0 / 1.00
+
+== toggle 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       85.8 /  100.0 / 0.54
+  esindy_wt+dopt         87.5 /   93.8 / 0.48
+
+== toggle 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       69.4 /   90.6 / 0.54
+  esindy_wt+dopt         56.2 /   53.1 / 0.50
+
+== mm 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       88.5 /   96.9 / 0.55
+  esindy_wt+dopt         53.5 /    9.4 / 0.88
+
+== mm 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       66.0 /   71.9 / 0.55
+  esindy_wt+dopt         10.8 /    0.0 / 0.81
+
+== brusselator 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       85.4 /  100.0 / 0.54
+  esindy_wt+dopt         86.1 /   96.9 / 1.00
+
+== brusselator 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       49.0 /   68.8 / 0.54
+  esindy_wt+dopt         25.3 /   25.0 / 1.00
+
+== binding 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       97.9 /  100.0 / 0.71
+  esindy_wt+dopt         97.9 /  100.0 / 1.00
+
+== binding 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       89.2 /  100.0 / 0.71
+  esindy_wt+dopt         93.1 /  100.0 / 1.00
+
+== arrhenius 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       51.4 /   68.8 / 0.65
+  esindy_wt+dopt         10.8 /    3.1 / 1.00
+
+== arrhenius 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       17.7 /   12.5 / 0.65
+  esindy_wt+dopt          1.4 /    0.0 / 1.00
+
+== allencahn 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       99.0 /  100.0 / 0.52
+  esindy_wt+dopt         99.3 /  100.0 / 1.00
+
+== allencahn 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       97.2 /  100.0 / 0.52
+  esindy_wt+dopt         66.0 /   90.6 / 1.00
+
+== grain 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random      100.0 /  100.0 / 0.74
+  esindy_wt+dopt        100.0 /  100.0 / 1.00
+
+== grain 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random      100.0 /  100.0 / 0.74
+  esindy_wt+dopt        100.0 /  100.0 / 1.00
+
+== landau 5%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       90.3 /  100.0 / 0.77
+  esindy_wt+dopt         86.8 /   87.5 / 1.00
+
+== landau 10%   recovery over the curve / at 100 points / share of picks outside the original box
+  esindy_wt+random       83.0 /   96.9 / 0.77
+  esindy_wt+dopt         30.6 /    3.1 / 1.00

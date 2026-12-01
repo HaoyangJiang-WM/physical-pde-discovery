@@ -250,8 +250,11 @@ def run_trial(args):
         if step == prob.n_steps:
             break
         cand, idx = prob.smoothed_candidates(eqs, s2) if smooth else prob.candidates(eqs)
+        if acq in ("iopt", "qr") and "w" not in flags and not baseline:      # the acquisition whitens the data itself
+            eqs = na.whitened(eqs, rows, prob.block)
         score = (na.variance_score(eqs, cand) if acq == "variance" else
                  na.prediction_score(eqs, cand) if acq == "iopt" else
+                 na.qr_score(eqs, cand) if acq == "qr" else
                  na.dopt_score(eqs, cand) if acq == "dopt" else rng.random(len(idx)))
         rows = na.stack(rows, prob.measure(idx[int(np.argmax(np.nan_to_num(score, nan=-np.inf)))]))
     return dict(protocol=protocol, system=system, noise=noise, arm=arm, seed=seed, log=log)

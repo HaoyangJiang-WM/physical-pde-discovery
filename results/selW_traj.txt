@@ -1,0 +1,41 @@
+512 trials in 171s
+
+== lorenz, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   10   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+dopt            0    0    0   25   56   81   89   88   89   92   52.0
+paired difference of esindy_wt+dopt to each other arm (percentage points, +- 1 s.e.)
+
+== lorenz, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   10   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+dopt            0    0    0    0   12   23   41   38   45   55   21.4
+paired difference of esindy_wt+dopt to each other arm (percentage points, +- 1 s.e.)
+
+== vanderpol, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   10   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+dopt            0    2   45   84   89   98  100  100  100  100   71.9
+paired difference of esindy_wt+dopt to each other arm (percentage points, +- 1 s.e.)
+
+== vanderpol, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   10   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+dopt            0    2   20   56   80   92   94   97   98   98   63.7
+paired difference of esindy_wt+dopt to each other arm (percentage points, +- 1 s.e.)
+
+== hopf, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   10   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+dopt            0    0    9   56   88   98   98   98  100  100   64.8
+paired difference of esindy_wt+dopt to each other arm (percentage points, +- 1 s.e.)
+
+== hopf, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   10   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+dopt            0    0    2   19   59   83   94   94   94   98   54.2
+paired difference of esindy_wt+dopt to each other arm (percentage points, +- 1 s.e.)
+
+== lotka, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   10   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+dopt            0    2   42   83   95   98   98  100  100  100   71.9
+paired difference of esindy_wt+dopt to each other arm (percentage points, +- 1 s.e.)
+
+== lotka, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   10   20   30   40   50   60   70   80   90  100   mean
+esindy_wt+dopt            0    0   16   55   78   84   89   88   94   95   59.8
+paired difference of esindy_wt+dopt to each other arm (percentage points, +- 1 s.e.)

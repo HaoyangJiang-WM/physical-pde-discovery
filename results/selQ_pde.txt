@@ -1,0 +1,29 @@
+512 trials in 56s
+
+== burgers, noise 50%: exact-support recovery (%) by number of measured points
+identification+acquisition   16   20   24   28   33   37   41   45   50   mean
+esindy_t+qr               0    3   34   72   84   84   92   94   91   61.6
+esindy+qr                 0    0    8   41   62   75   80   89   86   49.0
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_t+qr           -12.7 +- 1.6
+
+== burgers, noise 100%: exact-support recovery (%) by number of measured points
+identification+acquisition   16   20   24   28   33   37   41   45   50   mean
+esindy_t+qr               0    2   11   16   36   52   59   56   67   33.2
+esindy+qr                 0    0    0    2    8   14   25   30   41   13.2
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_t+qr           -20.0 +- 2.3
+
+== ks, noise 50%: exact-support recovery (%) by number of measured points
+identification+acquisition   16   26   37   47   58   68   79   89  100   mean
+esindy_t+qr              19   78   92   98  100  100  100   98  100   87.3
+esindy+qr                 0   36   73   94   97  100   98   98  100   77.4
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_t+qr            -9.9 +- 1.3
+
+== ks, noise 100%: exact-support recovery (%) by number of measured points
+identification+acquisition   16   26   37   47   58   68   79   89  100   mean
+esindy_t+qr               9   50   75   91   91   92   91   91   91   75.5
+esindy+qr                 0    0    6   17   34   36   58   62   64   30.9
+paired difference of esindy+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_t+qr           -44.6 +- 2.3

@@ -1,0 +1,46 @@
+288 trials in 24s
+
+== sis, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   30   40   50   60   80   90  100  110  130   mean
+esindy+iopt              22   41   56   59   66   59   62   62   69   55.2
+paired difference of esindy+iopt to each other arm (percentage points, +- 1 s.e.)
+
+== sis, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   30   40   50   60   80   90  100  110  130   mean
+esindy+iopt               6    3    9   16    3    9    9    6    6   7.6
+paired difference of esindy+iopt to each other arm (percentage points, +- 1 s.e.)
+
+== sis, noise 20%: exact-support recovery (%) by number of measured points
+identification+acquisition   30   40   50   60   80   90  100  110  130   mean
+esindy+iopt               0    0    0    0    0    0    0    0    0   0.0
+paired difference of esindy+iopt to each other arm (percentage points, +- 1 s.e.)
+
+== bistable, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   30   40   50   60   80   90  100  110  130   mean
+esindy+iopt             100  100  100  100  100  100  100  100  100   100.0
+paired difference of esindy+iopt to each other arm (percentage points, +- 1 s.e.)
+
+== bistable, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   30   40   50   60   80   90  100  110  130   mean
+esindy+iopt              91   91  100  100   97  100  100  100  100   97.6
+paired difference of esindy+iopt to each other arm (percentage points, +- 1 s.e.)
+
+== bistable, noise 20%: exact-support recovery (%) by number of measured points
+identification+acquisition   30   40   50   60   80   90  100  110  130   mean
+esindy+iopt              44   59   53   53   59   56   59   62   56   55.9
+paired difference of esindy+iopt to each other arm (percentage points, +- 1 s.e.)
+
+== competition, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   30   40   50   60   80   90  100  110  130   mean
+esindy+iopt              53   69   81   78   84   88   84   91   81   78.8
+paired difference of esindy+iopt to each other arm (percentage points, +- 1 s.e.)
+
+== competition, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   30   40   50   60   80   90  100  110  130   mean
+esindy+iopt               9   12   22   28   31   34   25   25   34   24.7
+paired difference of esindy+iopt to each other arm (percentage points, +- 1 s.e.)
+
+== competition, noise 20%: exact-support recovery (%) by number of measured points
+identification+acquisition   30   40   50   60   80   90  100  110  130   mean
+esindy+iopt               0    0    6    6    0    6    0    0    6   2.8
+paired difference of esindy+iopt to each other arm (percentage points, +- 1 s.e.)

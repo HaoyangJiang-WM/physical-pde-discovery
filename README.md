@@ -7,7 +7,7 @@ This repository answers that with one noise model. The model fixes how the equat
 - **Active E-SINDy** (Fasel et al. 2022): ensemble variance.
 - ***How Low Can You Go?***: D-optimal design.
 
-Slides (26 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
+Slides (27 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
 
 ## The idea in one formula
 
@@ -87,10 +87,32 @@ Per-configuration tables come from `python src/report.py` and are collected in [
 
 ![Recovery curves, point-observation setting](figs/points.png)
 
+### Selection only: same identifier, different acquisition
+
+The table above compares whole methods. To isolate the choice of experiments, the identifier is held fixed and only the acquisition changes (`python src/selection.py`; [docs/RESULTS.md](docs/RESULTS.md), section 14). Cells give mean recovery and, in brackets, our acquisition against that column: better / tie / worse configurations.
+
+With our identifier:
+
+| Setting | Configs | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+|---|---|---|---|---|---|---|
+| point observations | 18 | 90.5 (6/12/0) | 86.1 (6/12/0) | 86.4 (7/11/0) | 93.1 (1/17/0) | 93.4 |
+| domain models, original range | 22 | 65.3 (1/15/6) | 57.7 (10/9/3) | 50.3 (9/12/1) | 60.3 (6/15/1) | 63.4 |
+| experiments may leave the range | 34 | 83.8 (7/26/1) | 77.3 (12/22/0) | 72.8 (16/18/0) | 83.9 (3/31/0) | 86.3 |
+| network dynamics | 9 | 77.5 (2/7/0) | 67.1 (4/5/0) | 66.4 (6/3/0) | 79.3 (0/9/0) | 79.1 |
+| trajectories | 8 | 44.1 (7/1/0) | 60.7 (0/5/3) | 57.5 (0/7/1) | 57.2 (1/7/0) | 57.6 |
+| PDE | 4 | 33.2 (4/0/0) | 60.0 (1/3/0) | 63.2 (1/3/0) | 64.4 (0/4/0) | 62.7 |
+| **all** | 95 | 27/61/7 | 33/56/6 | 39/54/2 | 11/83/1 |  |
+
+- Against the two published active criteria our acquisition is better in 33 and 39 configurations and worse in 6 and 2. With the original E-SINDy identifier the counts are 29 / 16 and 29 / 7.
+- Both published criteria are worse than random sampling in all four point-type settings.
+- Against random sampling the gain is small (+1.6 to +2.9), and on the domain models our acquisition is lower than random.
+- Pivoted QR on the whitened library is the same score without the range average. It is equivalent on polynomial libraries and about 3 points lower on the domain models.
+
 ### Where it does not win
 
 - **Collinear libraries.** The "threshold + test" selection is weaker than ARD (Bayesian SINDy) when library columns are nearly parallel. Examples are the Hill toggle switch, Selkov at 10% on its original range, and SIS at 20% on a graph, where column correlations are 0.95–0.99. ARD is weaker on high-noise polynomial systems (Lorenz 20%: 19 vs 77). We tried to unify the two and failed. Every unified variant lost badly on one side.
 - **PDE with target-only noise.** Whitening does nothing there, and ARD wins on Burgers.
+- **Against random sampling on the domain models.** With the identifier fixed, our acquisition is lower than random in 6 of 22 configurations (toggle, Allen–Cahn, Selkov 10%, Michaelis–Menten 10%). The cause has not been investigated.
 - **Trajectories.** I-optimal must predict which states a candidate initial condition will visit, using the current, possibly wrong, model. It trails ensemble variance by 3–11 points. With the true model's prediction it catches up, so the trajectory setting keeps ensemble variance and only the identification changes.
 - **Acquisition gain over random on graphs is small** (+1.6 on average). Random network states already cover the space evenly, so most of the gain there comes from identification.
 - **Information limits.** On the original range, Arrhenius cannot be identified by any sampling: a c-optimal bound needs over 10⁴ points. Allowing experiments outside the range helps, but only partly (Arrhenius 10%: 7.6%).
@@ -165,7 +187,7 @@ python src/slide_figs.py
 
 | Path | Contents |
 |---|---|
-| `src/noise_aware.py` | the method: libraries, noise model and whitening (`whiten`), E-SINDy with the significance test (`stlsq`, `esindy`, `identify`), acquisition scores (`prediction_score` = ours, `variance_score`, `dopt_score`) |
+| `src/noise_aware.py` | the method: libraries, noise model and whitening (`whiten`), E-SINDy with the significance test (`stlsq`, `esindy`, `identify`), acquisition scores (`prediction_score` = ours, `qr_score` = its simplified form, `variance_score`, `dopt_score`) |
 | `src/experiments.py` | point, trajectory and PDE protocols; the trial loop `run_trial` |
 | `src/domains.py` | general function library; 11 biology, chemistry and materials models |
 | `src/expand.py` | protocol where experiments may leave the initial range |
@@ -175,6 +197,7 @@ python src/slide_figs.py
 | `src/compare_pretrained.py` | passive comparison with the pretrained ODEFormer |
 | `src/generate_verify.py` | ODEFormer beam candidates scored by the whitened BIC of our noise model |
 | `src/pareto_committee.py` | the same diagnosis and fix on a different proposer: a genetic-programming Pareto committee |
+| `src/selection.py` | selection-only tables: the identifier is fixed and only the acquisition changes |
 | `src/report.py`, `src/plot.py`, `src/noise_explain.py`, `src/process_fig.py`, `src/slide_figs.py` | tables and figures (`slide_figs.py` draws the slide figures) |
 | `slides/` | the slide deck as PDF |
 | `results/` | raw results (`*.json`) and printed summaries (`*.txt`) |

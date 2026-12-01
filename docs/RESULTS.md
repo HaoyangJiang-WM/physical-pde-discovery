@@ -408,3 +408,53 @@ Comparisons are paired by seed on log NMSE, beyond 2 standard errors.
 - **The full method carries over.** I-optimal design on the union of the committee's genes, with rows whitened by `‖∇f̂‖` and the fit weighted by the same noise model, beats disagreement in all 8 configurations and random in 6, with 2 ties.
 - **Both parts matter here too.** Whitened acquisition alone beats random in 4 of 8; adding the weighted fit raises that to 6.
 - **Scope.** This genetic-programming regressor rarely recovers the exact structure (it keeps many extra terms), so the comparison is on prediction error and sampling location, not on exact recovery. The systems are polynomial and the genes are polynomial.
+
+## 14. Selection only: the identifier is fixed and only the acquisition changes
+
+Code: `src/selection.py`. Results: the original files plus `results/selE_*.json` (E-SINDy identifier), `results/selW_*.json` (our identifier) and `results/selQ_*.json` (pivoted QR). Summary: `results/selection.txt`. Per-configuration tables: `python src/selection.py <setting>`.
+
+Section 1 compares whole methods, so the identifier and the acquisition change together. Here the identifier is held fixed and five acquisitions are compared in every setting. Cells give the mean recovery (%), and in brackets the paired comparison of our acquisition against that column (better / tie / worse configurations).
+
+When the identifier does not whiten (`esindy`), a whitened acquisition whitens the data itself with the noise model of the current coefficients (`whitened` in `src/noise_aware.py`). The identifier is not changed.
+
+### Our identifier (whitening + significance test)
+
+| Setting | Configs | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+|---|---|---|---|---|---|---|
+| point observations | 18 | 90.5 (6/12/0) | 86.1 (6/12/0) | 86.4 (7/11/0) | 93.1 (1/17/0) | 93.4 |
+| domain models, original range | 22 | 65.3 (1/15/6) | 57.7 (10/9/3) | 50.3 (9/12/1) | 60.3 (6/15/1) | 63.4 |
+| experiments may leave the range | 34 | 83.8 (7/26/1) | 77.3 (12/22/0) | 72.8 (16/18/0) | 83.9 (3/31/0) | 86.3 |
+| network dynamics | 9 | 77.5 (2/7/0) | 67.1 (4/5/0) | 66.4 (6/3/0) | 79.3 (0/9/0) | 79.1 |
+| trajectories | 8 | 44.1 (7/1/0) | 60.7 (0/5/3) | 57.5 (0/7/1) | 57.2 (1/7/0) | 57.6 |
+| PDE | 4 | 33.2 (4/0/0) | 60.0 (1/3/0) | 63.2 (1/3/0) | 64.4 (0/4/0) | 62.7 |
+| **all** | 95 | 27/61/7 | 33/56/6 | 39/54/2 | 11/83/1 |  |
+
+### Original E-SINDy identifier
+
+| Setting | Configs | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+|---|---|---|---|---|---|---|
+| point observations | 18 | 65.5 (1/13/4) | 57.2 (6/11/1) | 59.2 (5/11/2) | 62.4 (1/17/0) | 63.5 |
+| domain models, original range | 22 | 40.5 (5/15/2) | 39.9 (5/13/4) | 36.1 (8/13/1) | 42.2 (2/18/2) | 41.6 |
+| experiments may leave the range | 34 | 54.5 (5/22/7) | 48.6 (12/18/4) | 47.0 (10/21/3) | 51.6 (5/26/3) | 53.1 |
+| network dynamics | 9 | 46.1 (0/9/0) | 35.1 (6/3/0) | 34.3 (6/3/0) | 47.7 (0/9/0) | 47.0 |
+| trajectories | 8 | 28.2 (6/2/0) | 45.2 (0/3/5) | 40.9 (0/7/1) | 39.4 (0/7/1) | 38.2 |
+| PDE | 4 | 3.1 (4/0/0) | 41.4 (0/2/2) | 36.7 (0/4/0) | 42.6 (0/1/3) | 37.1 |
+| **all** | 95 | 21/61/13 | 29/50/16 | 29/59/7 | 8/78/9 |  |
+
+### What this shows
+
+- **Against the two published active criteria, our acquisition is better with either identifier.** With our identifier it is better in 33 and worse in 6 configurations against ensemble variance, and better in 39 and worse in 2 against D-optimal. With the E-SINDy identifier the counts are 29 / 16 and 29 / 7.
+- **The two published criteria are worse than random sampling in all four point-type settings, with either identifier.** Example, our identifier: 86.1 and 86.4 against 90.5 on points; 67.1 and 66.4 against 77.5 on graphs.
+- **Against random sampling the gain is small.** With our identifier: +2.9 on points, +2.5 on the widened range, +1.6 on graphs, and −1.9 on the domain models. With the E-SINDy identifier our acquisition only matches random (21 better, 13 worse): that identifier's errors are extra terms, which no choice of points removes.
+- **Domain models, original range: our acquisition loses to random in 6 configurations.** These are toggle (5, 10%), Allen–Cahn (5, 10%), Selkov 10% and Michaelis–Menten 10%, mostly libraries with nearly parallel columns. The cause has not been investigated. The two published criteria are lower still there.
+- **Trajectories: ensemble variance is the best acquisition** with either identifier (section 6). All three active criteria are far above random.
+- **PDE: the three active criteria are close**, and all are far above random.
+
+### Pivoted QR: a simpler form of the same score
+
+`qr_score` drops the range-average matrix `P` of the I-optimal score and keeps one quantity, the whitened leverage `a_w G_w⁻¹ a_wᵀ` (for an experiment with several rows, `log det(I + A_w G_w⁻¹ A_wᵀ)`). This is the pivot rule of column-pivoted QR and QDEIM sensor placement, and the Christoffel function of optimal weighted least squares, applied to the noise-whitened library. D-optimal design is the same quantity without whitening.
+
+- On polynomial libraries (points, graphs, trajectories) it is equivalent to I-optimal: 35 configurations, 1 better for I-optimal and 1 for pivoted QR with our identifier.
+- On the domain models it is about 3 points lower (60.3 against 63.4; widened range 83.9 against 86.3). Over all 95 configurations with our identifier, I-optimal is better in 11 and worse in 1.
+- So the matrix `P` matters only for non-polynomial libraries. I-optimal stays the method, and pivoted QR is its one-quantity special case.
+
