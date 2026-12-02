@@ -125,6 +125,7 @@ The gain of active selection is largest when few experiments can be run. With 10
 - The two published criteria are level with random by then.
 - On network dynamics (1 initial snapshot, 6 chosen) ours reaches 79.5%, against 75 for random and 60 for the published criteria. On PDE (8 initial points, 11 chosen) it reaches 53%, against 35 for D-optimal, 32 for ensemble variance and 11 for random.
 - As whole methods at this budget, ours recovers the exact structure in 74.1% of runs, against 38.9% for Active E-SINDy and 36.7% for D-optimal (better in 66 and 61 of 74 configurations, worse in none); on network dynamics 79.5 against 32.8 and 30.7, on PDE 53.1 against 2.3 and 4.3.
+- Bayesian SINDy, the strongest literature identifier, given our acquisition at this budget: 54.4 on the point-type settings and 60.8 on graphs (ours 74.1 and 79.5), level with ours on the domain models, and ahead on PDE (74.2 against 53.1). On PDE our acquisition lifts it from 7.8 with random sampling.
 - Near 100 points random sampling catches up, so the claim about selection alone is for the first tens of experiments.
 
 ### Where it does not win

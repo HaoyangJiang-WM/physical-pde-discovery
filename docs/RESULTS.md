@@ -658,6 +658,26 @@ The tables above fix the identifier. This one compares whole methods, as section
 
 After 11 chosen experiments ours recovers the exact structure about twice as often as either published method on the point-type settings (74.1 against 38.9 and 36.7) and is worse in no configuration of any setting.
 
+### Bayesian SINDy at a small budget
+
+Results: `results/smallsbl*.json`, 32 seeds. Bayesian SINDy (sparse Bayesian learning) is the strongest literature identifier at 100 points (section 7). Here it runs in the small-budget protocols, with random sampling and with our pivoted-QR acquisition. Exact recovery (%); brackets: ours better / tie / worse configurations.
+
+| Setting | Budget | Ours | Bayesian SINDy + random | Bayesian SINDy + our acquisition |
+|---|---|---|---|---|
+| point-type (74) | 3 chosen | 50.4 | 47.3 (26/35/13) | **52.4** (12/43/19) |
+| point-type (74) | 7 chosen | **69.2** | 52.7 (36/32/6) | 54.0 (32/35/7) |
+| point-type (74) | 11 chosen | **74.1** | 52.8 (38/32/4) | 54.4 (34/35/5) |
+| – polynomial systems (18) | 11 chosen | **85.2** | 57.1 (8/10/0) | 56.6 (9/9/0) |
+| – domain models (22) | 11 chosen | **56.5** | 54.0 (5/15/2) | 55.7 (6/13/3) |
+| – widened range (34) | 11 chosen | **79.5** | 49.7 (25/7/2) | 52.4 (19/13/2) |
+| network dynamics (9) | 6 snapshots | **79.5** | 65.3 (4/4/1) | 60.8 (4/5/0) |
+| PDE (4) | 11 chosen | 53.1 | 7.8 (4/0/0) | **74.2** (0/2/2) |
+
+- **On the point-type settings and on graphs ours is ahead from 7 experiments on**: 74.1 against 54.4 after 11 (better in 34 configurations, worse in 5), and 79.5 against 60.8 on graphs. Bayesian SINDy stops improving after about 7 experiments there.
+- **After only 3 experiments Bayesian SINDy with our acquisition is slightly ahead** (52.4 against 50.4; better in 19 configurations, worse in 12): with 13 points its prior helps more than the significance test.
+- **On the domain models the two are level** (56.5 against 55.7), as at 100 points.
+- **On PDE Bayesian SINDy with our acquisition is the best method** (74.2 against 53.1), as at 100 points. Our acquisition is what makes it work there: with random sampling it reaches 7.8.
+
 ### Pivoted QR against the I-optimal variant
 
 | Regime | Pivoted QR against I-optimal |
