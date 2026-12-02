@@ -73,7 +73,8 @@ def tally(o, b):
 
 def show():
     R_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
-    R = [t for f in sorted(glob.glob(os.path.join(R_DIR, "small*.json"))) for t in json.load(open(f))]
+    R = [t for f in sorted(glob.glob(os.path.join(R_DIR, "small*.json"))) for t in json.load(open(f))
+         if t["arm"].split("+")[0] in ("esindy", "esindy_wt", "esindy_t")]          # literature identifiers are reported separately
     groups = {"points, polynomial systems": lambda t: t["protocol"] == "small" and t["system"] in POLY,
               "points, domain models": lambda t: t["protocol"] == "small" and t["system"] in dm.MODELS,
               "experiments may leave the range": lambda t: t["protocol"] == "smallwide",
