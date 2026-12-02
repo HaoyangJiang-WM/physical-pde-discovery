@@ -68,17 +68,19 @@ The same test was run with a different proposer: a genetic-programming symbolic 
 
 ## One run, step by step
 
-The run uses Selkov glycolysis at 5% state noise. Twenty initial points come from a limited range, and later experiments may leave it.
+The run uses Selkov glycolysis at 5% state noise. Ten initial points come from a limited range, and the 11 chosen experiments may leave it. The identifier is the same in all three panels; only the selection rule differs.
 
-![Fig. 1: initial data and the equations found from it](figs/process_1.png)
-![Fig. 2: the next 80 experiments chosen by each method](figs/process_2.png)
-![Fig. 3: final equations and trajectories](figs/process_3.png)
+![Fig. 1: initial data and the equations found from it](figs/small_process_1.png)
+![Fig. 2: the next 11 experiments chosen by each selection rule](figs/small_process_2.png)
+![Fig. 3: equations and trajectories after 21 points](figs/small_process_3.png)
 
 ## Results
 
 The question of this repository is the choice of experiments, so the results start with selection alone: the identifier is the same in every column and only the acquisition changes. Whole methods, where the identifier changes too, come after.
 
 ### Small budget: when experiments are expensive
+
+![Recovery after each chosen experiment, same identifier, four selection rules](figs/small_curve.png)
 
 The identifier is held fixed and only the choice of experiments changes. The gain of active selection is largest when few experiments can be run. With 10 initial points and 11 chosen experiments (`python src/small_budget.py show`; [docs/RESULTS.md](docs/RESULTS.md), section 15), over 74 point-type configurations and 64 seeds, with our identifier:
 
@@ -231,7 +233,7 @@ python src/slide_figs.py
 | `src/generate_verify.py` | ODEFormer beam candidates scored by the whitened BIC of our noise model |
 | `src/pareto_committee.py` | the same diagnosis and fix on a different proposer: a genetic-programming Pareto committee |
 | `src/selection.py` | selection-only tables: the identifier is fixed and only the acquisition changes |
-| `src/small_budget.py` | small-budget protocol: 10 initial points, 11 chosen experiments |
+| `src/small_budget.py`, `src/small_figs.py` | small-budget protocol (10 initial points, 11 chosen experiments) and its figures |
 | `src/selection_diagnosis.py` | why selection loses to random on some domain models: first-order-noise control and sampling locations |
 | `src/report.py`, `src/plot.py`, `src/noise_explain.py`, `src/process_fig.py`, `src/slide_figs.py` | tables and figures (`slide_figs.py` draws the slide figures) |
 | `slides/` | the slide deck as PDF |
