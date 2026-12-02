@@ -419,7 +419,7 @@ When the identifier does not whiten (`esindy`), a whitened acquisition whitens t
 
 ### Our identifier (whitening + significance test)
 
-| Setting | Configs | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+| Setting | Configs | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
 |---|---|---|---|---|---|---|
 | point observations | 18 | 90.5 (6/12/0) | 86.1 (6/12/0) | 86.4 (7/11/0) | 93.1 (1/17/0) | 93.4 |
 | domain models, original range | 22 | 65.3 (1/15/6) | 57.7 (10/9/3) | 50.3 (9/12/1) | 60.3 (6/15/1) | 63.4 |
@@ -431,7 +431,7 @@ When the identifier does not whiten (`esindy`), a whitened acquisition whitens t
 
 ### Original E-SINDy identifier
 
-| Setting | Configs | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+| Setting | Configs | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
 |---|---|---|---|---|---|---|
 | point observations | 18 | 65.5 (1/13/4) | 57.2 (6/11/1) | 59.2 (5/11/2) | 62.4 (1/17/0) | 63.5 |
 | domain models, original range | 22 | 40.5 (5/15/2) | 39.9 (5/13/4) | 36.1 (8/13/1) | 42.2 (2/18/2) | 41.6 |
@@ -546,7 +546,7 @@ Section 14 averages the recovery over a curve of 80 chosen experiments. Read by 
 
 ### Our identifier
 
-| setting | configs | k | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+| setting | configs | k | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
 |---|---|---|---|---|---|---|---|
 | points, polynomial systems | 18 | 3 | 47.0 (5/13/0) | 51.7 (0/18/0) | 51.6 (1/17/0) | 52.6 (1/17/0) | 53.0 |
 | points, polynomial systems | 18 | 7 | 69.0 (5/12/1) | 72.5 (1/17/0) | 72.5 (2/15/1) | 77.7 (0/15/3) | 75.0 |
@@ -568,12 +568,12 @@ Recovery (%) after each chosen experiment, mean over the 74 configurations:
 | Random | 24.5 | 30.5 | 35.6 | 41.2 | 45.8 | 52.6 | 55.1 | 57.5 | 59.9 | 61.3 | 62.3 | 64.2 |
 | Ensemble variance | 24.3 | 34.9 | 41.9 | 47.3 | 52.3 | 59.1 | 61.7 | 62.0 | 63.4 | 63.8 | 64.3 | 65.3 |
 | D-optimal | 24.3 | 33.5 | 41.4 | 47.3 | 51.2 | 56.7 | 59.6 | 59.2 | 59.6 | 60.7 | 60.8 | 61.0 |
-| Pivoted QR, whitened | 24.8 | 36.2 | 45.0 | 50.4 | 54.6 | 64.3 | 67.4 | 69.2 | 71.0 | 72.2 | 73.2 | 74.1 |
+| **Ours: pivoted QR, whitened** | 24.8 | 36.2 | 45.0 | 50.4 | 54.6 | 64.3 | 67.4 | 69.2 | 71.0 | 72.2 | 73.2 | 74.1 |
 | **Ours: I-optimal, whitened** | 24.2 | 36.1 | 44.3 | 50.3 | 54.9 | 63.1 | 65.9 | 67.0 | 68.0 | 70.0 | 71.4 | 72.5 |
 
 ### Original E-SINDy identifier
 
-| setting | configs | k | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+| setting | configs | k | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
 |---|---|---|---|---|---|---|---|
 | points, polynomial systems | 18 | 3 | 33.3 (7/11/0) | 39.1 (1/17/0) | 39.8 (1/17/0) | 41.8 (0/18/0) | 42.3 |
 | points, polynomial systems | 18 | 7 | 43.5 (4/14/0) | 46.3 (2/16/0) | 47.6 (2/16/0) | 49.5 (0/18/0) | 48.9 |
@@ -593,7 +593,7 @@ Recovery (%) after each chosen experiment, mean over the 74 configurations:
 | Random | 13.6 | 16.9 | 21.0 | 24.0 | 26.9 | 29.6 | 32.1 | 34.0 | 35.4 | 36.8 | 37.5 | 38.4 |
 | Ensemble variance | 14.1 | 20.5 | 25.6 | 29.6 | 30.2 | 31.8 | 34.9 | 35.0 | 35.9 | 36.7 | 37.8 | 38.9 |
 | D-optimal | 13.3 | 21.9 | 26.8 | 30.2 | 32.2 | 34.2 | 35.9 | 36.1 | 36.7 | 36.6 | 36.4 | 36.7 |
-| Pivoted QR, whitened | 14.5 | 22.7 | 29.8 | 35.5 | 38.6 | 41.4 | 42.3 | 42.5 | 42.9 | 43.5 | 44.3 | 43.8 |
+| **Ours: pivoted QR, whitened** | 14.5 | 22.7 | 29.8 | 35.5 | 38.6 | 41.4 | 42.3 | 42.5 | 42.9 | 43.5 | 44.3 | 43.8 |
 | **Ours: I-optimal, whitened** | 14.0 | 22.6 | 30.4 | 34.7 | 38.1 | 40.8 | 42.5 | 42.1 | 43.6 | 44.1 | 44.1 | 44.9 |
 
 ### What this shows
@@ -604,4 +604,57 @@ Recovery (%) after each chosen experiment, mean over the 74 configurations:
 - **The same holds with the original E-SINDy identifier**: 44.9 against 38.4 for random (18 better, 2 worse), and 38.9 and 36.7 for the published criteria.
 - **Pivoted QR is at least as good as I-optimal here.** After 11 experiments it reaches 74.1 against 72.5 with our identifier (better in 4 configurations, worse in none) and 43.8 against 44.9 with E-SINDy. With few points the range average `P` is estimated from a poor model and brings no gain; it helps only later, on the domain models (section 14).
 - **Scope.** The gain is in the first tens of points. Near 100 points random sampling catches up (section 14), and on the domain models it overtakes.
+
+### Small budget in the other settings
+
+Network dynamics starts from 1 snapshot instead of 3 and chooses 6 more (9 configurations). PDE starts from 8 points instead of 16 and chooses 11 (4 configurations; the library has 14 terms). 64 seeds. Brackets compare the I-optimal form with each column.
+
+Our identifier:
+
+| setting | configs | k | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
+|---|---|---|---|---|---|---|---|
+| network dynamics (1 initial snapshot) | 9 | 2 | 69.3 (1/8/0) | 67.0 (2/7/0) | 66.7 (0/9/0) | 73.3 (0/8/1) | 72.2 |
+| network dynamics (1 initial snapshot) | 9 | 4 | 73.6 (1/8/0) | 65.3 (4/5/0) | 64.4 (4/5/0) | 78.5 (0/9/0) | 77.3 |
+| network dynamics (1 initial snapshot) | 9 | 6 | 75.3 (1/8/0) | 60.9 (5/4/0) | 59.2 (6/3/0) | 79.5 (0/9/0) | 79.2 |
+| PDE (8 initial points) | 4 | 3 | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 |
+| PDE (8 initial points) | 4 | 7 | 1.6 (0/4/0) | 5.5 (0/4/0) | 9.8 (0/3/1) | 12.1 (0/3/1) | 5.1 |
+| PDE (8 initial points) | 4 | 11 | 10.9 (1/3/0) | 31.6 (0/3/1) | 35.2 (0/2/2) | 53.1 (0/0/4) | 19.9 |
+
+Original E-SINDy identifier:
+
+| setting | configs | k | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
+|---|---|---|---|---|---|---|---|
+| network dynamics (1 initial snapshot) | 9 | 2 | 33.7 (1/8/0) | 32.5 (1/8/0) | 33.0 (2/7/0) | 37.3 (0/9/0) | 36.6 |
+| network dynamics (1 initial snapshot) | 9 | 4 | 43.4 (1/8/0) | 35.2 (4/5/0) | 33.7 (4/5/0) | 45.5 (0/9/0) | 44.8 |
+| network dynamics (1 initial snapshot) | 9 | 6 | 45.7 (0/9/0) | 32.8 (4/5/0) | 30.7 (5/4/0) | 46.2 (0/9/0) | 44.8 |
+| PDE (8 initial points) | 4 | 3 | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 |
+| PDE (8 initial points) | 4 | 7 | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.4 (0/4/0) | 0.8 (0/4/0) | 0.0 |
+| PDE (8 initial points) | 4 | 11 | 0.0 (0/4/0) | 2.3 (0/4/0) | 4.3 (0/4/0) | 12.9 (0/2/2) | 1.2 |
+
+The trajectory protocol is already a small budget (1 initial trajectory, 9 chosen) and records every step. Recovery (%) after k chosen trajectories, our identifier, mean over 8 configurations:
+
+| k | Random | Ensemble variance | D-optimal | Pivoted QR | I-optimal | `kl` (members simulate) |
+|---|---|---|---|---|---|---|
+| 2 | 9.8 | 20.9 | 16.8 | 15.6 | 18.9 | 20.5 |
+| 3 | 25.2 | 55.1 | 47.3 | 43.4 | 44.9 | **57.0** |
+| 4 | 42.6 | **79.1** | 69.7 | 68.6 | 70.9 | 75.2 |
+| 9 | 82.6 | 91.8 | 92.4 | **94.1** | 91.8 | 90.6 |
+
+- **Network dynamics.** After 6 snapshots both forms of our acquisition are near 79%, against 75.3 for random and 60.9 and 59.2 for the published criteria, which fall as snapshots are added.
+- **PDE.** Pivoted QR reaches 53.1% after 11 points, against 35.2 for D-optimal, 31.6 for ensemble variance, 19.9 for I-optimal and 10.9 for random. It is better than I-optimal in all 4 configurations. Here the noise is on the target only, so whitening does nothing: pivoted QR is D-optimal without the data-scaled prior and with standardised columns, and I-optimal's range average is taken from a model fitted to 8 points.
+- **Trajectories.** Any active criterion is far above random at every budget. Ensemble variance and the member-wise `kl` score lead in the first 4 trajectories; the criteria that simulate a candidate with one point model (I-optimal, pivoted QR, D-optimal) are 10 points behind there and catch up by 9.
+
+### Which form of the score
+
+Both forms are the same noise-whitened design; pivoted QR is I-optimal without the range average `P`.
+
+| Regime | Pivoted QR against I-optimal |
+|---|---|
+| small budget, point-type (74 configurations) | better in 4, worse in 0 after 11 experiments (74.1 against 72.5) |
+| small budget, network dynamics (9) | tie (79.5 against 79.2) |
+| small budget, PDE (4) | better in 4 (53.1 against 19.9) |
+| standard budget, polynomial libraries, graphs, trajectories, PDE (39) | tie in 37, worse in 2 (within 1.2 points on average) |
+| standard budget, domain models and widened range (56) | worse in 9, better in 1 (about 3 points lower) |
+
+Pivoted QR is the default: it is one quantity, needs no model of the range, and is equal or better everywhere except the non-polynomial libraries at large budgets. I-optimal is kept as the variant for that case.
 

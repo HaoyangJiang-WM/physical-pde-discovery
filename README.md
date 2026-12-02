@@ -26,7 +26,7 @@ An identified equation can be wrong in only two ways. Each part of the method fi
 | Error | Cause | Fix |
 |---|---|---|
 | **extra terms** | wrong standard errors, because the noise model is wrong, and a threshold that looks only at coefficient size | **identification**: whiten each experiment's rows with `σ²JJᵀ`, then keep a term only if its coefficient passes `λ` *and* `t² ≥ log n` (the BIC test, valid only after whitening) |
-| **missing terms** | not enough information about that term | **acquisition**: choose the experiment that most reduces the model's average prediction variance over the feasible range (I-optimal), with candidate rows whitened by the same noise model |
+| **missing terms** | not enough information about that term | **acquisition**: choose the experiment whose rows, whitened by the same noise model, are least covered by the data (pivoted QR on the whitened library). Its I-optimal variant also averages over the feasible range |
 
 No new hyperparameters are added. E-SINDy's bagging, `λ = 0.2` and inclusion thresholds stay unchanged, and `σ` cancels out. The algorithm never uses the true equation or a candidate's label. The full algorithm is in [docs/METHOD.md](docs/METHOD.md).
 
@@ -34,10 +34,10 @@ Settings are all special cases of the same formula:
 
 | Setting | `J` | Acquisition |
 |---|---|---|
-| point observations (state noisy, derivative exact) | `−∇f(x)`, one row | I-optimal |
+| point observations (state noisy, derivative exact) | `−∇f(x)`, one row | whitened pivoted QR / I-optimal |
 | trajectories (integral form) | ±1 at window ends minus quadrature weights × `∇f`; one trajectory is one correlated block | ensemble variance (see limits) |
-| PDE (noise on `u_t` only) | constant, so weights are 1 | I-optimal |
-| network dynamics (graph known) | 10×10 per snapshot, sparse along the edges | I-optimal |
+| PDE (noise on `u_t` only) | constant, so weights are 1 | pivoted QR / I-optimal |
+| network dynamics (graph known) | 10×10 per snapshot, sparse along the edges | whitened pivoted QR / I-optimal |
 
 ## A time-series and state-estimation view
 
@@ -93,7 +93,7 @@ The table above compares whole methods. To isolate the choice of experiments, th
 
 With our identifier:
 
-| Setting | Configs | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+| Setting | Configs | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
 |---|---|---|---|---|---|---|
 | point observations | 18 | 90.5 (6/12/0) | 86.1 (6/12/0) | 86.4 (7/11/0) | 93.1 (1/17/0) | 93.4 |
 | domain models, original range | 22 | 65.3 (1/15/6) | 57.7 (10/9/3) | 50.3 (9/12/1) | 60.3 (6/15/1) | 63.4 |
@@ -112,7 +112,7 @@ With our identifier:
 
 The gain of active selection is largest when few experiments can be run. With 10 initial points and 11 chosen experiments (`python src/small_budget.py show`; [docs/RESULTS.md](docs/RESULTS.md), section 15), over 74 configurations and 64 seeds, with our identifier:
 
-| setting | configs | k | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+| setting | configs | k | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
 |---|---|---|---|---|---|---|---|
 | all | 74 | 3 | 41.2 (28/46/0) | 47.3 (10/64/0) | 47.3 (8/65/1) | 50.4 (3/68/3) | 50.3 |
 | all | 74 | 7 | 57.5 (31/41/2) | 62.0 (18/54/2) | 59.2 (24/48/2) | 69.2 (1/65/8) | 67.0 |
@@ -122,7 +122,8 @@ The gain of active selection is largest when few experiments can be run. With 10
 
 - After 11 experiments ours is 8 points above random sampling, better in 23 configurations and worse in none. This includes the domain models, where the 100-point protocol loses to random.
 - The two published criteria are level with random by then.
-- The simpler pivoted-QR score is at least as good as I-optimal at this budget.
+- In the same test on network dynamics (1 initial snapshot, 6 chosen) both forms of our acquisition reach 79%, against 75 for random and 60 for the published criteria. On PDE (8 initial points, 11 chosen) pivoted QR reaches 53%, against 35 for D-optimal, 32 for ensemble variance and 11 for random.
+- **Pivoted QR is the default form of the score.** It is equal to or better than I-optimal everywhere except non-polynomial libraries at large budgets, where I-optimal is about 3 points higher. Brackets in the tables compare the I-optimal form.
 - Near 100 points random sampling catches up, so the claim is about the first tens of experiments.
 
 ### Where it does not win

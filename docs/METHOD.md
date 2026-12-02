@@ -85,6 +85,10 @@ The test is valid only after whitening, because it assumes every row has the sam
 | points, PDE, domain models, graphs: the experiment chooses the state or grid point directly | I-optimal (below) | the candidate's rows are known without prediction |
 | trajectories: the experiment chooses only the initial state | ensemble variance (Active E-SINDy's score) | I-optimal needs the states a candidate will visit, predicted by the current model. With the true model's prediction it matches ensemble variance; with the current model it trails by 3–11 points. Four fixes were tried and none closed the gap (RESULTS.md) |
 
+### 5.0 Two forms of one score
+
+Both forms use the same noise-whitened rows. **Pivoted QR** (`qr_score`) scores a candidate by `log det(I + A_w G_w⁻¹ A_wᵀ)`, for one row the whitened leverage `a_w G_w⁻¹ a_wᵀ`: how poorly the data cover that experiment. This is the pivot rule of column-pivoted QR and QDEIM, the Christoffel function of optimal weighted least squares, and the expected information gain about the coefficients under the noise model. **I-optimal** (`prediction_score`, below) also weights directions by the range average `P`. Pivoted QR is the default; I-optimal is about 3 points higher on non-polynomial libraries at budgets near 100 points and equal or lower elsewhere (RESULTS.md, sections 14 and 15).
+
 ### 5.1 I-optimal
 
 A candidate adds `m` rows: `m = 1` for a point, 10 for a graph snapshot. The score is `prediction_score`:

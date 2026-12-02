@@ -19,7 +19,7 @@ FILES = {k: [k] + [f"sel{g}_{k}{x}" for g in "EWQ" for x in ("", "_poly")]
          for k in ("points", "domains", "wide", "graph", "traj", "pde")}
 OURS = "iopt"
 ACQ = ["random", "variance", "dopt", "qr", "iopt"]
-NAME = dict(random="random", variance="ensemble variance", dopt="D-optimal", qr="pivoted QR, whitened", iopt="**ours: I-optimal, whitened**")
+NAME = dict(random="random", variance="ensemble variance", dopt="D-optimal", qr="**ours: pivoted QR, whitened**", iopt="**ours: I-optimal, whitened**")
 
 
 def load(setting):
