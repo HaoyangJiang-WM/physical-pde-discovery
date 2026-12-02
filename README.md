@@ -7,6 +7,13 @@ This repository answers that with one noise model. The model fixes how the equat
 - **Active E-SINDy** (Fasel et al. 2022): ensemble variance.
 - ***How Low Can You Go?***: D-optimal design.
 
+**Main result: the choice of experiments.** With the identifier held fixed:
+
+- The two published selection criteria pick the noisiest places and are worse than random sampling in all four point-type settings.
+- Our criterion, pivoted QR on the noise-whitened library, is better than ensemble variance in 31 of 95 configurations and worse in 10, and better than D-optimal in 33 and worse in 3.
+- When experiments are few it pays most: after 11 chosen experiments it recovers the exact equation in 74% of runs, against 64% for random sampling and 65% and 61% for the published criteria, and is below random in none of 74 configurations.
+- Near 100 points random sampling catches up, and on trajectories ensemble variance remains the best criterion.
+
 Slides (28 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
 
 ## The idea in one formula
@@ -69,28 +76,30 @@ The run uses Selkov glycolysis at 5% state noise. Twenty initial points come fro
 
 ## Results
 
-The metric is exact-support recovery averaged over the whole acquisition curve, then over seeds (32–64 per configuration). "Better / tie / worse" is the paired difference over seeds, beyond 2 standard errors.
+The question of this repository is the choice of experiments, so the results start with selection alone: the identifier is the same in every column and only the acquisition changes. Whole methods, where the identifier changes too, come after.
 
-- **Ours** is our identifier with the whitened pivoted-QR acquisition (ensemble variance on trajectories).
-- **Bayesian SINDy + active** is sparse Bayesian learning (Zhang & Lin 2018) with the I-optimal variant of our acquisition added. It is the strongest literature identifier we found. Weak SINDy and Modified SINDy were also re-implemented and given active selection; see [docs/RESULTS.md](docs/RESULTS.md).
-- Random sampling is a reference only, not a competitor.
+### Small budget: when experiments are expensive
 
-| Setting | Configs | vs Active E-SINDy | vs D-optimal | vs Bayesian SINDy + active | Mean: ours / best competitor |
-|---|---|---|---|---|---|
-| point observations, 6 ODEs × 5/10/20% | 18 | 15 / 3 / 0 | 15 / 3 / 0 | 11 / 5 / 2 | **93.1** / 71.4 |
-| biology, chemistry, materials, 11 models × 5/10% | 22 | 13 / 9 / 0 | 15 / 6 / 1 | 6 / 9 / 7 | 60.3 / **62.8** |
-| **experiments may leave the initial range**, 17 models | 34 | 30 / 4 / 0 | 30 / 4 / 0 | 22 / 9 / 3 | **83.9** / 59.8 |
-| trajectories, 4 ODEs × 5/10% | 8 | 8 / 0 / 0 | – | 6 / 2 / 0 | **60.7** / 47.0 |
-| PDE (Burgers, Kuramoto–Sivashinsky) × 50/100% | 4 | 4 / 0 / 0 | 4 / 0 / 0 | 1 / 1 / 2 | 64.4 / **72.6** |
-| network dynamics (SIS, bistable, competition) × 5/10/20% | 9 | 8 / 1 / 0 | 8 / 1 / 0 | 6 / 3 / 0 | **79.3** / 62.1 |
+The identifier is held fixed and only the choice of experiments changes. The gain of active selection is largest when few experiments can be run. With 10 initial points and 11 chosen experiments (`python src/small_budget.py show`; [docs/RESULTS.md](docs/RESULTS.md), section 15), over 74 point-type configurations and 64 seeds, with our identifier:
 
-Per-configuration tables come from `python src/report.py` and are collected in [docs/RESULTS.md](docs/RESULTS.md).
+| setting | configs | k | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
+|---|---|---|---|---|---|---|---|
+| all point-type settings | 74 | 3 | 41.2 (30/44/0) | 47.3 (9/65/0) | 47.3 (11/61/2) | 50.3 (3/68/3) | 50.4 |
+| all point-type settings | 74 | 7 | 57.5 (35/38/1) | 62.0 (20/53/1) | 59.2 (28/46/0) | 67.0 (8/65/1) | 69.2 |
+| all point-type settings | 74 | 11 | 64.2 (33/41/0) | 65.3 (25/49/0) | 61.0 (31/43/0) | 72.5 (4/70/0) | 74.1 |
 
-![Recovery curves, point-observation setting](figs/points.png)
+`k` is the number of chosen experiments; cells give exact recovery (%) and, in brackets, our acquisition against that column.
+
+- After 11 experiments ours is 10 points above random sampling, better in 33 configurations and worse in none. This includes the domain models, where the 100-point protocol loses to random.
+- The two published criteria are level with random by then.
+- On network dynamics (1 initial snapshot, 6 chosen) ours reaches 79.5%, against 75 for random and 60 for the published criteria. On PDE (8 initial points, 11 chosen) it reaches 53%, against 35 for D-optimal, 32 for ensemble variance and 11 for random.
+- As whole methods at this budget, ours recovers the exact structure in 74.1% of runs, against 38.9% for Active E-SINDy and 36.7% for D-optimal (better in 66 and 61 of 74 configurations, worse in none); on network dynamics 79.5 against 32.8 and 30.7, on PDE 53.1 against 2.3 and 4.3.
+- Bayesian SINDy, the strongest literature identifier, given our acquisition at this budget: 54.4 on the point-type settings and 60.8 on graphs (ours 74.1 and 79.5), level with ours on the domain models, and ahead on PDE (74.2 against 53.1). On PDE our acquisition lifts it from 7.8 with random sampling.
+- Near 100 points random sampling catches up, so the claim about selection alone is for the first tens of experiments.
 
 ### Selection only: same identifier, different acquisition
 
-The table above compares whole methods. To isolate the choice of experiments, the identifier is held fixed and only the acquisition changes (`python src/selection.py`; [docs/RESULTS.md](docs/RESULTS.md), section 14). Cells give mean recovery and, in brackets, our acquisition against that column: better / tie / worse configurations.
+At the standard budget of about 100 points, with the identifier again held fixed and only the acquisition changing (`python src/selection.py`; [docs/RESULTS.md](docs/RESULTS.md), section 14). Cells give mean recovery and, in brackets, our acquisition against that column: better / tie / worse configurations.
 
 With our identifier:
 
@@ -109,24 +118,28 @@ With our identifier:
 - At this budget (about 100 points) the gain over random sampling is small, and on the domain models our acquisition is lower than random.
 - The I-optimal variant adds an average over the feasible range to the score. It is equivalent on polynomial libraries and about 3 points higher on the domain models.
 
-### Small budget: when experiments are expensive
+### Whole methods at about 100 points
 
-The gain of active selection is largest when few experiments can be run. With 10 initial points and 11 chosen experiments (`python src/small_budget.py show`; [docs/RESULTS.md](docs/RESULTS.md), section 15), over 74 point-type configurations and 64 seeds, with our identifier:
+Here the identifier changes together with the acquisition, so part of each gain comes from identification.
 
-| setting | configs | k | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
-|---|---|---|---|---|---|---|---|
-| all point-type settings | 74 | 3 | 41.2 (30/44/0) | 47.3 (9/65/0) | 47.3 (11/61/2) | 50.3 (3/68/3) | 50.4 |
-| all point-type settings | 74 | 7 | 57.5 (35/38/1) | 62.0 (20/53/1) | 59.2 (28/46/0) | 67.0 (8/65/1) | 69.2 |
-| all point-type settings | 74 | 11 | 64.2 (33/41/0) | 65.3 (25/49/0) | 61.0 (31/43/0) | 72.5 (4/70/0) | 74.1 |
+The metric is exact-support recovery averaged over the whole acquisition curve, then over seeds (32–64 per configuration). "Better / tie / worse" is the paired difference over seeds, beyond 2 standard errors.
 
-`k` is the number of chosen experiments; cells give exact recovery (%) and, in brackets, our acquisition against that column.
+- **Ours** is our identifier with the whitened pivoted-QR acquisition (ensemble variance on trajectories).
+- **Bayesian SINDy + active** is sparse Bayesian learning (Zhang & Lin 2018) with the I-optimal variant of our acquisition added. It is the strongest literature identifier we found. Weak SINDy and Modified SINDy were also re-implemented and given active selection; see [docs/RESULTS.md](docs/RESULTS.md).
+- Random sampling is a reference only, not a competitor.
 
-- After 11 experiments ours is 10 points above random sampling, better in 33 configurations and worse in none. This includes the domain models, where the 100-point protocol loses to random.
-- The two published criteria are level with random by then.
-- On network dynamics (1 initial snapshot, 6 chosen) ours reaches 79.5%, against 75 for random and 60 for the published criteria. On PDE (8 initial points, 11 chosen) it reaches 53%, against 35 for D-optimal, 32 for ensemble variance and 11 for random.
-- As whole methods at this budget, ours recovers the exact structure in 74.1% of runs, against 38.9% for Active E-SINDy and 36.7% for D-optimal (better in 66 and 61 of 74 configurations, worse in none); on network dynamics 79.5 against 32.8 and 30.7, on PDE 53.1 against 2.3 and 4.3.
-- Bayesian SINDy, the strongest literature identifier, given our acquisition at this budget: 54.4 on the point-type settings and 60.8 on graphs (ours 74.1 and 79.5), level with ours on the domain models, and ahead on PDE (74.2 against 53.1). On PDE our acquisition lifts it from 7.8 with random sampling.
-- Near 100 points random sampling catches up, so the claim about selection alone is for the first tens of experiments.
+| Setting | Configs | vs Active E-SINDy | vs D-optimal | vs Bayesian SINDy + active | Mean: ours / best competitor |
+|---|---|---|---|---|---|
+| point observations, 6 ODEs × 5/10/20% | 18 | 15 / 3 / 0 | 15 / 3 / 0 | 11 / 5 / 2 | **93.1** / 71.4 |
+| biology, chemistry, materials, 11 models × 5/10% | 22 | 13 / 9 / 0 | 15 / 6 / 1 | 6 / 9 / 7 | 60.3 / **62.8** |
+| **experiments may leave the initial range**, 17 models | 34 | 30 / 4 / 0 | 30 / 4 / 0 | 22 / 9 / 3 | **83.9** / 59.8 |
+| trajectories, 4 ODEs × 5/10% | 8 | 8 / 0 / 0 | – | 6 / 2 / 0 | **60.7** / 47.0 |
+| PDE (Burgers, Kuramoto–Sivashinsky) × 50/100% | 4 | 4 / 0 / 0 | 4 / 0 / 0 | 1 / 1 / 2 | 64.4 / **72.6** |
+| network dynamics (SIS, bistable, competition) × 5/10/20% | 9 | 8 / 1 / 0 | 8 / 1 / 0 | 6 / 3 / 0 | **79.3** / 62.1 |
+
+Per-configuration tables come from `python src/report.py` and are collected in [docs/RESULTS.md](docs/RESULTS.md).
+
+![Recovery curves, point-observation setting](figs/points.png)
 
 ### Where it does not win
 
