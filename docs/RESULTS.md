@@ -689,3 +689,36 @@ Results: `results/smallsbl*.json`, 32 seeds. Bayesian SINDy (sparse Bayesian lea
 | standard budget, domain models and widened range (56) | worse in 9, better in 1 (about 3 points lower) |
 
 Pivoted QR is the method: it is one quantity, needs no model of the range, and is equal or better everywhere except the non-polynomial libraries at large budgets.
+
+## 16. Exact noise propagation instead of the first-order formula
+
+Code: `src/exact_noise.py`; identifier flag `u` (`esindy_wtu`), or `U` with the true σ as a diagnostic. Results: `results/exact_*.json`, 32 seeds.
+
+The first-order formula `Var(r) = σ²‖J‖²` is least accurate where the library is curved, and a design criterion measures exactly there (section 14). Here the noise is propagated without linearisation. A measurement is `x̃ = x + e`, so given `x̃` the true state is `x̃ − e`, and the true feature row has mean `ā(x̃) = E_e[a(x̃ − e)]` and covariance `C(x̃) = Cov_e[a(x̃ − e)]`. Both come from Gauss–Hermite quadrature, once per row, independent of the coefficients. The regression uses `ā` (so the attenuation bias of section 10 is gone) and each row is whitened with its residual variance `ξᵀCξ`. As σ → 0 this is the first-order model. Nothing is tuned.
+
+Unlike the first-order model it needs σ². It is estimated from the whitened residuals of the first-order fit (median-based), bounded by the variance of the measured states. Quadrature points are kept inside the feasible range, where the experimenter set the true state. If the moments are not finite, the first-order result is kept.
+
+Check against simulation: exact variance ÷ Monte-Carlo variance is 1.01. At 20% noise on Lorenz the first-order formula underestimates the variance by up to 11×; on Allen–Cahn, where `∇f` crosses zero, by many orders, and the bias of a row reaches 0.7 of its standard deviation.
+
+Mean recovery (%), random sampling / our acquisition, and the paired comparison of the exact against the first-order model with our acquisition (better / tie / worse configurations):
+
+| Setting | First-order: random / ours | Exact: random / ours | Exact vs first-order, ours |
+|---|---|---|---|
+| small budget, polynomial systems (18), after 11 | 73.6 / 83.2 | 74.8 / 80.4 | 0 / 18 / 0 |
+| small budget, domain models (22), after 11 | 49.1 / 55.8 | 52.8 / **63.4** | 3 / 19 / 0 |
+| small budget, widened range (34), after 11 | 67.8 / 78.6 | 70.8 / **82.9** | 3 / 31 / 0 |
+| standard budget, polynomial systems (18) | 91.6 / 93.3 | 89.7 / 93.2 | 2 / 16 / 0 |
+| standard budget, domain models (22) | 65.3 / 60.3 | 68.3 / **69.2** | 7 / 14 / 1 |
+| standard budget, widened range (34) | 83.8 / 83.9 | 85.7 / **89.1** | 6 / 28 / 0 |
+| all (148) | | | 21 / 126 / 1 |
+
+Our acquisition against random sampling, with the exact model: small budget (74 configurations) 19 better, 54 tied, 1 worse (76.5 against 66.4); standard budget, domain models 5 / 14 / 3 (first-order: 2 / 13 / 7); standard budget, widened range 8 / 26 / 0 (first-order: 3 / 30 / 1).
+
+- **It fixes most of the loss to random sampling at 100 points.** On the domain models our acquisition rises from 60.3 to 69.2 and is no longer below random on average. With the first-order model its recovery stopped rising after 30 points (61 to 62); with the exact model it stays at 70 to 73.
+- **The largest gains are on curved libraries**: widened range, Arrhenius 10% from 6 to 41, Brusselator 10% from 49 to 82, Selkov 10% from 41 to 73, Michaelis–Menten 10% from 68 to 84.
+- **Polynomial systems do not change** (0 or 2 better, none worse): the first-order formula is adequate there.
+- **The estimated σ is as good as the true σ** (small budget: 76.5 against 76.4; domain models at 100 points: 69.2 against 68.9).
+- **The share of chosen points at the edge of the range does not fall.** With the exact model it is equal or higher (Lorenz 10%: 0.82 to 0.86; Hopf 20%: 0.32 to 0.55; Allen–Cahn 10%: 0.17 to 0.34). The edge is where the information is, also after the noise is accounted for exactly; what was wrong was how the first-order model treated those rows.
+- **Still open.** Toggle (5, 10%) and Allen–Cahn 10% remain below random at 100 points, and Landau 10% falls from 33 to 12, the one configuration that gets worse. Near 100 points random sampling is still slightly ahead on the domain models (74.9 against 72.0 at the last checkpoint).
+- **Scope.** Point observations only (points, domain models, widened range). The tensor quadrature has 4^d points, so network snapshots (d = 10) need another rule; trajectories and PDE are unchanged.
+

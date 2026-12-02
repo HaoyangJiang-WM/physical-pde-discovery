@@ -1,0 +1,243 @@
+2816 trials in 2011s
+
+== sir, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        91  100  100  100  100  100  100  100  100   99.0
+esindy_wtU+qr            94  100  100  100  100  100  100  100  100   99.3
+esindy_wtu+random        94  100  100  100  100  100  100  100  100   99.3
+esindy_wtu+qr            97  100  100  100  100  100  100  100  100   99.7
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +0.7 +- 0.5
+  - esindy_wtU+qr          +0.3 +- 0.3
+  - esindy_wtu+random      +0.3 +- 0.3
+
+== sir, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        69   72   88   91  100  100  100  100  100   91.0
+esindy_wtU+qr            78   81   91   97   97   97   97  100  100   93.1
+esindy_wtu+random        59   81   94   94   97  100  100  100  100   91.7
+esindy_wtu+qr            69   78   84   97  100  100  100  100  100   92.0
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +1.0 +- 1.9
+  - esindy_wtU+qr          -1.0 +- 1.8
+  - esindy_wtu+random      +0.3 +- 1.5
+
+== fhn, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        97  100  100  100  100  100  100  100  100   99.7
+esindy_wtU+qr            97  100  100  100  100  100  100  100  100   99.7
+esindy_wtu+random        97  100  100  100  100  100  100  100  100   99.7
+esindy_wtu+qr            97  100  100  100  100  100  100  100  100   99.7
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +0.0 +- 0.0
+  - esindy_wtU+qr          +0.0 +- 0.0
+  - esindy_wtu+random      +0.0 +- 0.0
+
+== fhn, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        97  100   97   97   97  100  100  100  100   98.6
+esindy_wtU+qr            88  100  100  100  100  100  100  100  100   98.6
+esindy_wtu+random        94   97  100  100  100  100  100  100  100   99.0
+esindy_wtu+qr            91  100  100  100  100  100  100  100  100   99.0
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +0.3 +- 0.8
+  - esindy_wtU+qr          +0.3 +- 0.3
+  - esindy_wtu+random      -0.0 +- 0.5
+
+== selkov, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        34   41   44   47   72   75   78   81   91   62.5
+esindy_wtU+qr            19   88   91   88  100   97   97   97   94   85.4
+esindy_wtu+random        25   44   66   72   84   78   88   91   84   70.1
+esindy_wtu+qr            22   81   88   91   97  100  100  100   97   86.1
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random     +23.6 +- 4.2
+  - esindy_wtU+qr          +0.7 +- 1.7
+  - esindy_wtu+random     +16.0 +- 3.8
+
+== selkov, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        12   16   19   22   22   28   38   44   31   25.7
+esindy_wtU+qr             0   34   47   47   44   41   47   50   53   40.3
+esindy_wtu+random         6   19   12   28   25   34   41   53   44   29.2
+esindy_wtu+qr             3   38   59   41   50   47   56   50   62   45.1
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random     +19.4 +- 6.3
+  - esindy_wtU+qr          +4.9 +- 5.4
+  - esindy_wtu+random     +16.0 +- 6.0
+
+== toggle, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        31   53   56   59   75   84   78   81   88   67.4
+esindy_wtU+qr            31   50   56   59   62   59   66   66   56   56.2
+esindy_wtu+random        34   50   59   62   56   75   81   81   84   64.9
+esindy_wtu+qr            31   50   53   59   56   53   41   47   47   48.6
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random     -18.8 +- 6.6
+  - esindy_wtU+qr          -7.6 +- 5.8
+  - esindy_wtu+random     -16.3 +- 7.6
+
+== toggle, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random         6   19   25   25   34   34   38   25   38   27.1
+esindy_wtU+qr             6    6    9   12   16   19   12    9   12   11.5
+esindy_wtu+random         3    6   19   38   31   47   53   47   53   33.0
+esindy_wtu+qr             3    9   12   19   19   19   16   19   25   15.6
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random     -11.5 +- 5.0
+  - esindy_wtU+qr          +4.2 +- 3.7
+  - esindy_wtu+random     -17.4 +- 5.7
+
+== mm, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        56   66   69   75   84   88   91   91   91   78.8
+esindy_wtU+qr            59   72   62   56   56   53   41   41   31   52.4
+esindy_wtu+random        59   62   62   75   81   72   81   81   88   73.6
+esindy_wtu+qr            47   84   75   72   72   72   66   56   59   67.0
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random     -11.8 +- 6.4
+  - esindy_wtU+qr         +14.6 +- 5.3
+  - esindy_wtu+random      -6.6 +- 5.5
+
+== mm, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        31   41   47   62   47   44   59   50   62   49.3
+esindy_wtU+qr            38   47   59   53   44   50   50   47   34   46.9
+esindy_wtu+random        41   28   47   44   62   56   62   66   59   51.7
+esindy_wtu+qr            28   50   50   59   50   56   53   34   38   46.5
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      -2.8 +- 7.1
+  - esindy_wtU+qr          -0.3 +- 6.9
+  - esindy_wtu+random      -5.2 +- 5.8
+
+== brusselator, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        53   72   72   84   91   97   97   91   94   83.3
+esindy_wtU+qr            47   84   94   88   97  100   97   97  100   89.2
+esindy_wtu+random        50   66   75   84   94   94   88   88   91   80.9
+esindy_wtu+qr            44   91   94   88   94   97  100   97  100   89.2
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +5.9 +- 3.7
+  - esindy_wtU+qr          -0.0 +- 1.8
+  - esindy_wtu+random      +8.3 +- 4.0
+
+== brusselator, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        12   34   34   47   62   75   66   66   72   52.1
+esindy_wtU+qr            19   62   72   81   75   72   66   72   72   65.6
+esindy_wtu+random        19   31   38   41   53   66   56   66   56   47.2
+esindy_wtu+qr             9   53   62   53   62   69   66   66   75   57.3
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +5.2 +- 6.6
+  - esindy_wtU+qr          -8.3 +- 5.5
+  - esindy_wtu+random     +10.1 +- 6.7
+
+== binding, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        84   97  100  100  100  100  100  100  100   97.9
+esindy_wtU+qr            84  100  100  100  100  100  100  100  100   98.3
+esindy_wtu+random        84   94  100  100  100  100  100  100  100   97.6
+esindy_wtu+qr            88  100  100  100  100  100  100  100  100   98.6
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +0.7 +- 0.5
+  - esindy_wtU+qr          +0.3 +- 0.3
+  - esindy_wtu+random      +1.0 +- 0.8
+
+== binding, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        56   66   75   94   94  100  100   97  100   86.8
+esindy_wtU+qr            56   97   97  100   97  100  100  100  100   94.1
+esindy_wtu+random        56   78   91   94  100  100  100  100  100   91.0
+esindy_wtu+qr            56   94   97  100  100  100  100  100  100   94.1
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +7.3 +- 1.7
+  - esindy_wtU+qr          +0.0 +- 0.5
+  - esindy_wtu+random      +3.1 +- 1.5
+
+== arrhenius, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        16   28   19   41   28   25   19   25   19   24.3
+esindy_wtU+qr             6   28   38   34   34   34   22   28   19   27.1
+esindy_wtu+random        19   16   28   16   22   31   28   22   25   22.9
+esindy_wtu+qr            16   28   28   25   31   28   28   25   25   26.0
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +1.7 +- 5.9
+  - esindy_wtU+qr          -1.0 +- 5.3
+  - esindy_wtu+random      +3.1 +- 5.9
+
+== arrhenius, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random         6    6    9    6   16   22   28   19    9   13.5
+esindy_wtU+qr             9   25   25   19   22   19   19   19   12   18.8
+esindy_wtu+random         6    6    3    6    6    9   19    9   19   9.4
+esindy_wtu+qr             6   16    9   12    6   16   28    9    9   12.5
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      -1.0 +- 3.7
+  - esindy_wtU+qr          -6.2 +- 4.4
+  - esindy_wtu+random      +3.1 +- 4.1
+
+== allencahn, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        94   91   94   91   88   88   88   91   91   90.3
+esindy_wtU+qr            94   81   88   84   81   81   88   84   81   84.7
+esindy_wtu+random        94   97   94   94   94   91   94   94   94   93.8
+esindy_wtu+qr            94   91   88   91   88   88   91   91   91   89.9
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      -0.3 +- 5.7
+  - esindy_wtU+qr          +5.2 +- 4.0
+  - esindy_wtu+random      -3.8 +- 5.6
+
+== allencahn, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        81   91   91   88   88   88   84   88   88   87.2
+esindy_wtU+qr            84   84   81   84   84   72   69   69   69   77.4
+esindy_wtu+random        81   94   91   91   88   91   84   91   91   88.9
+esindy_wtu+qr            84   91   78   69   69   72   66   59   62   72.2
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random     -14.9 +- 5.7
+  - esindy_wtU+qr          -5.2 +- 4.8
+  - esindy_wtu+random     -16.7 +- 6.6
+
+== grain, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random       100  100  100  100  100  100  100  100  100   100.0
+esindy_wtU+qr           100  100  100  100  100  100  100  100  100   100.0
+esindy_wtu+random       100  100  100  100  100  100  100  100  100   100.0
+esindy_wtu+qr           100  100  100  100  100  100  100  100  100   100.0
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +0.0 +- 0.0
+  - esindy_wtU+qr          +0.0 +- 0.0
+  - esindy_wtu+random      +0.0 +- 0.0
+
+== grain, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random       100  100  100  100  100  100  100  100  100   100.0
+esindy_wtU+qr           100  100  100  100  100  100  100  100  100   100.0
+esindy_wtu+random       100  100  100  100  100  100  100  100  100   100.0
+esindy_wtu+qr           100  100  100  100  100  100  100  100  100   100.0
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      +0.0 +- 0.0
+  - esindy_wtU+qr          +0.0 +- 0.0
+  - esindy_wtu+random      +0.0 +- 0.0
+
+== landau, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random        25   44   47   53   78   69   78   75   75   60.4
+esindy_wtU+qr            28   72   72   72   72   78   72   81   81   69.8
+esindy_wtu+random        22   50   47   53   56   59   59   50   50   49.7
+esindy_wtu+qr            25   66   72   78   78   78   81   84   81   71.5
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random     +11.1 +- 5.7
+  - esindy_wtU+qr          +1.7 +- 3.4
+  - esindy_wtu+random     +21.9 +- 8.3
+
+== landau, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtU+random         3    3   12   25   22   16   16   16   19   14.6
+esindy_wtU+qr             3   25   12    6    0    0    3    0    9   6.6
+esindy_wtu+random         3    3    3    3   19   19   12   19    9   10.1
+esindy_wtu+qr             6   16   12    9   12    9   12   12   12   11.5
+paired difference of esindy_wtu+qr to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtU+random      -3.1 +- 6.2
+  - esindy_wtU+qr          +4.9 +- 4.0
+  - esindy_wtu+random      +1.4 +- 5.1

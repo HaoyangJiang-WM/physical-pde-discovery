@@ -143,6 +143,19 @@ Per-configuration tables come from `python src/report.py` and are collected in [
 
 ![Recovery curves, point-observation setting](figs/points.png)
 
+### Exact noise propagation
+
+The formula above is first order. Where the library is curved it underestimates the noise and ignores the bias of noisy features, and a design criterion measures exactly there. `src/exact_noise.py` propagates the noise without linearisation: given a measured state, the mean and covariance of the true feature row come from Gauss–Hermite quadrature, the regression uses the mean, and each row is whitened with its exact residual variance. Nothing is tuned; σ² is estimated from the first-order fit ([docs/RESULTS.md](docs/RESULTS.md), section 16).
+
+| Setting | First-order: random / ours | Exact: random / ours | Exact vs first-order, ours |
+|---|---|---|---|
+| small budget, all point-type (74), after 11 | 63.7 / 72.9 | 66.4 / **76.5** | 6 / 68 / 0 |
+| standard budget, polynomial systems (18) | 91.6 / 93.3 | 89.7 / 93.2 | 2 / 16 / 0 |
+| standard budget, domain models (22) | 65.3 / 60.3 | 68.3 / **69.2** | 7 / 14 / 1 |
+| standard budget, widened range (34) | 83.8 / 83.9 | 85.7 / **89.1** | 6 / 28 / 0 |
+
+It removes most of the loss to random sampling at 100 points and changes nothing on polynomial systems. The other tables and figures in this README still use the first-order model.
+
 ### Where it does not win
 
 - **Collinear libraries.** The "threshold + test" selection is weaker than ARD (Bayesian SINDy) when library columns are nearly parallel, and on the domain models at about 100 points Bayesian SINDy with active sampling is ahead on average (62.8 against 60.3). Examples are the Hill toggle switch, Selkov at 10% on its original range, and SIS at 20% on a graph, where column correlations are 0.95–0.99. ARD is weaker on high-noise polynomial systems (Lorenz 20%: 19 vs 77). We tried to unify the two and failed. Every unified variant lost badly on one side.
@@ -233,6 +246,7 @@ python src/slide_figs.py
 | `src/generate_verify.py` | ODEFormer beam candidates scored by the whitened BIC of our noise model |
 | `src/pareto_committee.py` | the same diagnosis and fix on a different proposer: a genetic-programming Pareto committee |
 | `src/selection.py` | selection-only tables: the identifier is fixed and only the acquisition changes |
+| `src/exact_noise.py` | noise propagated without linearisation: expected features and exact residual variance by Gauss–Hermite quadrature |
 | `src/small_budget.py`, `src/small_figs.py` | small-budget protocol (10 initial points, 11 chosen experiments) and its figures |
 | `src/selection_diagnosis.py` | why selection loses to random on some domain models: first-order-noise control and sampling locations |
 | `src/report.py`, `src/plot.py`, `src/noise_explain.py`, `src/process_fig.py`, `src/slide_figs.py` | tables and figures (`slide_figs.py` draws the slide figures) |
