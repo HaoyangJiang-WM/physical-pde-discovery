@@ -183,14 +183,14 @@ The table shows the share of runs with each kind of error at 20% noise, in the p
 
 | System | E-SINDy + variance: extra / missing | our identification + variance: extra / missing | ours: extra / missing |
 |---|---|---|---|
-| Lorenz | 97 / 7 | 11 / 57 | 14 / 13 |
-| Chen | 99 / 0 | 16 / 21 | 19 / 7 |
-| Van der Pol | 66 / 27 | 11 / 31 | 9 / 4 |
-| Hopf | 30 / 34 | 8 / 26 | 8 / 2 |
+| Lorenz | 97 / 7 | 11 / 57 | 15 / 12 |
+| Chen | 99 / 0 | 16 / 21 | 17 / 6 |
+| Van der Pol | 66 / 27 | 11 / 31 | 8 / 3 |
+| Hopf | 30 / 34 | 8 / 26 | 10 / 2 |
 
 - **Identification removes extra terms.** It cuts extra terms from 30–99% to 8–16%.
 - **Variance sampling then loses true terms.** Paired with the original variance acquisition, missing terms rise to 21–57%, because that score samples the noisiest places.
-- **Our acquisition recovers them.** With our acquisition, missing terms drop to 2–13%, and extra terms stay low.
+- **Our acquisition recovers them.** With our acquisition, missing terms drop to 2–12%, and extra terms stay low.
 - **Whitening and the test need each other.** On Lorenz and Chen, whitening alone does nothing and the test is needed. On Van der Pol and Hopf, the test alone makes things worse, because its standard errors are wrong, and whitening is needed.
 
 ## 5. Information limits: Arrhenius
@@ -643,6 +643,20 @@ The trajectory protocol is already a small budget (1 initial trajectory, 9 chose
 - **PDE.** Our acquisition reaches 53.1% after 11 points, against 35.2 for D-optimal, 31.6 for ensemble variance, 19.9 for the I-optimal variant and 10.9 for random. It is better than random, ensemble variance and I-optimal in all 4 configurations and better than D-optimal in 3. The noise is on the target only, so whitening does nothing here: pivoted QR is D-optimal without the data-scaled prior and with standardised columns, and the range average of I-optimal is taken from a model fitted to 8 points.
 - **Trajectories.** Any active criterion is far above random at every budget. Ensemble variance and the member-wise `kl` score lead in the first 4 trajectories; the criteria that simulate a candidate with one point model (pivoted QR, I-optimal, D-optimal) are about 10 points behind there and catch up by 9.
 - **Scope.** The gain is in the first tens of points. Near 100 points random sampling catches up (section 14), and on the domain models it overtakes.
+
+### Whole methods at a small budget
+
+The tables above fix the identifier. This one compares whole methods, as section 1 does at 100 points: ours (our identifier with pivoted QR) against Active E-SINDy (E-SINDy with ensemble variance) and D-optimal (E-SINDy with D-optimal), from the same runs. Exact recovery (%); brackets: ours better / tie / worse configurations.
+
+| Setting | Budget | Ours | Active E-SINDy | D-optimal | E-SINDy + random (ref.) |
+|---|---|---|---|---|---|
+| point-type (74) | 3 chosen | **50.4** | 29.6 (47/27/0) | 30.2 (45/29/0) | 24.0 (52/22/0) |
+| point-type (74) | 7 chosen | **69.2** | 35.0 (64/10/0) | 36.1 (61/13/0) | 34.0 (62/12/0) |
+| point-type (74) | 11 chosen | **74.1** | 38.9 (66/8/0) | 36.7 (61/13/0) | 38.4 (59/15/0) |
+| network dynamics (9) | 6 snapshots | **79.5** | 32.8 (8/1/0) | 30.7 (8/1/0) | 45.7 (7/2/0) |
+| PDE (4) | 11 chosen | **53.1** | 2.3 (4/0/0) | 4.3 (4/0/0) | 0.0 (4/0/0) |
+
+After 11 chosen experiments ours recovers the exact structure about twice as often as either published method on the point-type settings (74.1 against 38.9 and 36.7) and is worse in no configuration of any setting.
 
 ### Pivoted QR against the I-optimal variant
 
