@@ -5,7 +5,7 @@ Given a few noisy measurements and the current SINDy result, which experiment sh
 This repository answers that with one noise model. The model fixes how the equation is identified and how the next experiment is chosen. It is compared, on the published protocols, against the two active methods it builds on:
 
 - **Active E-SINDy** (Fasel et al. 2022): ensemble variance.
-- ***How Low Can You Go?***: D-optimal design.
+- ***How Low Can You Go?*** (Larrañaga, Fasel & Brunton 2026): ensemble variance on trajectories and a residual-weighted ensemble score on PDEs, with **D-optimal design** as its baseline. D-optimal is compared here as the classical design criterion; the PDE score of that paper uses the candidate's measured label and was left out.
 
 **Main result: the choice of experiments.** With the identifier held fixed:
 
@@ -65,6 +65,23 @@ The same test was run with a different proposer: a genetic-programming symbolic 
 - Committee disagreement picks points with 1.5–1.9× the average noise, 79–98% of them at the edge of the box, and is worse than random sampling in all 8 configurations.
 - I-optimal design on the committee's genes, with whitened rows and a noise-weighted fit, beats disagreement in 8 of 8 and random in 6 of 8 (2 ties).
 - Simply dividing the disagreement by the local noise does not fix it.
+
+## Related work: what is and is not new here
+
+The principle is not new. Weighting a measurement's information by its own noise is standard in optimal design, and it has been worked out for exactly this kind of noise:
+
+- **Konstantinou & Dette (2015)**, locally optimal designs for errors-in-variables models. For `Y = m(x, θ) + η` observed at `X = x + ε`, the information matrix of the maximum-likelihood estimator is `Σ ω_i ∇θm ∇θmᵀ / σ₁(x_i)` with `σ₁ = (1, ∂m/∂x) Σ (1, ∂m/∂x)ᵀ`. With no response noise this is `σ²‖∂m/∂x‖²`, the first-order formula used here, and D-optimality on that matrix is the whitened pivoted-QR score. Their setting: a known model with 2–3 parameters and one covariate (Michaelis–Menten, EMAX, exponential), a design computed once at assumed parameter values, first-order asymptotics.
+- Sequential designs for errors-in-variables models go back to Keeler & Reilly (1992) and Dovì et al. (1993), as cited there.
+- Active learning under heteroscedastic noise in general: Chaudhuri et al. (2017), Weltz et al. (2023).
+- Inside SINDy, covariance-weighted (GLS) identification with heteroscedastic noise appears in a 2026 preprint on multi-fidelity SINDy, for identification, not for choosing experiments.
+
+What this repository adds is narrower:
+
+1. The diagnosis for SINDy: the published ensemble-variance rule and classical D-optimal design ignore this noise, sample where it is largest, and after 11 experiments are no better than random sampling.
+2. The errors-in-variables design criterion used sequentially when the model structure is unknown: the information matrix is over the whole library, the slope comes from the current sparse estimate, and the same noise model also drives the significance test.
+3. Exact propagation of the noise instead of the first-order formula, which is what makes the rule hold on strongly curved libraries.
+
+Two searches found no earlier use of a noise-aware acquisition in SINDy; that is a search result, not a proof.
 
 ## One run, step by step
 
@@ -258,8 +275,10 @@ python src/slide_figs.py
 ## References
 
 - U. Fasel, J. N. Kutz, B. W. Brunton, S. L. Brunton. Ensemble-SINDy. *Proc. R. Soc. A* 478 (2022).
-- *How Low Can You Go?* Active learning for sparse equation discovery (D-optimal design). No code was released, so unspecified settings follow the Active E-SINDy code.
+- A. Larrañaga, U. Fasel, S. L. Brunton. How Low Can You Go? Active learning for sparse model discovery in the ultra-low-data limit. arXiv:2606.12182 (2026). Its own acquisition is ensemble-based; D-optimal design is its baseline. No code was released, so unspecified settings follow the Active E-SINDy code.
 - G. E. P. Box, N. R. Draper. A basis for the selection of a response surface design. *JASA* 54 (1959): the I-optimal criterion.
+- M. Konstantinou, H. Dette. Locally optimal designs for errors-in-variables models. *Biometrika* 102 (2015).
+- K. Chaudhuri, P. Jain, N. Natarajan. Active heteroscedastic regression. *ICML* (2017).
 - Z. Drmač, S. Gugercin. A new selection operator for the discrete empirical interpolation method. *SIAM J. Sci. Comput.* 38 (2016); K. Manohar, B. W. Brunton, J. N. Kutz, S. L. Brunton. Data-driven sparse sensor placement for reconstruction. *IEEE Control Syst. Mag.* 38 (2018): pivoted QR for selecting measurements.
 - D. A. Messenger, D. M. Bortz. Weak SINDy. *Multiscale Model. Simul.* 19 (2021).
 - S. Zhang, G. Lin. Robust data-driven discovery of governing physical laws with error bars. *Proc. R. Soc. A* 474 (2018).
