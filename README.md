@@ -14,7 +14,7 @@ This repository answers that with one noise model. The model fixes how the equat
 - When experiments are few it pays most: after 11 chosen experiments it recovers the exact equation in 74% of runs, against 64% for random sampling and 65% and 61% for the published criteria, and is below random in none of 74 configurations.
 - Near 100 points random sampling catches up, and on trajectories ensemble variance remains the best criterion.
 
-Slides (28 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
+Slides (10 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
 
 ## The idea in one formula
 

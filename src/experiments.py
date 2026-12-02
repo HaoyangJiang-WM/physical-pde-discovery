@@ -34,6 +34,7 @@ from scipy.stats import qmc
 import baselines as bl
 import noise_aware as na
 import state_estimation as se
+import exact_noise as xn
 
 ODE_ARMS = ["esindy+variance", "esindy+dopt", "esindy+random", "esindy_w+random", "esindy_t+random",
             "esindy_wt+random", "esindy_wt+variance", "esindy_wt+iopt"]
@@ -85,6 +86,7 @@ class Points:
     def _measure(self, X):
         noisy = X + self.sigma * self.env.standard_normal(X.shape)
         self.H = getattr(self, "H", []) + [na.laplacian(self.lib, noisy, 1e-3 * (self.hi - self.lo))]
+        self.Xn = getattr(self, "Xn", []) + [noisy]             # measured states, for the exact noise model (exact_noise.py)
         return self.lib(noisy), self.lib(X) @ self.C, self.lib.grad(noisy), None
 
     def debiased(self, rows, sigma2):           # second-order correction: E a(x + e) = a(x) + sigma^2/2 * Laplacian a(x)
@@ -247,7 +249,7 @@ PROTOCOLS = dict(points=Points, traj=Trajectories, pde=PDEPoints)
 def run_trial(args):
     protocol, system, noise, arm, seed = args
     ident, acq = arm.split("+")
-    flags = ident.partition("_")[2]            # w: noise weights, t: significance test, b: ARD inside the ensemble, d: debiased features
+    flags = ident.partition("_")[2]            # w: noise weights, t: significance test, b: ARD inside the ensemble, d: debiased features, u/U: exact noise propagation
     env = np.random.default_rng([seed, 0])                    # shared by all arms
     rng = np.random.default_rng([seed, zlib.crc32(arm.encode())])
     prob = PROTOCOLS[protocol](env, system, noise)
@@ -272,6 +274,17 @@ def run_trial(args):
                 eqs = na.identify(prob.debiased(rows, min(s2)), rng, prob.lam, True, "t" in flags, prob.block)
         if eqs is not None and "D" in flags:                                # diagnostic only: the true sigma^2
             eqs = na.identify(prob.debiased(rows, prob.sigma ** 2), rng, prob.lam, True, "t" in flags, prob.block)
+        exact = eqs is not None and ("u" in flags or "U" in flags) and hasattr(prob, "Xn")     # noise propagated without linearisation
+        if exact:
+            Xn = np.concatenate(prob.Xn)
+            s2 = prob.sigma ** 2 if "U" in flags else xn.noise_variance(eqs, Xn)                 # U: true sigma, diagnostic only
+            exact = s2 is not None and s2 > 0
+        if exact:
+            try:
+                eqs = xn.identify(prob.lib, Xn, rows[1], rng, prob.lam, s2, "t" in flags,
+                                  box=(getattr(prob, "wlo", prob.lo), getattr(prob, "whi", prob.hi)))
+            except np.linalg.LinAlgError:                                                          # keep the first-order result
+                exact = False
         smooth = eqs is not None and "s" in flags and protocol == "traj"
         if smooth:                                 # E-step with the current model, then identify again
             s2 = se.noise_variance(eqs)
@@ -289,6 +302,7 @@ def run_trial(args):
             eqs = na.whitened(eqs, rows, prob.block)
         score = (na.variance_score(eqs, cand) if acq == "variance" else
                  na.prediction_score(eqs, cand) if acq == "iopt" else
+                 xn.qr_score(eqs, prob.lib, prob.X) if acq == "qr" and exact else
                  na.qr_score(eqs, cand) if acq == "qr" else
                  prob.member_score(eqs, acq) if acq in ("ydis", "kl") else
                  na.dopt_score(eqs, cand) if acq == "dopt" else rng.random(len(idx)))
