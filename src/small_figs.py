@@ -176,4 +176,20 @@ if __name__ == "__main__":
     fig.tight_layout(rect=(0, 0, 0.93, 1))
     cax = fig.add_axes([0.94, 0.17, 0.014, 0.68]); fig.colorbar(cs, cax=cax).set_label("local noise of dy/dt  (‖∂f/∂x‖)", fontsize=15)
     fig.savefig(os.path.join(OUT, "small_p3_where.png"), dpi=150); plt.close(fig)
+
+    # the same comparisons with exact noise propagation in the identifier (exact_noise.py), 32 seeds
+    X = [t for f in glob.glob(os.path.join(RES, "exact_small*.json")) for t in json.load(open(f, encoding="utf8"))]
+    fig, ax = plt.subplots(figsize=(13, 6.2))
+    for a, lab, c in SEL("esindy_wtu"):
+        y = 100 * np.mean([[r["exact"] for r in t["log"]] for t in X if t["arm"] == a], 0)
+        ax.plot(range(len(y)), y, "o-", color=c, lw=4 if "qr" in a else 3, ms=8, label=lab)
+        ax.text(len(y) - 0.75, y[-1] + (1.6 if "variance" in a else -1.6 if "dopt" in a else 0), f"{y[-1]:.0f}", va="center", fontsize=18, color=c)
+    ax.set_xlabel("chosen experiments (after 10 random initial points)"); ax.set_ylabel("exact recovery (%)")
+    ax.set_xticks(range(K + 1)); ax.set_xlim(-0.3, K + 1); ax.set_ylim(0, 85); ax.legend(loc="lower right", fontsize=17); save(fig, "exact_curve")
+    bars(X, "small", [("Lorenz\n10%", "lorenz", .1), ("Lorenz\n20%", "lorenz", .2), ("Chen\n10%", "chen", .1), ("Chen\n20%", "chen", .2),
+                      ("V. d. Pol\n20%", "vanderpol", .2), ("Duffing\n20%", "duffing", .2), ("Hopf\n20%", "hopf", .2), ("Lotka-V.\n20%", "lotka", .2)],
+         SEL("esindy_wtu"), "exact_points")
+    bars(X, "smallwide", [("Lorenz\n20%", "lorenz", .2), ("V. d. Pol\n20%", "vanderpol", .2), ("Selkov\n10%", "selkov", .1), ("Brussel.\n10%", "brusselator", .1),
+                          ("Arrhenius\n5%", "arrhenius", .05), ("Allen–C.\n10%", "allencahn", .1), ("Landau\n10%", "landau", .1), ("toggle\n10%", "toggle", .1)],
+         SEL("esindy_wtu"), "exact_wide")
     print("written", sorted(f for f in os.listdir(OUT) if f.startswith("small_")))
