@@ -44,7 +44,7 @@ Cov(r) = σ² J Jᵀ,      J = ∂r/∂m = ∂b/∂m − (∂a/∂m) ξ
 
 Code: `whiten` in `src/noise_aware.py`. A numerical floor of mean noise variance × 10⁻³ only prevents division by zero.
 
-### 3.1 Exact propagation (point observations)
+### 3.1 Propagation by quadrature (point observations)
 
 `src/exact_noise.py` replaces the linearisation for point observations. Given the measured state `x̃`, the true state is `x̃ − e` with `e ~ N(0, σ²I)`; the mean `ā` and covariance `C` of the true feature row are computed by a 4-node tensor Gauss–Hermite rule, with the points kept inside the feasible range. The regression uses `ā`, and a row's noise variance is `ξᵀCξ` instead of `σ²‖J‖²`. σ² is the median-based variance of the whitened residuals of the first-order fit, bounded by the variance of the measured states. Identifier flag `u`. Results in RESULTS.md, section 16.
 

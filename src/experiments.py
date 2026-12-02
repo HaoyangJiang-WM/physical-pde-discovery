@@ -303,6 +303,9 @@ def run_trial(args):
         score = (na.variance_score(eqs, cand) if acq == "variance" else
                  na.prediction_score(eqs, cand) if acq == "iopt" else
                  xn.qr_score(eqs, prob.lib, prob.X) if acq == "qr" and exact else
+                 na.ensemble_score(eqs, cand, acq == "ecov", xn.whitened_candidates(eqs, prob.lib, prob.X) if exact else None)
+                 if acq in ("ecov", "evar") else
+                 na.structure_score(eqs, cand, xn.whitened_candidates(eqs, prob.lib, prob.X) if exact else None) if acq == "bic" else
                  na.qr_score(eqs, cand) if acq == "qr" else
                  prob.member_score(eqs, acq) if acq in ("ydis", "kl") else
                  na.dopt_score(eqs, cand) if acq == "dopt" else rng.random(len(idx)))

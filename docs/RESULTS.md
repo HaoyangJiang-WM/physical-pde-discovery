@@ -690,13 +690,22 @@ Results: `results/smallsbl*.json`, 32 seeds. Bayesian SINDy (sparse Bayesian lea
 
 Pivoted QR is the method: it is one quantity, needs no model of the range, and is equal or better everywhere except the non-polynomial libraries at large budgets.
 
-## 16. Exact noise propagation instead of the first-order formula
+## 16. Noise propagated by quadrature instead of the first-order formula
 
 Code: `src/exact_noise.py`; identifier flag `u` (`esindy_wtu`), or `U` with the true σ as a diagnostic. Results: `results/exact_*.json`, 32 seeds.
 
 The first-order formula `Var(r) = σ²‖J‖²` is least accurate where the library is curved, and a design criterion measures exactly there (section 14). Here the noise is propagated without linearisation. A measurement is `x̃ = x + e`, so given `x̃` the true state is `x̃ − e`, and the true feature row has mean `ā(x̃) = E_e[a(x̃ − e)]` and covariance `C(x̃) = Cov_e[a(x̃ − e)]`. Both come from Gauss–Hermite quadrature, once per row, independent of the coefficients. The regression uses `ā` (so the attenuation bias of section 10 is gone) and each row is whitened with its residual variance `ξᵀCξ`. As σ → 0 this is the first-order model. Nothing is tuned.
 
 Unlike the first-order model it needs σ². It is estimated from the whitened residuals of the first-order fit (median-based), bounded by the variance of the measured states. Quadrature points are kept inside the feasible range, where the experimenter set the true state. If the moments are not finite, the first-order result is kept.
+
+**The name.** The code and the tables below say "exact" for short. It is exact only in this sense: for Gaussian state noise of known size it gives the mean and the covariance of a feature row without linearising. It is not an exact noise model:
+
+- Only two moments are used. The error of a curved feature is skewed (measured |skewness| 0.1 to 0.8 at 10% noise on the domain models), while whitened least squares and the t-test treat it as Gaussian.
+- The quadrature has 4 nodes per axis: exact for polynomial features up to degree 7, approximate for Hill, rational and Arrhenius features.
+- σ² is estimated from residuals, and the row variance `ξᵀCξ` uses the current estimate of ξ, not the truth.
+- "The true state given the measurement" is taken as `x̃ − e`, which assumes nothing is known about the state beforehand except the feasible range.
+
+Checked against Monte Carlo at the true coefficients (400 states per model, 4000 draws): the quadrature variance is within 4 to 9% of the simulated one for 90% of states on Lorenz, toggle, Michaelis–Menten, Arrhenius, Selkov and Landau, and the mean is within 0.014 standard deviations. The first-order variance is also right on average there (median ratio 0.96 to 1.01) and too small by up to 25% for 5% of states. So at the true coefficients the two formulas differ less than the results below might suggest; where the gain comes from (the corrected mean, the variance under a wrong current model, or rows with a near-zero slope) has not been separated.
 
 Check against simulation: exact variance ÷ Monte-Carlo variance is 1.01. At 20% noise on Lorenz the first-order formula underestimates the variance by up to 11×; on Allen–Cahn, where `∇f` crosses zero, by many orders, and the bias of a row reaches 0.7 of its standard deviation.
 

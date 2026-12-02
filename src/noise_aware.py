@@ -225,7 +225,7 @@ def identify(rows, rng, lam, weighted, test, block=1, passes=3, solver="stlsq"):
         Aw, bw = A, B[..., c]
         for _ in range(passes if weighted and dA is not None else 1):
             S, xi, ens = esindy(Aw.reshape(-1, A.shape[-1]), bw.ravel(), rng, lam, test, solver=solver)
-            e = dict(c=c, support=S, xi=xi, ensemble=ens, A=Aw.reshape(-1, A.shape[-1]))
+            e = dict(c=c, support=S, xi=xi, ensemble=ens, A=Aw.reshape(-1, A.shape[-1]), b=bw.ravel())
             res = bw.ravel() - e["A"][:, S] @ xi
             e["s2"] = float(res @ res / max(len(res) - len(S), 1))          # with whitened rows: estimate of sigma^2
             e["s2_robust"] = float(np.median(res ** 2) / 0.4549)             # the same from the median (chi-square, 1 d.o.f.)
@@ -279,6 +279,68 @@ def qr_score(eqs, cand):
         bad = bad | ~np.isfinite(M).all((1, 2))
         M[bad] = np.eye(As.shape[1])
         total = total + np.where(bad, -np.inf, np.linalg.slogdet(M)[1])
+    return total
+
+
+def ensemble_score(eqs, cand, mix=True, whitened_rows=None):
+    """Whitened leverage with the E-SINDy ensemble's coefficient covariance as the uncertainty:
+
+        log det(I + A_w M A_w^T),   M = Cov(ensemble) / s^2  (+ G_w^-1 / p  if `mix`)
+
+    For one row, a_w Cov a_w^T is the ensemble variance of the prediction divided by the noise variance
+    of a measurement there.  The G_w^-1 / p part keeps some weight on directions every member has dropped.
+    `whitened_rows` = candidate rows already whitened per equation (exact noise model); otherwise
+    they are whitened here with the first-order model."""
+    Aa, _, dAa, dBa = cand
+    total = 0.0
+    for k, e in enumerate(eqs):
+        Aw = whitened_rows[k] if whitened_rows is not None else whiten(Aa, None, dAa, None if dBa is None else dBa[..., e["c"], :], e)[0]
+        G = e["A"].T @ e["A"]
+        d = np.sqrt(np.diag(G)); d[d <= 1e-12 * max(d.max(), 1e-300)] = 1.0
+        s2 = e.get("s2_whitened", e.get("s2", 1.0)) or 1.0
+        M = np.cov(e["ensemble"].T) * np.outer(d, d) / s2 if len(e["ensemble"]) > 1 else np.zeros_like(G)
+        if mix:
+            M = M + np.linalg.inv(G / np.outer(d, d) + 1e-6 * np.eye(len(G))) / len(G)
+        As = Aw / d
+        bad = ~np.isfinite(As).all((1, 2)) | (np.abs(np.nan_to_num(As)).max((1, 2)) > 1e100)
+        As[bad] = 0.0
+        K = np.eye(As.shape[1]) + np.einsum("amp,pq,anq->amn", As, M, As)
+        bad = bad | ~np.isfinite(K).all((1, 2))
+        K[bad] = np.eye(As.shape[1])
+        total = total + np.where(bad, -np.inf, np.linalg.slogdet(K)[1])
+    return total
+
+
+def structure_score(eqs, cand, whitened_rows=None):
+    """Selection aimed at the structure.  The identifier keeps a term when t_j^2 >= log n (BIC).  The same
+    statistic, from the full-library whitened least squares, gives the probability that term j belongs,
+    q_j = 1 / (1 + exp(-(t_j^2 - log n) / 2)), for every library term, kept or dropped.  A term is undecided
+    when q_j (1 - q_j) is large.  The score is the relative drop in the variance of each coefficient,
+    weighted by how undecided the term is:
+
+        sum_j q_j (1 - q_j) * (G^-1 a_w)_j^2 / ([G^-1]_jj (1 + a_w G^-1 a_w^T)).
+
+    Decided terms, present or absent, get no budget; with too few data every term is undecided alike and
+    the score falls back to a design on the whole library.  Single-row experiments only."""
+    Aa, _, dAa, dBa = cand
+    total = 0.0
+    for k, e in enumerate(eqs):
+        Aw = whitened_rows[k] if whitened_rows is not None else whiten(Aa, None, dAa, None if dBa is None else dBa[..., e["c"], :], e)[0]
+        A, b = e["A"], e["b"]
+        n = len(A)
+        G = A.T @ A
+        d = np.sqrt(np.diag(G)); d[d <= 1e-12 * max(d.max(), 1e-300)] = 1.0
+        Gi = np.linalg.inv(G / np.outer(d, d) + 1e-6 * np.eye(len(G)))
+        xi = Gi @ ((A / d).T @ b)
+        s2 = e.get("s2_whitened") or max(float(np.sum((b - (A / d) @ xi) ** 2)) / max(n - len(G), 1), 1e-300)
+        t2 = xi ** 2 / (s2 * np.diag(Gi))
+        q = 1.0 / (1.0 + np.exp(np.clip(-(t2 - np.log(n)) / 2, -50, 50)))
+        w = q * (1 - q)
+        As = (Aw / d)[:, 0, :]
+        U = As @ Gi
+        h = np.einsum("ap,ap->a", U, As)
+        val = (U ** 2 / np.diag(Gi)) @ w / (1 + np.maximum(h, 0))
+        total = total + np.where(np.isfinite(val), val, -np.inf)
     return total
 
 

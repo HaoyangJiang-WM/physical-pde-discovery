@@ -1,5 +1,8 @@
 """Noise model without linearisation, for point observations (state measured with noise, derivative exact).
 
+"Exact" in the file name means: the first two moments of a feature row are computed without linearising.
+It is not an exact noise model; see the list at the end of this docstring.
+
 The first-order model propagates the state noise through the library with the Jacobian:
 Var(r) = sigma^2 |grad f|^2.  It is wrong where the library is curved, which is where a design
 criterion likes to measure (the edges of the range).  Here the noise is propagated exactly.
@@ -13,6 +16,10 @@ true feature row a(x) has
 Both are computed once per row by Gauss-Hermite quadrature and do not depend on the coefficients.
 The residual b - a_bar . xi then has variance  xi^T C xi,  which replaces sigma^2 |J|^2 in the
 whitening.  As sigma -> 0, a_bar -> a(x~) and xi^T C xi -> sigma^2 |grad f|^2: the first-order model.
+
+Still approximate: only two moments are propagated and the residual is then treated as Gaussian although
+it is skewed; the 4-node rule is exact only for polynomial features up to degree 7; sigma^2 is estimated;
+xi^T C xi uses the current estimate of xi.
 
 Unlike the first-order model this needs sigma^2 (it no longer cancels).  It is estimated from the
 whitened residuals of the first-order fit (`noise_variance`), or given.
@@ -78,13 +85,21 @@ def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None, margina
         Aw, bw = mean, B[:, c]
         for _ in range(passes):
             S, xi, ens = na.esindy(Aw, bw, rng, lam, test)
-            e = dict(c=c, support=S, xi=xi, ensemble=ens, A=Aw, sigma2=sigma2, box=box, marginal=marginal)
+            e = dict(c=c, support=S, xi=xi, ensemble=ens, A=Aw, b=bw, sigma2=sigma2, box=box, marginal=marginal)
+            e["s2_whitened"] = 1.0                                   # rows are divided by their full standard deviation
             res = bw - Aw[:, S] @ xi
             e["s2_robust"] = float(np.median(res ** 2) / 0.4549)
             w = _weights(cov, e)
             Aw, bw = mean * w[:, None], B[:, c] * w
         eqs.append(e)
     return eqs
+
+
+def whitened_candidates(eqs, lib, Xc):
+    """Candidate rows whitened with their exact noise, one array [Na, 1, p] per equation."""
+    A = lib(Xc)
+    _, cov = moments(lib, Xc, np.sqrt(eqs[0]["sigma2"]), eqs[0]["box"])
+    return [(A * _weights(cov, e)[:, None])[:, None, :] for e in eqs]
 
 
 def qr_score(eqs, lib, Xc):

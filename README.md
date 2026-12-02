@@ -160,7 +160,7 @@ Per-configuration tables come from `python src/report.py` and are collected in [
 
 ![Recovery curves, point-observation setting](figs/points.png)
 
-### Exact noise propagation
+### Noise propagated by quadrature
 
 The formula above is first order. Where the library is curved it underestimates the noise and ignores the bias of noisy features, and a design criterion measures exactly there. `src/exact_noise.py` propagates the noise without linearisation: given a measured state, the mean and covariance of the true feature row come from Gauss–Hermite quadrature, the regression uses the mean, and each row is whitened with its exact residual variance. Nothing is tuned; σ² is estimated from the first-order fit ([docs/RESULTS.md](docs/RESULTS.md), section 16).
 
@@ -171,7 +171,7 @@ The formula above is first order. Where the library is curved it underestimates 
 | standard budget, domain models (22) | 65.3 / 60.3 | 68.3 / **69.2** | 7 / 14 / 1 |
 | standard budget, widened range (34) | 83.8 / 83.9 | 85.7 / **89.1** | 6 / 28 / 0 |
 
-It removes most of the loss to random sampling at 100 points and changes nothing on polynomial systems. The other tables and figures in this README still use the first-order model.
+It removes most of the loss to random sampling at 100 points and changes nothing on polynomial systems. "Exact" in the table is shorthand: only the mean and covariance of each feature row are propagated, under Gaussian noise with an estimated σ; the error itself is skewed and is still treated as Gaussian. The other tables and figures in this README still use the first-order model.
 
 ### Where it does not win
 
