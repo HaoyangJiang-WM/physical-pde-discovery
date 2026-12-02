@@ -28,11 +28,14 @@ plt.rcParams.update({"font.sans-serif": ["DejaVu Sans", "Arial"], "axes.unicode_
                      "axes.edgecolor": MUTE, "axes.labelcolor": INK, "text.color": INK, "xtick.color": INK, "ytick.color": INK,
                      "axes.spines.top": False, "axes.spines.right": False, "figure.facecolor": BG, "axes.facecolor": BG,
                      "savefig.facecolor": BG, "legend.frameon": False})
-load = lambda name: json.load(open(os.path.join(RES, name + ".json"), encoding="utf8"))
+def load(name):                       # the standard run plus the runs added for the selection-only comparison
+    names = [name] + [f"sel{g}_{name}{x}" for g in "WQ" for x in ("", "_poly")]
+    return [t for n in names if os.path.exists(os.path.join(RES, n + ".json"))
+            for t in json.load(open(os.path.join(RES, n + ".json"), encoding="utf8"))]
 save = lambda fig, name: (fig.tight_layout(), fig.savefig(os.path.join(OUT, f"slide_{name}.png"), dpi=150), plt.close(fig))
 logs = lambda R, s, nz, a: [t["log"] for t in R if (t["system"], t["noise"], t["arm"]) == (s, nz, a)]
 rec = lambda R, s, nz, a: 100 * np.mean([[r["exact"] for r in l] for l in logs(R, s, nz, a)])
-THREE = [("esindy+variance", "Active E-SINDy", BASE), ("esindy+dopt", "D-optimal (How Low)", GRN), ("esindy_wt+iopt", "ours", OURS)]
+THREE = [("esindy+variance", "Active E-SINDy", BASE), ("esindy+dopt", "D-optimal (How Low)", GRN), ("esindy_wt+qr", "ours", OURS)]
 
 
 def bars(R, cfg, arms, name, size=(13, 6.2), fs=15, ylabel="recovery (%)"):
@@ -141,11 +144,11 @@ if __name__ == "__main__":
              ("Hopf\n5%", "hopf", .05), ("Hopf\n10%", "hopf", .1), ("Lotka-V.\n5%", "lotka", .05), ("Lotka-V.\n10%", "lotka", .1)],
          [("esindy+variance", "Active E-SINDy", BASE), ("esindy_wt+variance", "ours (our identification + variance)", OURS)], "r_traj", size=(13, 5.6), fs=13)
     bars(D, [("Burgers\n50%", "burgers", .5), ("Burgers\n100%", "burgers", 1.0), ("KS\n50%", "ks", .5), ("KS\n100%", "ks", 1.0)],
-         [("esindy+variance", "Active E-SINDy", BASE), ("esindy+dopt", "D-optimal", GRN), ("esindy_t+iopt", "ours", OURS)], "r_pde", size=(9, 5.6), fs=13)
+         [("esindy+variance", "Active E-SINDy", BASE), ("esindy+dopt", "D-optimal", GRN), ("esindy_t+qr", "ours", OURS)], "r_pde", size=(9, 5.6), fs=13)
 
     # two kinds of error, 20% noise
     cfg = [("Lorenz 20%", "lorenz", .2), ("Chen 20%", "chen", .2), ("Van der Pol 20%", "vanderpol", .2), ("Hopf 20%", "hopf", .2)]
-    arms = [("esindy+variance", "original"), ("esindy_wt+variance", "our ident.\n+ variance"), ("esindy_wt+iopt", "ours")]
+    arms = [("esindy+variance", "original"), ("esindy_wt+variance", "our ident.\n+ variance"), ("esindy_wt+qr", "ours")]
     fig, axes = plt.subplots(1, 4, figsize=(13, 6.2), sharey=True)
     for ax, (name, s, nz) in zip(axes, cfg):
         lg = lambda a: [r for l in logs(P, s, nz, a) for r in l]
@@ -162,7 +165,7 @@ if __name__ == "__main__":
     short = dict(sir="SIR", fhn="FitzHugh–\nNagumo", selkov="Selkov", toggle="toggle\n(Hill)", mm="Michaelis–\nMenten", brusselator="Brusselator",
                  binding="binding", arrhenius="Arrhenius", allencahn="Allen–\nCahn", grain="grain\ngrowth", landau="Landau")
     arms = [("esindy+variance", "Active E-SINDy", BASE), ("esindy+dopt", "D-optimal (How Low)", GRN),
-            ("esindy_wt+variance", "our identification + variance", PUR), ("esindy_wt+iopt", "ours", OURS)]
+            ("esindy_wt+variance", "our identification + variance", PUR), ("esindy_wt+qr", "ours", OURS)]
     fig, axes = plt.subplots(2, 1, figsize=(17, 9.5), sharex=True)
     for ax, nz in zip(axes, (0.05, 0.1)):
         x = np.arange(len(order))

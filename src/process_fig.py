@@ -24,7 +24,7 @@ plt.rcParams.update({"font.sans-serif": ["DejaVu Sans", "Arial"], "axes.unicode_
                      "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG})
 METHODS = [("esindy+variance", "Active E-SINDy (ensemble variance)", "#2C6FBB"),
            ("esindy+dopt", "How Low Can You Go? (D-optimal)", "#6C8EBF"),
-           ("esindy_wt+iopt", "ours (whitening + test + I-optimal)", "#D9661F")]
+           ("esindy_wt+qr", "ours (whitening + test + pivoted QR)", "#D9661F")]
 PRETTY = {"1": "", "x": "x", "y": "y", "x*x": "x²", "x*y": "xy", "y*y": "y²", "x*x*x": "x³", "x*x*y": "x²y", "x*y*y": "xy²", "y*y*y": "y³"}
 
 
@@ -73,7 +73,7 @@ def run(system, noise, arm, seed):
             break
         cand, idx = prob.candidates(eqs)
         score = (na.variance_score(eqs, cand) if acq == "variance" else
-                 na.prediction_score(eqs, cand) if acq == "iopt" else na.dopt_score(eqs, cand))
+                 na.qr_score(eqs, cand) if acq == "qr" else na.dopt_score(eqs, cand))
         k = int(np.argmax(np.nan_to_num(score, nan=-np.inf)))
         picks.append(prob.X[k]); rows = na.stack(rows, prob.measure(idx[k]))
     return prob, X0, np.array(picks), C[0], C[1]
@@ -114,9 +114,9 @@ if __name__ == "__main__":
         ok = {a: bool(((R[a][4] != 0) == R[a][0].truth).all()) for a in R}
         init_wrong = not ((R["esindy+variance"][3] != 0) == R["esindy+variance"][0].truth).all()
         print(seed, ok, "initial SINDy wrong:", init_wrong)
-        if len(seeds) == 1 or (ok["esindy_wt+iopt"] and not ok["esindy+variance"] and not ok["esindy+dopt"] and init_wrong):
+        if len(seeds) == 1 or (ok["esindy_wt+qr"] and not ok["esindy+variance"] and not ok["esindy+dopt"] and init_wrong):
             break
-    prob = R["esindy_wt+iopt"][0]
+    prob = R["esindy_wt+qr"][0]
     lo, hi = prob.wlo - 0.05 * (prob.whi - prob.wlo), prob.whi + 0.05 * (prob.whi - prob.wlo)
     title = f"Selkov glycolysis, state noise {int(noise * 100)}%, seed {seed}" if system == "selkov" else f"{system}, noise {int(noise * 100)}%, seed {seed}"
 
@@ -131,7 +131,7 @@ if __name__ == "__main__":
     tx = fig.add_axes([0.52, 0.1, 0.46, 0.78]); tx.axis("off")
     T = physical(prob, prob.C)
     lines = [("true equations", INK, 17, "bold"), (equation(prob, T, 0, "dx/dt"), INK, 16, None), (equation(prob, T, 1, "dy/dt"), INK, 16, None), ("", INK, 8, None)]
-    for a, name in (("esindy+variance", "E-SINDy (as in both published methods)"), ("esindy_wt+iopt", "our identification (whitening + test)")):
+    for a, name in (("esindy+variance", "E-SINDy (as in both published methods)"), ("esindy_wt+qr", "our identification (whitening + test)")):
         Ci = physical(prob, R[a][3]); err = errors(prob, R[a][3])
         lines += [(f"{name}, from these 20 points:", MUTE, 15, "bold")]
         for c, lhs in enumerate(("dx/dt", "dy/dt")):
@@ -150,7 +150,7 @@ if __name__ == "__main__":
         background(ax, prob, lo, hi)
         P = R[a][2]; out = ((P < prob.lo) | (P > prob.hi)).any(1).mean()
         ax.scatter(X0[:, 0], X0[:, 1], s=25, color=MUTE, zorder=3)
-        ax.scatter(P[:, 0], P[:, 1], s=34, c=np.arange(len(P)), cmap="Oranges" if "iopt" in a else "Blues", vmin=-20, vmax=len(P), zorder=4, edgecolor=INK, lw=0.3)
+        ax.scatter(P[:, 0], P[:, 1], s=34, c=np.arange(len(P)), cmap="Oranges" if "+qr" in a else "Blues", vmin=-20, vmax=len(P), zorder=4, edgecolor=INK, lw=0.3)
         ax.set_title(f"{name}\n{len(P)} new points, {out:.0%} outside the initial range", fontsize=14)
     fig.suptitle("Fig. 2  next experiments chosen by each method (grey: initial points; light to dark: order)\n" + truth_text(prob), fontsize=16, x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.93)); fig.savefig("figs/process_2.png", dpi=150); plt.close(fig)

@@ -10,6 +10,11 @@ import numpy as np
 
 path = sys.argv[1]
 res = json.load(open(path))
+for g in "WQ":                         # runs added for the selection-only comparison
+    extra = os.path.join(os.path.dirname(path), f"sel{g}_" + os.path.basename(path))
+    if os.path.exists(extra):
+        res += json.load(open(extra))
+res = [t for t in res if not t.get("arm", "").endswith(("+info", "+iopt"))]
 mkey = "arm" if "arm" in res[0] else "method"
 group = (lambda t: f'{t["system"]}, noise {100 * t["noise"]:g}%') if "noise" in res[0] else \
         (lambda t: t["system" if "system" in t else "problem"])
@@ -19,7 +24,7 @@ ncols = len({t["noise"] for t in res}) if "noise" in res[0] else len(groups)
 style = {"ensemble_gain": ("#c0392b", "-", 2.5),
          "variance": ("#2c6fbb", "--", 1.5), "dopt_fixed": ("#2e8b57", "-.", 1.5),
          "leverage": ("#2e8b57", "-.", 1.5), "random": ("#888888", ":", 1.5),
-         "esindy_wt+iopt": ("#c0392b", "-", 2.5), "esindy_t+iopt": ("#c0392b", "-", 2.5), "esindy+dopt": ("#6c8ebf", "-.", 1.5), "esindy_wt+info": ("#bbbbbb", "-", 1.0), "esindy_wt+random": ("#e08e0b", "-", 1.5),
+         "esindy_wt+qr": ("#c0392b", "-", 2.5), "esindy_t+qr": ("#c0392b", "-", 2.5), "esindy_wt+dopt": ("#6c8ebf", ":", 1.0), "esindy+dopt": ("#6c8ebf", "-.", 1.5), "esindy_wt+info": ("#bbbbbb", "-", 1.0), "esindy_wt+random": ("#e08e0b", "-", 1.5),
          "esindy_wt+variance": ("#8e44ad", "--", 1.2), "esindy+variance": ("#2c6fbb", "--", 1.5),
          "esindy+random": ("#888888", ":", 1.5), "esindy_w+random": ("#2e8b57", "-.", 1.0),
          "esindy_t+random": ("#16a085", ":", 1.0), "esindy+info": ("#2e8b57", "-.", 1.2),
