@@ -91,11 +91,11 @@ if __name__ == "__main__":
     for a, b in zip(q[:-1], q[1:]):
         m = (g >= a) & (g <= b); mid.append(g[m].mean()); sd.append(r[m].std())
     fig, ax = plt.subplots(figsize=(13, 6.2))
-    ax.scatter(g[:3000], np.abs(r[:3000]), s=8, color=RAND, alpha=0.5, label="|residual| of one measurement")
-    ax.plot(mid, sd, "o-", color=BAD, lw=3, ms=9, label="residual sd per bin")
-    ax.plot([0, max(mid)], [0, prob.sigma * max(mid)], "--", color=INK, lw=2.5, label="formula: σ·‖∂f/∂x‖")
-    ax.axhline(r.std(), color=BASE, lw=2.5, ls=":", label="E-SINDy assumption: constant")
-    ax.set_xlabel("Jacobian norm ‖∂f/∂x‖ (Lorenz dy/dt)"); ax.set_ylabel("residual"); ax.set_ylim(0, np.quantile(np.abs(r), 0.995))
+    ax.scatter(g[:3000], np.abs(r[:3000]), s=8, color=RAND, alpha=0.5, label="|error| of one measurement")
+    ax.plot(mid, sd, "o-", color=BAD, lw=3, ms=9, label="typical error (sd per bin)")
+    ax.plot([0, max(mid)], [0, prob.sigma * max(mid)], "--", color=INK, lw=2.5, label="sensor error × slope")
+    ax.axhline(r.std(), color=BASE, lw=2.5, ls=":", label="E-SINDy assumes: the same everywhere")
+    ax.set_xlabel("slope of the equation at the measured state (Lorenz dy/dt)"); ax.set_ylabel("error in the equation"); ax.set_ylim(0, np.quantile(np.abs(r), 0.995))
     ax.legend(loc="upper left", fontsize=17); save(fig, "p2_noise")
 
     # problem 2 in other fields: spread of the noise level inside each equation

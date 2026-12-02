@@ -174,7 +174,7 @@ if __name__ == "__main__":
         ax.set_title(title, fontsize=19); ax.set_xlabel("x")
     axes[0].set_ylabel("z")
     fig.tight_layout(rect=(0, 0, 0.93, 1))
-    cax = fig.add_axes([0.94, 0.17, 0.014, 0.68]); fig.colorbar(cs, cax=cax).set_label("local noise of dy/dt  (‖∂f/∂x‖)", fontsize=15)
+    cax = fig.add_axes([0.94, 0.17, 0.014, 0.68]); fig.colorbar(cs, cax=cax).set_label("slope of dy/dt (error amplification)", fontsize=15)
     fig.savefig(os.path.join(OUT, "small_p3_where.png"), dpi=150); plt.close(fig)
 
     # the same comparisons with exact noise propagation in the identifier (exact_noise.py), 32 seeds
