@@ -249,7 +249,7 @@ PROTOCOLS = dict(points=Points, traj=Trajectories, pde=PDEPoints)
 def run_trial(args):
     protocol, system, noise, arm, seed = args
     ident, acq = arm.split("+")
-    flags = ident.partition("_")[2]            # w: noise weights, t: significance test, b: ARD inside the ensemble, d: debiased features, u/U: exact noise propagation
+    flags = ident.partition("_")[2]            # w: noise weights, t: significance test, b: ARD inside the ensemble, d: debiased features, u/U: exact noise propagation, e: noise averaged over the ensemble
     env = np.random.default_rng([seed, 0])                    # shared by all arms
     rng = np.random.default_rng([seed, zlib.crc32(arm.encode())])
     prob = PROTOCOLS[protocol](env, system, noise)
@@ -282,7 +282,7 @@ def run_trial(args):
         if exact:
             try:
                 eqs = xn.identify(prob.lib, Xn, rows[1], rng, prob.lam, s2, "t" in flags,
-                                  box=(getattr(prob, "wlo", prob.lo), getattr(prob, "whi", prob.hi)))
+                                  box=(getattr(prob, "wlo", prob.lo), getattr(prob, "whi", prob.hi)), marginal="e" in flags)
             except np.linalg.LinAlgError:                                                          # keep the first-order result
                 exact = False
         smooth = eqs is not None and "s" in flags and protocol == "traj"

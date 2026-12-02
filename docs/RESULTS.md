@@ -722,3 +722,29 @@ Our acquisition against random sampling, with the exact model: small budget (74 
 - **Still open.** Toggle (5, 10%) and Allen–Cahn 10% remain below random at 100 points, and Landau 10% falls from 33 to 12, the one configuration that gets worse. Near 100 points random sampling is still slightly ahead on the domain models (74.9 against 72.0 at the last checkpoint).
 - **Scope.** Point observations only (points, domain models, widened range). The tensor quadrature has 4^d points, so network snapshots (d = 10) need another rule; trajectories and PDE are unchanged.
 
+### Noise averaged over the ensemble (tried, not adopted)
+
+Code: identifier flag `e` (`esindy_wtue`), `_weights` in `src/exact_noise.py`. Results: `results/marg_*.json`, 32 seeds.
+
+A row's noise variance `ξᵀCξ` depends on the equation, and the equation is only an estimate. The method uses one equation for it, the ensemble's representative (terms kept by at least 60% of the members, mean coefficients). The classical theory assumes a known model and does not have this problem. A variant specific to E-SINDy averages over the members instead:
+
+```
+v(x) = mean_m ξ_mᵀ C(x) ξ_m = ξ̄ᵀ C ξ̄ + tr(C · Cov(ξ))
+```
+
+so the uncertainty about the equation adds to the noise, in the identification and in the acquisition alike. Nothing is tuned.
+
+Mean recovery (%), random sampling / our acquisition:
+
+| Setting | One equation (method) | Ensemble average | Ensemble average vs one equation, ours |
+|---|---|---|---|
+| small budget, all point-type (74), after 3 | 39.9 / 52.2 | 43.2 / 52.0 | |
+| small budget, all point-type (74), after 11 | 66.4 / 76.5 | 64.7 / 77.0 | 0 / 73 / 1 |
+| standard budget, domain models (22) | 68.3 / 69.2 | 69.3 / 69.3 | 1 / 21 / 0 |
+
+- **No effect on our acquisition**: 96 configurations, 1 better and 1 worse.
+- The only visible effect is on random sampling after 3 experiments (39.9 to 43.2), where the model is least certain; it is gone by 7 experiments.
+- Likely reasons, not tested separately: the identification already re-computes the slope over three passes; whitening uses only the relative noise between rows, and the added term is similar across rows; and with good experiments the ensemble members agree soon, so the added term shrinks.
+
+**Not adopted**: it adds a term to the formula and changes nothing measurable.
+

@@ -56,13 +56,19 @@ def noise_variance(eqs, X):
 
 
 def _weights(cov, e):
+    """1 / sd of a row's residual.  Plug-in: xi^T C xi at the point estimate.  Marginal: the average of
+    xi_m^T C xi_m over the ensemble members, = tr(C E[xi xi^T]); every member has its own slope, and the
+    structure is not known yet, so the noise is averaged over what the ensemble still considers possible."""
     S = e["support"]
-    v = np.einsum("p,npq,q->n", e["xi"], cov[:, S][:, :, S], e["xi"]) if len(S) else np.ones(len(cov))
+    if e.get("marginal") and np.any(e["ensemble"]):
+        v = np.einsum("npq,pq->n", cov, e["ensemble"].T @ e["ensemble"] / len(e["ensemble"]))
+    else:
+        v = np.einsum("p,npq,q->n", e["xi"], cov[:, S][:, :, S], e["xi"]) if len(S) else np.ones(len(cov))
     e.setdefault("floor", 1e-3 * np.mean(v) + 1e-300)
     return 1.0 / np.sqrt(v + e["floor"])
 
 
-def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None):
+def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None, marginal=False):
     """E-SINDy on the expected features, each row whitened with its exact residual variance (as noise_aware.identify)."""
     mean, cov = moments(lib, X, np.sqrt(sigma2), box)
     if not (np.isfinite(mean).all() and np.isfinite(cov).all() and np.abs(mean).max() < 1e100):
@@ -72,7 +78,7 @@ def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None):
         Aw, bw = mean, B[:, c]
         for _ in range(passes):
             S, xi, ens = na.esindy(Aw, bw, rng, lam, test)
-            e = dict(c=c, support=S, xi=xi, ensemble=ens, A=Aw, sigma2=sigma2, box=box)
+            e = dict(c=c, support=S, xi=xi, ensemble=ens, A=Aw, sigma2=sigma2, box=box, marginal=marginal)
             res = bw - Aw[:, S] @ xi
             e["s2_robust"] = float(np.median(res ** 2) / 0.4549)
             w = _weights(cov, e)
