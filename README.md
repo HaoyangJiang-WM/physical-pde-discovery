@@ -26,7 +26,7 @@ An identified equation can be wrong in only two ways. Each part of the method fi
 | Error | Cause | Fix |
 |---|---|---|
 | **extra terms** | wrong standard errors, because the noise model is wrong, and a threshold that looks only at coefficient size | **identification**: whiten each experiment's rows with `σ²JJᵀ`, then keep a term only if its coefficient passes `λ` *and* `t² ≥ log n` (the BIC test, valid only after whitening) |
-| **missing terms** | not enough information about that term | **acquisition**: choose the experiment whose rows, whitened by the same noise model, are least covered by the data (pivoted QR on the whitened library). Its I-optimal variant also averages over the feasible range |
+| **missing terms** | not enough information about that term | **acquisition**: choose the experiment whose rows, whitened by the same noise model, are least covered by the data (pivoted QR on the whitened library). |
 
 No new hyperparameters are added. E-SINDy's bagging, `λ = 0.2` and inclusion thresholds stay unchanged, and `σ` cancels out. The algorithm never uses the true equation or a candidate's label. The full algorithm is in [docs/METHOD.md](docs/METHOD.md).
 
@@ -34,10 +34,10 @@ Settings are all special cases of the same formula:
 
 | Setting | `J` | Acquisition |
 |---|---|---|
-| point observations (state noisy, derivative exact) | `−∇f(x)`, one row | whitened pivoted QR / I-optimal |
+| point observations (state noisy, derivative exact) | `−∇f(x)`, one row | whitened pivoted QR |
 | trajectories (integral form) | ±1 at window ends minus quadrature weights × `∇f`; one trajectory is one correlated block | ensemble variance (see limits) |
-| PDE (noise on `u_t` only) | constant, so weights are 1 | pivoted QR / I-optimal |
-| network dynamics (graph known) | 10×10 per snapshot, sparse along the edges | whitened pivoted QR / I-optimal |
+| PDE (noise on `u_t` only) | constant, so weights are 1 | pivoted QR |
+| network dynamics (graph known) | 10×10 per snapshot, sparse along the edges | whitened pivoted QR |
 
 ## A time-series and state-estimation view
 
@@ -71,17 +71,18 @@ The run uses Selkov glycolysis at 5% state noise. Twenty initial points come fro
 
 The metric is exact-support recovery averaged over the whole acquisition curve, then over seeds (32–64 per configuration). "Better / tie / worse" is the paired difference over seeds, beyond 2 standard errors.
 
-- **Bayesian SINDy + active** is sparse Bayesian learning (Zhang & Lin 2018) with our I-optimal acquisition added. It is the strongest literature identifier we found. Weak SINDy and Modified SINDy were also re-implemented and given active selection; see [docs/RESULTS.md](docs/RESULTS.md).
+- **Ours** is our identifier with the whitened pivoted-QR acquisition (ensemble variance on trajectories).
+- **Bayesian SINDy + active** is sparse Bayesian learning (Zhang & Lin 2018) with the I-optimal variant of our acquisition added. It is the strongest literature identifier we found. Weak SINDy and Modified SINDy were also re-implemented and given active selection; see [docs/RESULTS.md](docs/RESULTS.md).
 - Random sampling is a reference only, not a competitor.
 
 | Setting | Configs | vs Active E-SINDy | vs D-optimal | vs Bayesian SINDy + active | Mean: ours / best competitor |
 |---|---|---|---|---|---|
-| point observations, 6 ODEs × 5/10/20% | 18 | 15 / 3 / 0 | 15 / 3 / 0 | 12 / 5 / 1 | **93.4** / 71.4 |
-| biology, chemistry, materials, 11 models × 5/10% | 22 | 16 / 5 / 1 | 18 / 3 / 1 | 8 / 8 / 6 | **63.4** / 62.8 |
-| **experiments may leave the initial range**, 17 models | 34 | 31 / 3 / 0 | 31 / 3 / 0 | 24 / 6 / 4 | **86.3** / 59.8 |
+| point observations, 6 ODEs × 5/10/20% | 18 | 15 / 3 / 0 | 15 / 3 / 0 | 11 / 5 / 2 | **93.1** / 71.4 |
+| biology, chemistry, materials, 11 models × 5/10% | 22 | 13 / 9 / 0 | 15 / 6 / 1 | 6 / 9 / 7 | 60.3 / **62.8** |
+| **experiments may leave the initial range**, 17 models | 34 | 30 / 4 / 0 | 30 / 4 / 0 | 22 / 9 / 3 | **83.9** / 59.8 |
 | trajectories, 4 ODEs × 5/10% | 8 | 8 / 0 / 0 | – | 6 / 2 / 0 | **60.7** / 47.0 |
-| PDE (Burgers, Kuramoto–Sivashinsky) × 50/100% | 4 | 4 / 0 / 0 | 4 / 0 / 0 | 1 / 1 / 2 | 62.7 / **72.6** |
-| network dynamics (SIS, bistable, competition) × 5/10/20% | 9 | 8 / 1 / 0 | 8 / 1 / 0 | 6 / 2 / 1 | **79.1** / 62.1 |
+| PDE (Burgers, Kuramoto–Sivashinsky) × 50/100% | 4 | 4 / 0 / 0 | 4 / 0 / 0 | 1 / 1 / 2 | 64.4 / **72.6** |
+| network dynamics (SIS, bistable, competition) × 5/10/20% | 9 | 8 / 1 / 0 | 8 / 1 / 0 | 6 / 3 / 0 | **79.3** / 62.1 |
 
 Per-configuration tables come from `python src/report.py` and are collected in [docs/RESULTS.md](docs/RESULTS.md).
 
@@ -93,46 +94,45 @@ The table above compares whole methods. To isolate the choice of experiments, th
 
 With our identifier:
 
-| Setting | Configs | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
-|---|---|---|---|---|---|---|
-| point observations | 18 | 90.5 (6/12/0) | 86.1 (6/12/0) | 86.4 (7/11/0) | 93.1 (1/17/0) | 93.4 |
-| domain models, original range | 22 | 65.3 (1/15/6) | 57.7 (10/9/3) | 50.3 (9/12/1) | 60.3 (6/15/1) | 63.4 |
-| experiments may leave the range | 34 | 83.8 (7/26/1) | 77.3 (12/22/0) | 72.8 (16/18/0) | 83.9 (3/31/0) | 86.3 |
-| network dynamics | 9 | 77.5 (2/7/0) | 67.1 (4/5/0) | 66.4 (6/3/0) | 79.3 (0/9/0) | 79.1 |
-| trajectories | 8 | 44.1 (7/1/0) | 60.7 (0/5/3) | 57.5 (0/7/1) | 57.2 (1/7/0) | 57.6 |
-| PDE | 4 | 33.2 (4/0/0) | 60.0 (1/3/0) | 63.2 (1/3/0) | 64.4 (0/4/0) | 62.7 |
-| **all** | 95 | 27/61/7 | 33/56/6 | 39/54/2 | 11/83/1 |  |
+| Setting | Configs | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
+| --- | --- | --- | --- | --- | --- | --- |
+| point observations | 18 | 90.5 (3/15/0) | 86.1 (8/8/2) | 86.4 (7/11/0) | 93.4 (0/17/1) | 93.1 |
+| domain models, original range | 22 | 65.3 (2/13/7) | 57.7 (6/13/3) | 50.3 (7/12/3) | 63.4 (1/15/6) | 60.3 |
+| experiments may leave the range | 34 | 83.8 (3/30/1) | 77.3 (10/22/2) | 72.8 (12/22/0) | 86.3 (0/31/3) | 83.9 |
+| network dynamics | 9 | 77.5 (1/8/0) | 67.1 (5/4/0) | 66.4 (6/3/0) | 79.1 (0/9/0) | 79.3 |
+| trajectories | 8 | 44.1 (8/0/0) | 60.7 (0/5/3) | 57.5 (0/8/0) | 57.6 (0/7/1) | 57.2 |
+| PDE | 4 | 33.2 (4/0/0) | 60.0 (2/2/0) | 63.2 (1/3/0) | 62.7 (0/4/0) | 64.4 |
+| **all** | 95 | 21/66/8 | 31/54/10 | 33/59/3 | 1/83/11 |  |
 
-- Against the two published active criteria our acquisition is better in 33 and 39 configurations and worse in 6 and 2. With the original E-SINDy identifier the counts are 29 / 16 and 29 / 7.
+- Against the two published active criteria our acquisition is better in 31 and 33 configurations and worse in 10 and 3. With the original E-SINDy identifier the counts are 31 / 15 and 30 / 6.
 - Both published criteria are worse than random sampling in all four point-type settings.
-- Against random sampling the gain is small (+1.6 to +2.9), and on the domain models our acquisition is lower than random.
-- Pivoted QR on the whitened library is the same score without the range average. It is equivalent on polynomial libraries and about 3 points lower on the domain models.
+- At this budget (about 100 points) the gain over random sampling is small, and on the domain models our acquisition is lower than random.
+- The I-optimal variant adds an average over the feasible range to the score. It is equivalent on polynomial libraries and about 3 points higher on the domain models.
 
 ### Small budget: when experiments are expensive
 
-The gain of active selection is largest when few experiments can be run. With 10 initial points and 11 chosen experiments (`python src/small_budget.py show`; [docs/RESULTS.md](docs/RESULTS.md), section 15), over 74 configurations and 64 seeds, with our identifier:
+The gain of active selection is largest when few experiments can be run. With 10 initial points and 11 chosen experiments (`python src/small_budget.py show`; [docs/RESULTS.md](docs/RESULTS.md), section 15), over 74 point-type configurations and 64 seeds, with our identifier:
 
-| setting | configs | k | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
+| setting | configs | k | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
 |---|---|---|---|---|---|---|---|
-| all | 74 | 3 | 41.2 (28/46/0) | 47.3 (10/64/0) | 47.3 (8/65/1) | 50.4 (3/68/3) | 50.3 |
-| all | 74 | 7 | 57.5 (31/41/2) | 62.0 (18/54/2) | 59.2 (24/48/2) | 69.2 (1/65/8) | 67.0 |
-| all | 74 | 11 | 64.2 (23/51/0) | 65.3 (23/51/0) | 61.0 (30/43/1) | 74.1 (0/70/4) | 72.5 |
+| all point-type settings | 74 | 3 | 41.2 (30/44/0) | 47.3 (9/65/0) | 47.3 (11/61/2) | 50.3 (3/68/3) | 50.4 |
+| all point-type settings | 74 | 7 | 57.5 (35/38/1) | 62.0 (20/53/1) | 59.2 (28/46/0) | 67.0 (8/65/1) | 69.2 |
+| all point-type settings | 74 | 11 | 64.2 (33/41/0) | 65.3 (25/49/0) | 61.0 (31/43/0) | 72.5 (4/70/0) | 74.1 |
 
 `k` is the number of chosen experiments; cells give exact recovery (%) and, in brackets, our acquisition against that column.
 
-- After 11 experiments ours is 8 points above random sampling, better in 23 configurations and worse in none. This includes the domain models, where the 100-point protocol loses to random.
+- After 11 experiments ours is 10 points above random sampling, better in 33 configurations and worse in none. This includes the domain models, where the 100-point protocol loses to random.
 - The two published criteria are level with random by then.
-- In the same test on network dynamics (1 initial snapshot, 6 chosen) both forms of our acquisition reach 79%, against 75 for random and 60 for the published criteria. On PDE (8 initial points, 11 chosen) pivoted QR reaches 53%, against 35 for D-optimal, 32 for ensemble variance and 11 for random.
-- **Pivoted QR is the default form of the score.** It is equal to or better than I-optimal everywhere except non-polynomial libraries at large budgets, where I-optimal is about 3 points higher. Brackets in the tables compare the I-optimal form.
+- On network dynamics (1 initial snapshot, 6 chosen) ours reaches 79.5%, against 75 for random and 60 for the published criteria. On PDE (8 initial points, 11 chosen) it reaches 53%, against 35 for D-optimal, 32 for ensemble variance and 11 for random.
 - Near 100 points random sampling catches up, so the claim is about the first tens of experiments.
 
 ### Where it does not win
 
-- **Collinear libraries.** The "threshold + test" selection is weaker than ARD (Bayesian SINDy) when library columns are nearly parallel. Examples are the Hill toggle switch, Selkov at 10% on its original range, and SIS at 20% on a graph, where column correlations are 0.95–0.99. ARD is weaker on high-noise polynomial systems (Lorenz 20%: 19 vs 77). We tried to unify the two and failed. Every unified variant lost badly on one side.
+- **Collinear libraries.** The "threshold + test" selection is weaker than ARD (Bayesian SINDy) when library columns are nearly parallel, and on the domain models at about 100 points Bayesian SINDy with active sampling is ahead on average (62.8 against 60.3). Examples are the Hill toggle switch, Selkov at 10% on its original range, and SIS at 20% on a graph, where column correlations are 0.95–0.99. ARD is weaker on high-noise polynomial systems (Lorenz 20%: 19 vs 77). We tried to unify the two and failed. Every unified variant lost badly on one side.
 - **PDE with target-only noise.** Whitening does nothing there, and ARD wins on Burgers.
-- **Against random sampling on the domain models.** With the identifier fixed, our acquisition is lower than random in 6 of 22 configurations (toggle, Allen–Cahn, Selkov 10%, Michaelis–Menten 10%). The errors are extra terms that grow with the data. When the noise follows the first-order model exactly, the loss disappears (ours is at least as good as random in all 8 tested configurations), so the cause is the second-order effect of state noise that the noise model omits. Active selection concentrates points at the edge of the range and makes the test sensitive to it. A second-order correction of the features removes part of the loss (mean 53.7 to 56.7 on 8 configurations) but lowers random sampling by 5 points and fails on libraries with poles, so it is not adopted.
-- **Trajectories.** I-optimal must predict which states a candidate initial condition will visit, using the current, possibly wrong, model. It trails ensemble variance by 3–11 points. With the true model's prediction it catches up, so the trajectory setting keeps ensemble variance and only the identification changes. Letting every ensemble member simulate the candidate and scoring how well it tells them apart closes most of the gap (59.3 against 60.7) but does not beat ensemble variance.
-- **Acquisition gain over random on graphs is small** (+1.6 on average). Random network states already cover the space evenly, so most of the gain there comes from identification.
+- **Against random sampling on the domain models, at about 100 points.** With the identifier fixed, our acquisition is lower than random in 7 of 22 configurations (toggle, Allen–Cahn, Selkov 10%, Michaelis–Menten 5%, Arrhenius 10%). The diagnosis below was run with the I-optimal variant, which loses on the same models. The errors are extra terms that grow with the data. When the noise follows the first-order model exactly, the loss disappears (ours is at least as good as random in all 8 tested configurations), so the cause is the second-order effect of state noise that the noise model omits. Active selection concentrates points at the edge of the range and makes the test sensitive to it. A second-order correction of the features removes part of the loss (mean 53.7 to 56.7 on 8 configurations) but lowers random sampling by 5 points and fails on libraries with poles, so it is not adopted.
+- **Trajectories.** A design criterion must predict which states a candidate initial condition will visit, using the current, possibly wrong, model. It trails ensemble variance by 3–11 points. With the true model's prediction it catches up, so the trajectory setting keeps ensemble variance and only the identification changes. Letting every ensemble member simulate the candidate and scoring how well it tells them apart closes most of the gap (59.3 against 60.7) but does not beat ensemble variance.
+- **Acquisition gain over random on graphs is small at the standard budget** (+1.8 on average). Random network states already cover the space evenly, so most of the gain there comes from identification.
 - **Information limits.** On the original range, Arrhenius cannot be identified by any sampling: a c-optimal bound needs over 10⁴ points. Allowing experiments outside the range helps, but only partly (Arrhenius 10%: 7.6%).
 
 ## Reproduce
@@ -205,7 +205,7 @@ python src/slide_figs.py
 
 | Path | Contents |
 |---|---|
-| `src/noise_aware.py` | the method: libraries, noise model and whitening (`whiten`), E-SINDy with the significance test (`stlsq`, `esindy`, `identify`), acquisition scores (`prediction_score` = ours, `qr_score` = its simplified form, `variance_score`, `dopt_score`) |
+| `src/noise_aware.py` | the method: libraries, noise model and whitening (`whiten`), E-SINDy with the significance test (`stlsq`, `esindy`, `identify`), acquisition scores (`qr_score` = ours, `prediction_score` = its I-optimal variant, `variance_score`, `dopt_score`) |
 | `src/experiments.py` | point, trajectory and PDE protocols; the trial loop `run_trial` |
 | `src/domains.py` | general function library; 11 biology, chemistry and materials models |
 | `src/expand.py` | protocol where experiments may leave the initial range |
@@ -229,6 +229,7 @@ python src/slide_figs.py
 - U. Fasel, J. N. Kutz, B. W. Brunton, S. L. Brunton. Ensemble-SINDy. *Proc. R. Soc. A* 478 (2022).
 - *How Low Can You Go?* Active learning for sparse equation discovery (D-optimal design). No code was released, so unspecified settings follow the Active E-SINDy code.
 - G. E. P. Box, N. R. Draper. A basis for the selection of a response surface design. *JASA* 54 (1959): the I-optimal criterion.
+- Z. Drmač, S. Gugercin. A new selection operator for the discrete empirical interpolation method. *SIAM J. Sci. Comput.* 38 (2016); K. Manohar, B. W. Brunton, J. N. Kutz, S. L. Brunton. Data-driven sparse sensor placement for reconstruction. *IEEE Control Syst. Mag.* 38 (2018): pivoted QR for selecting measurements.
 - D. A. Messenger, D. M. Bortz. Weak SINDy. *Multiscale Model. Simul.* 19 (2021).
 - S. Zhang, G. Lin. Robust data-driven discovery of governing physical laws with error bars. *Proc. R. Soc. A* 474 (2018).
 - K. Kaheman, S. L. Brunton, J. N. Kutz. Automatic differentiation to simultaneously identify nonlinear dynamics and extract noise probability distributions. *Mach. Learn.: Sci. Technol.* 3 (2022).

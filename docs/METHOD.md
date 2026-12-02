@@ -82,14 +82,14 @@ The test is valid only after whitening, because it assumes every row has the sam
 
 | Setting | Criterion | Why |
 |---|---|---|
-| points, PDE, domain models, graphs: the experiment chooses the state or grid point directly | I-optimal (below) | the candidate's rows are known without prediction |
-| trajectories: the experiment chooses only the initial state | ensemble variance (Active E-SINDy's score) | I-optimal needs the states a candidate will visit, predicted by the current model. With the true model's prediction it matches ensemble variance; with the current model it trails by 3–11 points. Four fixes were tried and none closed the gap (RESULTS.md) |
+| points, PDE, domain models, graphs: the experiment chooses the state or grid point directly | pivoted QR on the whitened library (5.0) | the candidate's rows are known without prediction |
+| trajectories: the experiment chooses only the initial state | ensemble variance (Active E-SINDy's score) | a design criterion needs the states a candidate will visit, predicted by the current model. With the true model's prediction it matches ensemble variance; with the current model it trails by 3–11 points. Four fixes were tried and none closed the gap (RESULTS.md) |
 
 ### 5.0 Two forms of one score
 
-Both forms use the same noise-whitened rows. **Pivoted QR** (`qr_score`) scores a candidate by `log det(I + A_w G_w⁻¹ A_wᵀ)`, for one row the whitened leverage `a_w G_w⁻¹ a_wᵀ`: how poorly the data cover that experiment. This is the pivot rule of column-pivoted QR and QDEIM, the Christoffel function of optimal weighted least squares, and the expected information gain about the coefficients under the noise model. **I-optimal** (`prediction_score`, below) also weights directions by the range average `P`. Pivoted QR is the default; I-optimal is about 3 points higher on non-polynomial libraries at budgets near 100 points and equal or lower elsewhere (RESULTS.md, sections 14 and 15).
+Both forms use the same noise-whitened rows. **Pivoted QR** (`qr_score`) scores a candidate by `log det(I + A_w G_w⁻¹ A_wᵀ)`, for one row the whitened leverage `a_w G_w⁻¹ a_wᵀ`: how poorly the data cover that experiment. This is the pivot rule of column-pivoted QR and QDEIM, the Christoffel function of optimal weighted least squares, and the expected information gain about the coefficients under the noise model. **I-optimal** (`prediction_score`, below) also weights directions by the range average `P`. Pivoted QR is the method; the I-optimal variant is about 3 points higher on non-polynomial libraries at budgets near 100 points and equal or lower elsewhere (RESULTS.md, sections 14 and 15).
 
-### 5.1 I-optimal
+### 5.1 The I-optimal variant
 
 A candidate adds `m` rows: `m = 1` for a point, 10 for a graph snapshot. The score is `prediction_score`:
 
@@ -136,7 +136,8 @@ Competitor scores:
 |---|---|---|
 | `variance` | Active E-SINDy: standard deviation of the ensemble prediction | `variance_score` |
 | `dopt` | *How Low Can You Go?*: D-optimal, raw features, noise-blind, unit-information prior | `dopt_score` |
-| `qr` | pivoted QR on the whitened library: the whitened leverage, i.e. I-optimal without the range average `P`. Equivalent on polynomial libraries, about 3 points lower on the domain models (RESULTS.md, section 14) | `qr_score` |
+| `qr` | **ours**: pivoted QR on the whitened library, the whitened leverage (5.0) | `qr_score` |
+| `iopt` | the I-optimal variant: the same with the range average `P` (5.1) | `prediction_score` |
 | `kl` / `ydis` | trajectories only: every ensemble member simulates the candidate; whitened residual discrimination between members / spread of their predicted trajectories. Matches ensemble variance, does not beat it (RESULTS.md, section 14) | `Trajectories.member_score` |
 | `random` | reference only, not an active method | `run_trial` |
 
@@ -167,12 +168,12 @@ An arm is written `identification+acquisition` and parsed by `run_trial` in `src
 | | `wsindy` / `msindy` | Weak SINDy / Modified SINDy (trajectories only) |
 | | `jukf` | joint state-parameter unscented Kalman filter with sequential thresholding (trajectories only) |
 | | `esindy_wts` | ours + UKF/RTS smoother front end (trajectories only; tested, not adopted) |
-| acquisition | `variance` / `dopt` / `iopt` / `qr` / `random` | section 5; `iopt` is ours, `qr` is its simplified form |
+| acquisition | `variance` / `dopt` / `qr` / `iopt` / `random` | section 5; `qr` is ours, `iopt` is its I-optimal variant |
 
 - `esindy+variance` is the published Active E-SINDy, and `esindy+dopt` is the D-optimal of *How Low Can You Go?*.
 - Our method:
-  - `esindy_wt+iopt` for points, domain models, the widened range and graphs;
-  - `esindy_t+iopt` for PDE, where the weights are 1;
+  - `esindy_wt+qr` for points, domain models, the widened range and graphs;
+  - `esindy_t+qr` for PDE, where the weights are 1;
   - `esindy_wt+variance` for trajectories.
 - `esindy_wt+info` in older result files is an earlier D-optimal-type acquisition with noise whitening. Its code was removed, and it is kept only for comparison.
 

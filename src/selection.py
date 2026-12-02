@@ -4,7 +4,7 @@
     python src/selection.py points     # per-configuration tables of one setting
 
 Two groups: the original E-SINDy identifier, and ours (whitening + significance test).
-Five acquisitions: random, ensemble variance, D-optimal, whitened pivoted QR, whitened I-optimal (ours).
+Five acquisitions: random, ensemble variance, D-optimal, the whitened I-optimal variant, and whitened pivoted QR (ours).
 Metric and the better / tie / worse rule are those of report.py.
 """
 import glob
@@ -17,9 +17,9 @@ import numpy as np
 R_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
 FILES = {k: [k] + [f"sel{g}_{k}{x}" for g in "EWQ" for x in ("", "_poly")]
          for k in ("points", "domains", "wide", "graph", "traj", "pde")}
-OURS = "iopt"
-ACQ = ["random", "variance", "dopt", "qr", "iopt"]
-NAME = dict(random="random", variance="ensemble variance", dopt="D-optimal", qr="**ours: pivoted QR, whitened**", iopt="**ours: I-optimal, whitened**")
+OURS = "qr"
+ACQ = ["random", "variance", "dopt", "iopt", "qr"]
+NAME = dict(random="random", variance="ensemble variance", dopt="D-optimal", iopt="I-optimal variant, whitened", qr="**ours: pivoted QR, whitened**")
 
 
 def load(setting):

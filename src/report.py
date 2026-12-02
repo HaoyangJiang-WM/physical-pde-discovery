@@ -3,6 +3,7 @@
     python src/report.py            # all settings
     python src/report.py graph      # one setting
 
+Ours: our identifier with the whitened pivoted-QR acquisition (ensemble variance on trajectories).
 Metric: exact-support recovery averaged over the acquisition curve (%), then over seeds.
 better / tie / worse: paired difference over common seeds beyond 2 standard errors.
 """
@@ -15,12 +16,12 @@ import numpy as np
 R_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
 ACTIVE_ESINDY, DOPT, SBL = "esindy+variance", "esindy+dopt", "sbl+iopt"
 SETTINGS = {   # name: (result file, protocol in baselines.json, our arm, competitors, reference arms)
-    "points": ("points", "points", "esindy_wt+iopt", [ACTIVE_ESINDY, DOPT, SBL], ["esindy_wt+random"]),
-    "domains": ("domains", "domain", "esindy_wt+iopt", [ACTIVE_ESINDY, DOPT, SBL], []),
-    "wide": ("wide", "wide", "esindy_wt+iopt", [ACTIVE_ESINDY, DOPT, SBL], []),
+    "points": ("points", "points", "esindy_wt+qr", [ACTIVE_ESINDY, DOPT, SBL], ["esindy_wt+random"]),
+    "domains": ("domains", "domain", "esindy_wt+qr", [ACTIVE_ESINDY, DOPT, SBL], ["esindy_wt+random"]),
+    "wide": ("wide", "wide", "esindy_wt+qr", [ACTIVE_ESINDY, DOPT, SBL], ["esindy_wt+random"]),
     "traj": ("traj", "traj", "esindy_wt+variance", [ACTIVE_ESINDY, SBL, "msindy+iopt", "wsindy+iopt"], ["esindy_wt+random"]),
-    "pde": ("pde", "pde", "esindy_t+iopt", [ACTIVE_ESINDY, DOPT, SBL], ["esindy_t+random"]),
-    "graph": ("graph", "graph", "esindy_wt+iopt", [ACTIVE_ESINDY, DOPT, SBL], ["esindy_wt+random"]),
+    "pde": ("pde", "pde", "esindy_t+qr", [ACTIVE_ESINDY, DOPT, SBL], ["esindy_t+random"]),
+    "graph": ("graph", "graph", "esindy_wt+qr", [ACTIVE_ESINDY, DOPT, SBL], ["esindy_wt+random"]),
 }
 LABEL = {ACTIVE_ESINDY: "Active E-SINDy", DOPT: "D-optimal", SBL: "Bayesian SINDy + active",
          "msindy+iopt": "Modified SINDy + active", "wsindy+iopt": "Weak SINDy + active",
@@ -30,6 +31,9 @@ LABEL = {ACTIVE_ESINDY: "Active E-SINDy", DOPT: "D-optimal", SBL: "Bayesian SIND
 def load(setting):
     f, proto, ours, comp, ref = SETTINGS[setting]
     R = json.load(open(os.path.join(R_DIR, f + ".json")))
+    for extra in (f"selW_{f}", f"selW_{f}_poly", f"selQ_{f}", f"selQ_{f}_poly"):          # runs added for the selection-only comparison
+        if os.path.exists(os.path.join(R_DIR, extra + ".json")):
+            R += json.load(open(os.path.join(R_DIR, extra + ".json")))
     B = [r for r in json.load(open(os.path.join(R_DIR, "baselines.json"))) if r.get("protocol") == proto]
     score = {}
     for r in R + B:

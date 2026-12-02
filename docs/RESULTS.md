@@ -6,104 +6,105 @@ All numbers are exact-support recovery (%) averaged over the acquisition curve a
 
 Tables are produced by `python src/report.py` from `results/*.json`. For each configuration, the best value is in bold.
 
+- **Ours** is our identifier with the whitened pivoted-QR acquisition (ensemble variance on trajectories).
 - The bottom row gives the paired comparison of ours against each column (better / tie / worse, by more than 2 standard errors over common seeds).
-- "Bayesian SINDy + active" is sparse Bayesian learning with our I-optimal acquisition (32 seeds).
+- "Bayesian SINDy + active" is sparse Bayesian learning with the I-optimal variant of our acquisition (32 seeds).
 - "our identification + random" is a reference, not a competitor.
 
 ### Point observations (Active E-SINDy protocol) (18 configurations)
 
 | system | noise | Active E-SINDy | D-optimal | Bayesian SINDy + active | **ours** | our identification + random |
 |---|---|---|---|---|---|---|
-| lorenz | 5% | 66.0 | 65.1 | 52.4 | **91.7** | 91.5 |
-| lorenz | 10% | 22.7 | 18.4 | 30.9 | **83.9** | 81.6 |
-| lorenz | 20% | 2.6 | 2.1 | 19.1 | **77.1** | 58.2 |
+| lorenz | 5% | 66.0 | 65.1 | 52.4 | **94.6** | 91.5 |
+| lorenz | 10% | 22.7 | 18.4 | 30.9 | **84.9** | 81.6 |
+| lorenz | 20% | 2.6 | 2.1 | 19.1 | **76.2** | 58.2 |
 | vanderpol | 5% | 93.1 | 98.1 | 95.1 | **100.0** | **100.0** |
-| vanderpol | 10% | 69.6 | 81.9 | 62.8 | **97.4** | 96.5 |
-| vanderpol | 20% | 20.7 | 31.1 | 20.1 | **88.2** | 83.0 |
+| vanderpol | 10% | 69.6 | 81.9 | 62.8 | **96.5** | **96.5** |
+| vanderpol | 20% | 20.7 | 31.1 | 20.1 | **89.6** | 83.0 |
 | hopf | 5% | **100.0** | 99.8 | **100.0** | **100.0** | **100.0** |
 | hopf | 10% | 73.6 | 78.8 | 95.1 | 99.1 | **99.3** |
-| hopf | 20% | 48.8 | 58.2 | 16.0 | **92.0** | 86.5 |
+| hopf | 20% | 48.8 | 58.2 | 16.0 | **90.1** | 86.5 |
 | lotka | 5% | **100.0** | **100.0** | **100.0** | **100.0** | **100.0** |
-| lotka | 10% | 91.0 | 93.4 | **99.7** | 99.5 | **99.7** |
-| lotka | 20% | 33.3 | 29.0 | **97.6** | 94.6 | 91.7 |
-| chen | 5% | 56.2 | 52.6 | **96.2** | 92.2 | 87.7 |
-| chen | 10% | 14.8 | 11.6 | 78.5 | **87.0** | 85.2 |
-| chen | 20% | 1.0 | 1.2 | 63.5 | **78.1** | 68.6 |
+| lotka | 10% | 91.0 | 93.4 | **99.7** | 99.1 | **99.7** |
+| lotka | 20% | 33.3 | 29.0 | **97.6** | 93.6 | 91.7 |
+| chen | 5% | 56.2 | 52.6 | **96.2** | 87.0 | 87.7 |
+| chen | 10% | 14.8 | 11.6 | 78.5 | 84.0 | **85.2** |
+| chen | 20% | 1.0 | 1.2 | 63.5 | **81.2** | 68.6 |
 | duffing | 5% | 99.8 | **100.0** | **100.0** | **100.0** | **100.0** |
 | duffing | 10% | 97.6 | 94.1 | 98.3 | **100.0** | **100.0** |
 | duffing | 20% | 38.2 | 50.3 | 59.0 | **99.8** | **99.8** |
-| **mean** | | 57.2 | 59.2 | 71.4 | 93.4 | 90.5 |
-| ours: better / tie / worse | | 15/3/0 | 15/3/0 | 12/5/1 |  | 6/12/0 |
+| **mean** | | 57.2 | 59.2 | 71.4 | 93.1 | 90.5 |
+| ours: better / tie / worse | | 15/3/0 | 15/3/0 | 11/5/2 |  | 3/15/0 |
 
 ### Biology, chemistry and materials models, original range (22 configurations)
 
-| system | noise | Active E-SINDy | D-optimal | Bayesian SINDy + active | **ours** |
-|---|---|---|---|---|---|
-| sir | 5% | 95.5 | 94.1 | **99.3** | 99.0 |
-| sir | 10% | 53.1 | 54.5 | 90.6 | **92.7** |
-| fhn | 5% | 99.0 | 98.3 | **100.0** | **100.0** |
-| fhn | 10% | 87.5 | 85.8 | 99.0 | **100.0** |
-| selkov | 5% | 2.1 | 3.5 | **79.2** | 75.0 |
-| selkov | 10% | 0.0 | 0.3 | **28.5** | 6.6 |
-| toggle | 5% | 52.1 | 35.4 | **93.4** | 46.9 |
-| toggle | 10% | 18.4 | 7.3 | **75.0** | 28.5 |
-| mm | 5% | 47.6 | 1.0 | 64.9 | **81.2** |
-| mm | 10% | 5.6 | 0.0 | 18.1 | **31.6** |
-| brusselator | 5% | 1.7 | 3.5 | **92.7** | 79.9 |
-| brusselator | 10% | 0.0 | 0.0 | **47.9** | 40.6 |
-| binding | 5% | 96.5 | 95.1 | **99.3** | 97.9 |
-| binding | 10% | 70.5 | 68.4 | **93.8** | 90.3 |
-| arrhenius | 5% | 0.0 | 0.0 | 0.0 | **12.5** |
-| arrhenius | 10% | 0.0 | 0.0 | 0.0 | **2.4** |
-| allencahn | 5% | 12.8 | 4.5 | 26.4 | **88.9** |
-| allencahn | 10% | 1.4 | 0.7 | 11.8 | **63.2** |
-| grain | 5% | **100.0** | **100.0** | **100.0** | **100.0** |
-| grain | 10% | 59.4 | 48.3 | 92.4 | **100.0** |
-| landau | 5% | 37.8 | **55.6** | 18.1 | 41.3 |
-| landau | 10% | 35.8 | 37.5 | **50.7** | 15.3 |
-| **mean** | | 39.9 | 36.1 | 62.8 | 63.4 |
-| ours: better / tie / worse | | 16/5/1 | 18/3/1 | 8/8/6 |  |
+| system | noise | Active E-SINDy | D-optimal | Bayesian SINDy + active | **ours** | our identification + random |
+|---|---|---|---|---|---|---|
+| sir | 5% | 95.5 | 94.1 | **99.3** | 98.6 | 99.0 |
+| sir | 10% | 53.1 | 54.5 | **90.6** | 87.5 | 88.9 |
+| fhn | 5% | 99.0 | 98.3 | **100.0** | 99.7 | 99.7 |
+| fhn | 10% | 87.5 | 85.8 | **99.0** | **99.0** | 98.6 |
+| selkov | 5% | 2.1 | 3.5 | **79.2** | 64.9 | 64.9 |
+| selkov | 10% | 0.0 | 0.3 | **28.5** | 2.1 | 16.3 |
+| toggle | 5% | 52.1 | 35.4 | **93.4** | 41.7 | 69.4 |
+| toggle | 10% | 18.4 | 7.3 | **75.0** | 16.7 | 48.3 |
+| mm | 5% | 47.6 | 1.0 | 64.9 | 61.1 | **75.7** |
+| mm | 10% | 5.6 | 0.0 | 18.1 | 32.6 | **42.4** |
+| brusselator | 5% | 1.7 | 3.5 | **92.7** | 84.4 | 74.3 |
+| brusselator | 10% | 0.0 | 0.0 | **47.9** | 38.2 | 33.0 |
+| binding | 5% | 96.5 | 95.1 | **99.3** | 97.9 | 97.2 |
+| binding | 10% | 70.5 | 68.4 | **93.8** | 90.3 | 86.5 |
+| arrhenius | 5% | 0.0 | 0.0 | 0.0 | 5.9 | **12.2** |
+| arrhenius | 10% | 0.0 | 0.0 | 0.0 | 0.3 | **9.7** |
+| allencahn | 5% | 12.8 | 4.5 | 26.4 | 78.8 | **94.8** |
+| allencahn | 10% | 1.4 | 0.7 | 11.8 | 60.8 | **78.5** |
+| grain | 5% | **100.0** | **100.0** | **100.0** | **100.0** | **100.0** |
+| grain | 10% | 59.4 | 48.3 | 92.4 | **100.0** | **100.0** |
+| landau | 5% | 37.8 | **55.6** | 18.1 | 33.0 | 42.7 |
+| landau | 10% | 35.8 | 37.5 | **50.7** | 33.0 | 5.2 |
+| **mean** | | 39.9 | 36.1 | 62.8 | 60.3 | 65.3 |
+| ours: better / tie / worse | | 13/9/0 | 15/6/1 | 6/9/7 |  | 2/13/7 |
 
 ### Experiments may leave the initial range (34 configurations)
 
-| system | noise | Active E-SINDy | D-optimal | Bayesian SINDy + active | **ours** |
-|---|---|---|---|---|---|
-| sir | 5% | 95.8 | 97.2 | **99.7** | 99.0 |
-| sir | 10% | 76.4 | 84.0 | **95.5** | 94.8 |
-| fhn | 5% | 97.6 | 95.8 | 97.6 | **100.0** |
-| fhn | 10% | 70.5 | 75.3 | 70.5 | **100.0** |
-| selkov | 5% | 4.2 | 10.4 | 78.8 | **89.9** |
-| selkov | 10% | 0.0 | 0.3 | 14.9 | **56.2** |
-| toggle | 5% | 85.8 | 83.0 | **99.0** | 90.6 |
-| toggle | 10% | 58.3 | 43.1 | **90.3** | 74.7 |
-| mm | 5% | 77.4 | 13.9 | 60.8 | **94.4** |
-| mm | 10% | 27.8 | 2.1 | 32.6 | **71.9** |
-| brusselator | 5% | 5.2 | 17.7 | 91.3 | **93.1** |
-| brusselator | 10% | 0.3 | 0.7 | 37.8 | **65.6** |
-| binding | 5% | 96.9 | 96.9 | **99.3** | 97.9 |
-| binding | 10% | 81.9 | 87.2 | **95.8** | 94.8 |
-| arrhenius | 5% | 0.3 | 0.3 | 16.7 | **45.1** |
-| arrhenius | 10% | 0.0 | 0.3 | 0.0 | **7.6** |
-| allencahn | 5% | 87.8 | 88.5 | 95.8 | **99.3** |
-| allencahn | 10% | 60.8 | 39.6 | 82.3 | **98.6** |
-| grain | 5% | 94.1 | 96.9 | 96.5 | **100.0** |
-| grain | 10% | 31.6 | 43.4 | 29.2 | **100.0** |
-| landau | 5% | 15.3 | 11.8 | 48.6 | **91.0** |
-| landau | 10% | 2.8 | 19.8 | 5.6 | **84.4** |
-| lorenz | 10% | 14.6 | 13.2 | 44.1 | **86.8** |
-| lorenz | 20% | 1.7 | 2.1 | 19.1 | **79.5** |
-| chen | 10% | 11.8 | 10.4 | 80.6 | **90.6** |
-| chen | 20% | 1.0 | 0.3 | 67.7 | **80.9** |
-| vanderpol | 10% | 74.0 | 69.8 | 24.3 | **96.2** |
-| vanderpol | 20% | 36.5 | 38.2 | 6.9 | **65.3** |
-| duffing | 10% | 72.2 | 86.1 | 81.9 | **100.0** |
-| duffing | 20% | 54.9 | 52.4 | 15.6 | **99.7** |
-| hopf | 10% | 71.5 | 74.0 | 53.5 | **99.3** |
-| hopf | 20% | 56.6 | 50.0 | 3.1 | **92.0** |
-| lotka | 10% | 99.3 | 99.3 | **99.7** | 99.3 |
-| lotka | 20% | 86.8 | 92.7 | **97.6** | 95.8 |
-| **mean** | | 48.6 | 47.0 | 59.8 | 86.3 |
-| ours: better / tie / worse | | 31/3/0 | 31/3/0 | 24/6/4 |  |
+| system | noise | Active E-SINDy | D-optimal | Bayesian SINDy + active | **ours** | our identification + random |
+|---|---|---|---|---|---|---|
+| sir | 5% | 95.8 | 97.2 | **99.7** | 98.6 | 99.0 |
+| sir | 10% | 76.4 | 84.0 | **95.5** | 94.4 | 91.0 |
+| fhn | 5% | 97.6 | 95.8 | 97.6 | **99.7** | **99.7** |
+| fhn | 10% | 70.5 | 75.3 | 70.5 | **99.3** | **99.3** |
+| selkov | 5% | 4.2 | 10.4 | 78.8 | **89.6** | 77.4 |
+| selkov | 10% | 0.0 | 0.3 | 14.9 | 40.6 | **44.4** |
+| toggle | 5% | 85.8 | 83.0 | **99.0** | 89.6 | 85.8 |
+| toggle | 10% | 58.3 | 43.1 | **90.3** | 58.0 | 69.4 |
+| mm | 5% | 77.4 | 13.9 | 60.8 | **93.4** | 88.5 |
+| mm | 10% | 27.8 | 2.1 | 32.6 | **68.4** | 66.0 |
+| brusselator | 5% | 5.2 | 17.7 | **91.3** | 89.9 | 85.4 |
+| brusselator | 10% | 0.3 | 0.7 | 37.8 | **49.3** | 49.0 |
+| binding | 5% | 96.9 | 96.9 | **99.3** | 97.9 | 97.9 |
+| binding | 10% | 81.9 | 87.2 | **95.8** | 95.1 | 89.2 |
+| arrhenius | 5% | 0.3 | 0.3 | 16.7 | 41.0 | **51.4** |
+| arrhenius | 10% | 0.0 | 0.3 | 0.0 | 6.2 | **17.7** |
+| allencahn | 5% | 87.8 | 88.5 | 95.8 | **99.3** | 99.0 |
+| allencahn | 10% | 60.8 | 39.6 | 82.3 | **97.9** | 97.2 |
+| grain | 5% | 94.1 | 96.9 | 96.5 | **100.0** | **100.0** |
+| grain | 10% | 31.6 | 43.4 | 29.2 | **100.0** | **100.0** |
+| landau | 5% | 15.3 | 11.8 | 48.6 | **90.6** | 90.3 |
+| landau | 10% | 2.8 | 19.8 | 5.6 | **84.7** | 83.0 |
+| lorenz | 10% | 14.6 | 13.2 | 44.1 | **86.1** | 85.4 |
+| lorenz | 20% | 1.7 | 2.1 | 19.1 | **75.3** | 64.9 |
+| chen | 10% | 11.8 | 10.4 | 80.6 | 85.8 | **90.6** |
+| chen | 20% | 1.0 | 0.3 | 67.7 | 79.9 | **81.2** |
+| vanderpol | 10% | 74.0 | 69.8 | 24.3 | **94.8** | **94.8** |
+| vanderpol | 20% | 36.5 | 38.2 | 6.9 | 63.9 | **68.1** |
+| duffing | 10% | 72.2 | 86.1 | 81.9 | **100.0** | **100.0** |
+| duffing | 20% | 54.9 | 52.4 | 15.6 | 99.7 | **100.0** |
+| hopf | 10% | 71.5 | 74.0 | 53.5 | 99.0 | **99.3** |
+| hopf | 20% | 56.6 | 50.0 | 3.1 | **90.6** | 88.5 |
+| lotka | 10% | 99.3 | 99.3 | **99.7** | 99.3 | **99.7** |
+| lotka | 20% | 86.8 | 92.7 | **97.6** | 96.2 | 95.5 |
+| **mean** | | 48.6 | 47.0 | 59.8 | 83.9 | 83.8 |
+| ours: better / tie / worse | | 30/4/0 | 30/4/0 | 22/9/3 |  | 3/30/1 |
 
 ### Trajectories (How Low Can You Go? ODE protocol); ours uses ensemble variance here (8 configurations)
 
@@ -124,11 +125,11 @@ Tables are produced by `python src/report.py` from `results/*.json`. For each co
 
 | system | noise | Active E-SINDy | D-optimal | Bayesian SINDy + active | **ours** | our identification + random |
 |---|---|---|---|---|---|---|
-| burgers | 50% | 39.6 | 37.2 | **79.5** | 57.6 | 4.5 |
-| burgers | 100% | 7.8 | 3.3 | **55.9** | 29.3 | 2.3 |
-| ks | 50% | 76.2 | 75.9 | 85.8 | **86.8** | 67.9 |
-| ks | 100% | 42.2 | 30.6 | 69.1 | **76.9** | 58.3 |
-| **mean** | | 41.4 | 36.7 | 72.6 | 62.7 | 33.2 |
+| burgers | 50% | 39.6 | 37.2 | **79.5** | 61.6 | 4.5 |
+| burgers | 100% | 7.8 | 3.3 | **55.9** | 33.2 | 2.3 |
+| ks | 50% | 76.2 | 75.9 | 85.8 | **87.3** | 67.9 |
+| ks | 100% | 42.2 | 30.6 | 69.1 | **75.5** | 58.3 |
+| **mean** | | 41.4 | 36.7 | 72.6 | 64.4 | 33.2 |
 | ours: better / tie / worse | | 4/0/0 | 4/0/0 | 1/1/2 |  | 4/0/0 |
 
 ### Network dynamics, topology known (9 configurations)
@@ -136,16 +137,16 @@ Tables are produced by `python src/report.py` from `results/*.json`. For each co
 | system | noise | Active E-SINDy | D-optimal | Bayesian SINDy + active | **ours** | our identification + random |
 |---|---|---|---|---|---|---|
 | sis | 5% | 46.5 | 39.6 | 87.8 | **96.2** | 86.5 |
-| sis | 10% | 4.9 | 2.8 | 55.6 | 61.8 | **63.9** |
-| sis | 20% | 0.3 | 0.0 | **29.9** | 17.4 | 21.5 |
+| sis | 10% | 4.9 | 2.8 | 55.6 | 62.8 | **63.9** |
+| sis | 20% | 0.3 | 0.0 | **29.9** | 19.1 | 21.5 |
 | bistable | 5% | **100.0** | **100.0** | **100.0** | **100.0** | **100.0** |
 | bistable | 10% | 89.9 | 90.3 | 90.6 | **100.0** | **100.0** |
-| bistable | 20% | 20.5 | 21.9 | 37.8 | **93.8** | 88.5 |
+| bistable | 20% | 20.5 | 21.9 | 37.8 | **91.3** | 88.5 |
 | competition | 5% | 42.7 | 49.0 | 85.1 | 99.0 | **99.3** |
-| competition | 10% | 10.8 | 4.9 | 47.2 | **88.9** | 85.4 |
-| competition | 20% | 0.3 | 0.7 | 24.7 | **54.9** | 52.4 |
-| **mean** | | 35.1 | 34.3 | 62.1 | 79.1 | 77.5 |
-| ours: better / tie / worse | | 8/1/0 | 8/1/0 | 6/2/1 |  | 2/7/0 |
+| competition | 10% | 10.8 | 4.9 | 47.2 | **89.9** | 85.4 |
+| competition | 20% | 0.3 | 0.7 | 24.7 | **55.2** | 52.4 |
+| **mean** | | 35.1 | 34.3 | 62.1 | 79.3 | 77.5 |
+| ours: better / tie / worse | | 8/1/0 | 8/1/0 | 6/3/0 |  | 1/8/0 |
 
 ## 2. Diagnosis of Active E-SINDy
 
@@ -212,7 +213,7 @@ So on the original box no acquisition rule can identify Arrhenius. With the temp
 
 The result points the way theory predicts, but stays far below the bound. The bound is for one term with a known model.
 
-## 6. Trajectories: why I-optimal is not used there
+## 6. Trajectories: why a design criterion is not used there
 
 Mean recovery over 32 seeds, with our identification:
 
@@ -419,40 +420,40 @@ When the identifier does not whiten (`esindy`), a whitened acquisition whitens t
 
 ### Our identifier (whitening + significance test)
 
-| Setting | Configs | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
-|---|---|---|---|---|---|---|
-| point observations | 18 | 90.5 (6/12/0) | 86.1 (6/12/0) | 86.4 (7/11/0) | 93.1 (1/17/0) | 93.4 |
-| domain models, original range | 22 | 65.3 (1/15/6) | 57.7 (10/9/3) | 50.3 (9/12/1) | 60.3 (6/15/1) | 63.4 |
-| experiments may leave the range | 34 | 83.8 (7/26/1) | 77.3 (12/22/0) | 72.8 (16/18/0) | 83.9 (3/31/0) | 86.3 |
-| network dynamics | 9 | 77.5 (2/7/0) | 67.1 (4/5/0) | 66.4 (6/3/0) | 79.3 (0/9/0) | 79.1 |
-| trajectories | 8 | 44.1 (7/1/0) | 60.7 (0/5/3) | 57.5 (0/7/1) | 57.2 (1/7/0) | 57.6 |
-| PDE | 4 | 33.2 (4/0/0) | 60.0 (1/3/0) | 63.2 (1/3/0) | 64.4 (0/4/0) | 62.7 |
-| **all** | 95 | 27/61/7 | 33/56/6 | 39/54/2 | 11/83/1 |  |
+| Setting | Configs | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
+| --- | --- | --- | --- | --- | --- | --- |
+| point observations | 18 | 90.5 (3/15/0) | 86.1 (8/8/2) | 86.4 (7/11/0) | 93.4 (0/17/1) | 93.1 |
+| domain models, original range | 22 | 65.3 (2/13/7) | 57.7 (6/13/3) | 50.3 (7/12/3) | 63.4 (1/15/6) | 60.3 |
+| experiments may leave the range | 34 | 83.8 (3/30/1) | 77.3 (10/22/2) | 72.8 (12/22/0) | 86.3 (0/31/3) | 83.9 |
+| network dynamics | 9 | 77.5 (1/8/0) | 67.1 (5/4/0) | 66.4 (6/3/0) | 79.1 (0/9/0) | 79.3 |
+| trajectories | 8 | 44.1 (8/0/0) | 60.7 (0/5/3) | 57.5 (0/8/0) | 57.6 (0/7/1) | 57.2 |
+| PDE | 4 | 33.2 (4/0/0) | 60.0 (2/2/0) | 63.2 (1/3/0) | 62.7 (0/4/0) | 64.4 |
+| **all** | 95 | 21/66/8 | 31/54/10 | 33/59/3 | 1/83/11 |  |
 
 ### Original E-SINDy identifier
 
-| Setting | Configs | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
-|---|---|---|---|---|---|---|
-| point observations | 18 | 65.5 (1/13/4) | 57.2 (6/11/1) | 59.2 (5/11/2) | 62.4 (1/17/0) | 63.5 |
-| domain models, original range | 22 | 40.5 (5/15/2) | 39.9 (5/13/4) | 36.1 (8/13/1) | 42.2 (2/18/2) | 41.6 |
-| experiments may leave the range | 34 | 54.5 (5/22/7) | 48.6 (12/18/4) | 47.0 (10/21/3) | 51.6 (5/26/3) | 53.1 |
-| network dynamics | 9 | 46.1 (0/9/0) | 35.1 (6/3/0) | 34.3 (6/3/0) | 47.7 (0/9/0) | 47.0 |
-| trajectories | 8 | 28.2 (6/2/0) | 45.2 (0/3/5) | 40.9 (0/7/1) | 39.4 (0/7/1) | 38.2 |
-| PDE | 4 | 3.1 (4/0/0) | 41.4 (0/2/2) | 36.7 (0/4/0) | 42.6 (0/1/3) | 37.1 |
-| **all** | 95 | 21/61/13 | 29/50/16 | 29/59/7 | 8/78/9 |  |
+| Setting | Configs | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
+| --- | --- | --- | --- | --- | --- | --- |
+| point observations | 18 | 65.5 (0/13/5) | 57.2 (5/12/1) | 59.2 (6/10/2) | 63.5 (0/17/1) | 62.4 |
+| domain models, original range | 22 | 40.5 (3/16/3) | 39.9 (4/15/3) | 36.1 (7/14/1) | 41.6 (2/18/2) | 42.2 |
+| experiments may leave the range | 34 | 54.5 (7/19/8) | 48.6 (14/14/6) | 47.0 (9/23/2) | 53.1 (3/26/5) | 51.6 |
+| network dynamics | 9 | 46.1 (0/9/0) | 35.1 (6/3/0) | 34.3 (6/3/0) | 47.0 (0/9/0) | 47.7 |
+| trajectories | 8 | 28.2 (7/1/0) | 45.2 (0/4/4) | 40.9 (0/7/1) | 38.2 (1/7/0) | 39.4 |
+| PDE | 4 | 3.1 (4/0/0) | 41.4 (2/1/1) | 36.7 (2/2/0) | 37.1 (3/1/0) | 42.6 |
+| **all** | 95 | 21/58/16 | 31/49/15 | 30/59/6 | 9/78/8 |  |
 
 ### What this shows
 
-- **Against the two published active criteria, our acquisition is better with either identifier.** With our identifier it is better in 33 and worse in 6 configurations against ensemble variance, and better in 39 and worse in 2 against D-optimal. With the E-SINDy identifier the counts are 29 / 16 and 29 / 7.
+- **Against the two published active criteria, our acquisition is better with either identifier.** With our identifier it is better in 31 and worse in 10 configurations against ensemble variance, and better in 33 and worse in 3 against D-optimal. With the E-SINDy identifier the counts are 31 / 15 and 30 / 6.
 - **The two published criteria are worse than random sampling in all four point-type settings, with either identifier.** Example, our identifier: 86.1 and 86.4 against 90.5 on points; 67.1 and 66.4 against 77.5 on graphs.
-- **Against random sampling the gain is small.** With our identifier: +2.9 on points, +2.5 on the widened range, +1.6 on graphs, and −1.9 on the domain models. With the E-SINDy identifier our acquisition only matches random (21 better, 13 worse): that identifier's errors are extra terms, which no choice of points removes.
-- **Domain models, original range: our acquisition loses to random in 6 configurations.** These are toggle (5, 10%), Allen–Cahn (5, 10%), Selkov 10% and Michaelis–Menten 10%. The cause is the second-order effect of state noise, which the first-order noise model omits (below). The two published criteria are lower still there.
-- **Trajectories: ensemble variance is the best acquisition** with either identifier (section 6). All three active criteria are far above random.
-- **PDE: the three active criteria are close**, and all are far above random.
+- **At this budget the gain over random sampling is small.** With our identifier: +2.6 on points, +1.8 on graphs, +0.1 on the widened range, and −5.0 on the domain models. With the E-SINDy identifier our acquisition only matches random (21 better, 16 worse): that identifier's errors are extra terms, which no choice of points removes. The gain is large when the budget is small (section 15).
+- **Domain models, original range: our acquisition loses to random in 7 configurations.** These are toggle (5, 10%), Allen–Cahn (5, 10%), Selkov 10%, Michaelis–Menten 5% and Arrhenius 10%. The cause is the second-order effect of state noise, which the first-order noise model omits (below). The two published criteria are lower still there.
+- **Trajectories: ensemble variance is the best acquisition** with either identifier (section 6). All active criteria are far above random.
+- **PDE: pivoted QR is the highest** (64.4), close to D-optimal and the I-optimal variant, and all are far above random.
 
 ### Why selection loses to random on some domain models
 
-Code: `src/selection_diagnosis.py`. Results: `results/selection_diagnosis.json`. 8 configurations (the 6 losses and 2 wins as controls), 32 seeds, our identifier.
+Code: `src/selection_diagnosis.py`. Results: `results/selection_diagnosis.json`. 8 configurations (6 losses and 2 wins as controls), 32 seeds, our identifier. This diagnosis and the correction after it were run with the I-optimal variant of the acquisition, which loses on the same models; "ours" in these two subsections means that variant.
 
 The errors are extra terms, and they grow with the data. On toggle 5%, exact recovery with random sampling rises from 22% at 20 points to 91% at 100; with our acquisition it peaks near 60 points and falls to 44%, while the mean number of extra terms rises to 1.84 (random: 0.41). On Allen–Cahn no true term is ever missed.
 
@@ -530,36 +531,37 @@ I-optimal trails ensemble variance on trajectories because one point model predi
 - **Whitening helps a little.** `kl` is above `ydis` by 1.5 and 2.0 points on average.
 - This confirms the cause given in section 6: the weakness of I-optimal on trajectories is the single-model prediction of the candidate, not the criterion.
 
-### Pivoted QR: a simpler form of the same score
+### The I-optimal variant
 
-`qr_score` drops the range-average matrix `P` of the I-optimal score and keeps one quantity, the whitened leverage `a_w G_w⁻¹ a_wᵀ` (for an experiment with several rows, `log det(I + A_w G_w⁻¹ A_wᵀ)`). This is the pivot rule of column-pivoted QR and QDEIM sensor placement, and the Christoffel function of optimal weighted least squares, applied to the noise-whitened library. D-optimal design is the same quantity without whitening.
+`prediction_score` multiplies the whitened leverage by the range average `P`: it scores the drop in average prediction variance over the feasible range instead of the coverage of the candidate itself. Pivoted QR is the same score without `P`.
 
-- On polynomial libraries (points, graphs, trajectories) it is equivalent to I-optimal: 35 configurations, 1 better for I-optimal and 1 for pivoted QR with our identifier.
-- On the domain models it is about 3 points lower (60.3 against 63.4; widened range 83.9 against 86.3). Over all 95 configurations with our identifier, I-optimal is better in 11 and worse in 1.
-- So the matrix `P` matters only for non-polynomial libraries. I-optimal stays the method, and pivoted QR is its one-quantity special case.
+- On polynomial libraries (points, graphs, trajectories) the two are equivalent: of 35 configurations with our identifier, I-optimal is better in 2 and worse in none.
+- On the domain models I-optimal is about 3 points higher (63.4 against 60.3; widened range 86.3 against 83.9). Over all 95 configurations with our identifier it is better in 11 and worse in 1.
+- With a small budget pivoted QR is equal or better in every setting, and far better on PDE (section 15).
+- So the range average helps only for non-polynomial libraries at large budgets. Pivoted QR is the method; I-optimal is kept as a variant for that case.
 
 ## 15. Small budget: 10 initial points and 11 chosen experiments
 
-Code: `src/small_budget.py`. Results: `results/small.json`, `results/smallwide.json`; tables in `results/small_budget.txt` (`python src/small_budget.py show`).
+Code: `src/small_budget.py`. Results: `results/small.json`, `results/smallwide.json`, `results/smallgraph.json`, `results/smallpde.json`; tables in `results/small_budget.txt` (`python src/small_budget.py show`).
 
-Section 14 averages the recovery over a curve of 80 chosen experiments. Read by budget, those runs show that the gain of our acquisition over random sampling is largest early and that random sampling catches up near 100 points. This section tests that directly with a protocol fixed before the runs: 10 random initial states, then 11 chosen experiments, 200 fresh candidates per step. Libraries, noise levels and identifiers are unchanged. With 10 points several libraries have more columns than rows. There are 74 configurations (18 polynomial, 22 domain models, 34 with the widened range) and 64 seeds. The metric is exact recovery after k = 3, 7 and 11 chosen experiments; brackets give our acquisition against that column (better / tie / worse configurations).
+Section 14 averages the recovery over a curve of 80 chosen experiments. Read by budget, those runs show that the gain of our acquisition over random sampling is largest early and that random sampling catches up near 100 points. This section tests that directly with a protocol fixed before the runs: 10 random initial states, then 11 chosen experiments, 200 fresh candidates per step. Libraries, noise levels and identifiers are unchanged. With 10 points several libraries have more columns than rows. There are 74 point-type configurations (18 polynomial, 22 domain models, 34 with the widened range) and 64 seeds. The metric is exact recovery after k = 3, 7 and 11 chosen experiments; brackets give our acquisition against that column (better / tie / worse configurations).
 
 ### Our identifier
 
-| setting | configs | k | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
+| setting | configs | k | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
 |---|---|---|---|---|---|---|---|
-| points, polynomial systems | 18 | 3 | 47.0 (5/13/0) | 51.7 (0/18/0) | 51.6 (1/17/0) | 52.6 (1/17/0) | 53.0 |
-| points, polynomial systems | 18 | 7 | 69.0 (5/12/1) | 72.5 (1/17/0) | 72.5 (2/15/1) | 77.7 (0/15/3) | 75.0 |
-| points, polynomial systems | 18 | 11 | 75.6 (3/15/0) | 75.1 (4/14/0) | 74.0 (5/13/0) | 85.2 (0/16/2) | 80.7 |
-| points, domain models | 22 | 3 | 34.3 (9/13/0) | 39.6 (6/16/0) | 37.6 (6/16/0) | 44.0 (2/19/1) | 45.2 |
-| points, domain models | 22 | 7 | 44.5 (11/10/1) | 48.0 (8/14/0) | 41.3 (13/9/0) | 54.3 (1/20/1) | 54.8 |
-| points, domain models | 22 | 11 | 48.4 (9/13/0) | 50.5 (8/14/0) | 41.8 (13/9/0) | 56.5 (0/22/0) | 59.4 |
-| experiments may leave the range | 34 | 3 | 42.7 (14/20/0) | 49.9 (4/30/0) | 51.4 (1/32/1) | 53.3 (0/32/2) | 52.1 |
-| experiments may leave the range | 34 | 7 | 59.7 (15/19/0) | 65.6 (9/23/2) | 63.9 (9/24/1) | 74.2 (0/30/4) | 70.7 |
-| experiments may leave the range | 34 | 11 | 68.4 (11/23/0) | 69.8 (11/23/0) | 66.6 (12/21/1) | 79.5 (0/32/2) | 76.7 |
-| all | 74 | 3 | 41.2 (28/46/0) | 47.3 (10/64/0) | 47.3 (8/65/1) | 50.4 (3/68/3) | 50.3 |
-| all | 74 | 7 | 57.5 (31/41/2) | 62.0 (18/54/2) | 59.2 (24/48/2) | 69.2 (1/65/8) | 67.0 |
-| all | 74 | 11 | 64.2 (23/51/0) | 65.3 (23/51/0) | 61.0 (30/43/1) | 74.1 (0/70/4) | 72.5 |
+| points, polynomial systems | 18 | 3 | 47.0 (5/13/0) | 51.7 (2/16/0) | 51.6 (2/15/1) | 53.0 (0/17/1) | 52.6 |
+| points, polynomial systems | 18 | 7 | 69.0 (9/8/1) | 72.5 (2/15/1) | 72.5 (4/14/0) | 75.0 (3/15/0) | 77.7 |
+| points, polynomial systems | 18 | 11 | 75.6 (8/10/0) | 75.1 (6/12/0) | 74.0 (6/12/0) | 80.7 (2/16/0) | 85.2 |
+| points, domain models | 22 | 3 | 34.3 (8/14/0) | 39.6 (2/20/0) | 37.6 (6/16/0) | 45.2 (1/19/2) | 44.0 |
+| points, domain models | 22 | 7 | 44.5 (8/14/0) | 48.0 (7/15/0) | 41.3 (11/11/0) | 54.8 (1/20/1) | 54.3 |
+| points, domain models | 22 | 11 | 48.4 (9/13/0) | 50.5 (7/15/0) | 41.8 (11/11/0) | 59.4 (0/22/0) | 56.5 |
+| experiments may leave the range | 34 | 3 | 42.7 (17/17/0) | 49.9 (5/29/0) | 51.4 (3/30/1) | 52.1 (2/32/0) | 53.3 |
+| experiments may leave the range | 34 | 7 | 59.7 (18/16/0) | 65.6 (11/23/0) | 63.9 (13/21/0) | 70.7 (4/30/0) | 74.2 |
+| experiments may leave the range | 34 | 11 | 68.4 (16/18/0) | 69.8 (12/22/0) | 66.6 (14/20/0) | 76.7 (2/32/0) | 79.5 |
+| all point-type settings | 74 | 3 | 41.2 (30/44/0) | 47.3 (9/65/0) | 47.3 (11/61/2) | 50.3 (3/68/3) | 50.4 |
+| all point-type settings | 74 | 7 | 57.5 (35/38/1) | 62.0 (20/53/1) | 59.2 (28/46/0) | 67.0 (8/65/1) | 69.2 |
+| all point-type settings | 74 | 11 | 64.2 (33/41/0) | 65.3 (25/49/0) | 61.0 (31/43/0) | 72.5 (4/70/0) | 74.1 |
 
 Recovery (%) after each chosen experiment, mean over the 74 configurations:
 
@@ -568,85 +570,81 @@ Recovery (%) after each chosen experiment, mean over the 74 configurations:
 | Random | 24.5 | 30.5 | 35.6 | 41.2 | 45.8 | 52.6 | 55.1 | 57.5 | 59.9 | 61.3 | 62.3 | 64.2 |
 | Ensemble variance | 24.3 | 34.9 | 41.9 | 47.3 | 52.3 | 59.1 | 61.7 | 62.0 | 63.4 | 63.8 | 64.3 | 65.3 |
 | D-optimal | 24.3 | 33.5 | 41.4 | 47.3 | 51.2 | 56.7 | 59.6 | 59.2 | 59.6 | 60.7 | 60.8 | 61.0 |
+| I-optimal variant, whitened | 24.2 | 36.1 | 44.3 | 50.3 | 54.9 | 63.1 | 65.9 | 67.0 | 68.0 | 70.0 | 71.4 | 72.5 |
 | **Ours: pivoted QR, whitened** | 24.8 | 36.2 | 45.0 | 50.4 | 54.6 | 64.3 | 67.4 | 69.2 | 71.0 | 72.2 | 73.2 | 74.1 |
-| **Ours: I-optimal, whitened** | 24.2 | 36.1 | 44.3 | 50.3 | 54.9 | 63.1 | 65.9 | 67.0 | 68.0 | 70.0 | 71.4 | 72.5 |
 
 ### Original E-SINDy identifier
 
-| setting | configs | k | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
+| setting | configs | k | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
 |---|---|---|---|---|---|---|---|
-| points, polynomial systems | 18 | 3 | 33.3 (7/11/0) | 39.1 (1/17/0) | 39.8 (1/17/0) | 41.8 (0/18/0) | 42.3 |
-| points, polynomial systems | 18 | 7 | 43.5 (4/14/0) | 46.3 (2/16/0) | 47.6 (2/16/0) | 49.5 (0/18/0) | 48.9 |
-| points, polynomial systems | 18 | 11 | 48.9 (1/17/0) | 48.1 (2/16/0) | 47.7 (3/15/0) | 51.5 (1/15/2) | 51.3 |
-| points, domain models | 22 | 3 | 17.0 (9/13/0) | 22.2 (4/18/0) | 21.4 (6/16/0) | 27.5 (0/22/0) | 27.1 |
-| points, domain models | 22 | 7 | 24.8 (8/14/0) | 26.1 (7/15/0) | 25.1 (8/14/0) | 32.8 (0/22/0) | 33.5 |
-| points, domain models | 22 | 11 | 27.7 (8/14/0) | 28.7 (8/14/0) | 25.8 (11/11/0) | 34.0 (2/20/0) | 36.1 |
-| experiments may leave the range | 34 | 3 | 23.6 (16/18/0) | 29.4 (9/24/1) | 30.8 (8/23/3) | 37.3 (1/33/0) | 35.6 |
-| experiments may leave the range | 34 | 7 | 34.8 (12/21/1) | 34.7 (14/19/1) | 37.2 (10/23/1) | 45.0 (1/32/1) | 44.1 |
-| experiments may leave the range | 34 | 11 | 39.8 (9/23/2) | 40.5 (11/22/1) | 37.9 (10/24/0) | 46.0 (4/29/1) | 47.2 |
-| all | 74 | 3 | 24.0 (32/42/0) | 29.6 (14/59/1) | 30.2 (15/56/3) | 35.5 (1/73/0) | 34.7 |
-| all | 74 | 7 | 34.0 (24/49/1) | 35.0 (23/50/1) | 36.1 (20/53/1) | 42.5 (1/72/1) | 42.1 |
-| all | 74 | 11 | 38.4 (18/54/2) | 38.9 (21/52/1) | 36.7 (24/50/0) | 43.8 (7/64/3) | 44.9 |
+| points, polynomial systems | 18 | 3 | 33.3 (7/11/0) | 39.1 (1/17/0) | 39.8 (1/17/0) | 42.3 (0/18/0) | 41.8 |
+| points, polynomial systems | 18 | 7 | 43.5 (4/14/0) | 46.3 (3/15/0) | 47.6 (1/17/0) | 48.9 (0/18/0) | 49.5 |
+| points, polynomial systems | 18 | 11 | 48.9 (3/14/1) | 48.1 (4/13/1) | 47.7 (3/15/0) | 51.3 (2/15/1) | 51.5 |
+| points, domain models | 22 | 3 | 17.0 (7/15/0) | 22.2 (4/18/0) | 21.4 (5/17/0) | 27.1 (0/22/0) | 27.5 |
+| points, domain models | 22 | 7 | 24.8 (8/14/0) | 26.1 (7/15/0) | 25.1 (8/14/0) | 33.5 (0/22/0) | 32.8 |
+| points, domain models | 22 | 11 | 27.7 (5/17/0) | 28.7 (7/14/1) | 25.8 (9/12/1) | 36.1 (0/20/2) | 34.0 |
+| experiments may leave the range | 34 | 3 | 23.6 (17/17/0) | 29.4 (11/22/1) | 30.8 (8/24/2) | 35.6 (0/33/1) | 37.3 |
+| experiments may leave the range | 34 | 7 | 34.8 (13/21/0) | 34.7 (15/18/1) | 37.2 (11/21/2) | 44.1 (1/32/1) | 45.0 |
+| experiments may leave the range | 34 | 11 | 39.8 (10/22/2) | 40.5 (11/20/3) | 37.9 (10/23/1) | 47.2 (1/29/4) | 46.0 |
+| all point-type settings | 74 | 3 | 24.0 (31/43/0) | 29.6 (16/57/1) | 30.2 (14/58/2) | 34.7 (0/73/1) | 35.5 |
+| all point-type settings | 74 | 7 | 34.0 (25/49/0) | 35.0 (25/48/1) | 36.1 (20/52/2) | 42.1 (1/72/1) | 42.5 |
+| all point-type settings | 74 | 11 | 38.4 (18/53/3) | 38.9 (22/47/5) | 36.7 (22/50/2) | 44.9 (3/64/7) | 43.8 |
 
 | acquisition | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Random | 13.6 | 16.9 | 21.0 | 24.0 | 26.9 | 29.6 | 32.1 | 34.0 | 35.4 | 36.8 | 37.5 | 38.4 |
 | Ensemble variance | 14.1 | 20.5 | 25.6 | 29.6 | 30.2 | 31.8 | 34.9 | 35.0 | 35.9 | 36.7 | 37.8 | 38.9 |
 | D-optimal | 13.3 | 21.9 | 26.8 | 30.2 | 32.2 | 34.2 | 35.9 | 36.1 | 36.7 | 36.6 | 36.4 | 36.7 |
+| I-optimal variant, whitened | 14.0 | 22.6 | 30.4 | 34.7 | 38.1 | 40.8 | 42.5 | 42.1 | 43.6 | 44.1 | 44.1 | 44.9 |
 | **Ours: pivoted QR, whitened** | 14.5 | 22.7 | 29.8 | 35.5 | 38.6 | 41.4 | 42.3 | 42.5 | 42.9 | 43.5 | 44.3 | 43.8 |
-| **Ours: I-optimal, whitened** | 14.0 | 22.6 | 30.4 | 34.7 | 38.1 | 40.8 | 42.5 | 42.1 | 43.6 | 44.1 | 44.1 | 44.9 |
-
-### What this shows
-
-- **With a small budget, active selection pays.** After 11 experiments our acquisition recovers the exact structure in 72.5% of runs, against 64.2% for random sampling: better in 23 configurations and worse in none. After 7 it is 67.0 against 57.5 (31 better, 2 worse). In the standard protocol the gain was 1.6 to 2.9 points.
-- **It also holds on the domain models**, where the standard protocol lost to random: 59.4 against 48.4 after 11 experiments (9 better, 0 worse). The second-order effects of section 14 need many concentrated points before the test detects them.
-- **The two published criteria help early and then stall.** After 3 experiments they are 6 points above random; after 11 they are level with it (65.3 and 61.0 against 64.2). Ours is better than ensemble variance in 23 configurations and worse in none, and better than D-optimal in 30 and worse in 1.
-- **The same holds with the original E-SINDy identifier**: 44.9 against 38.4 for random (18 better, 2 worse), and 38.9 and 36.7 for the published criteria.
-- **Pivoted QR is at least as good as I-optimal here.** After 11 experiments it reaches 74.1 against 72.5 with our identifier (better in 4 configurations, worse in none) and 43.8 against 44.9 with E-SINDy. With few points the range average `P` is estimated from a poor model and brings no gain; it helps only later, on the domain models (section 14).
-- **Scope.** The gain is in the first tens of points. Near 100 points random sampling catches up (section 14), and on the domain models it overtakes.
 
 ### Small budget in the other settings
 
-Network dynamics starts from 1 snapshot instead of 3 and chooses 6 more (9 configurations). PDE starts from 8 points instead of 16 and chooses 11 (4 configurations; the library has 14 terms). 64 seeds. Brackets compare the I-optimal form with each column.
+Network dynamics starts from 1 snapshot instead of 3 and chooses 6 more (9 configurations). PDE starts from 8 points instead of 16 and chooses 11 (4 configurations; the library has 14 terms). 64 seeds.
 
 Our identifier:
 
-| setting | configs | k | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
+| setting | configs | k | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
 |---|---|---|---|---|---|---|---|
-| network dynamics (1 initial snapshot) | 9 | 2 | 69.3 (1/8/0) | 67.0 (2/7/0) | 66.7 (0/9/0) | 73.3 (0/8/1) | 72.2 |
-| network dynamics (1 initial snapshot) | 9 | 4 | 73.6 (1/8/0) | 65.3 (4/5/0) | 64.4 (4/5/0) | 78.5 (0/9/0) | 77.3 |
-| network dynamics (1 initial snapshot) | 9 | 6 | 75.3 (1/8/0) | 60.9 (5/4/0) | 59.2 (6/3/0) | 79.5 (0/9/0) | 79.2 |
+| network dynamics (1 initial snapshot) | 9 | 2 | 69.3 (2/7/0) | 67.0 (1/8/0) | 66.7 (2/7/0) | 72.2 (1/8/0) | 73.3 |
+| network dynamics (1 initial snapshot) | 9 | 4 | 73.6 (2/7/0) | 65.3 (5/4/0) | 64.4 (5/4/0) | 77.3 (0/9/0) | 78.5 |
+| network dynamics (1 initial snapshot) | 9 | 6 | 75.3 (1/8/0) | 60.9 (4/5/0) | 59.2 (5/4/0) | 79.2 (0/9/0) | 79.5 |
 | PDE (8 initial points) | 4 | 3 | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 |
-| PDE (8 initial points) | 4 | 7 | 1.6 (0/4/0) | 5.5 (0/4/0) | 9.8 (0/3/1) | 12.1 (0/3/1) | 5.1 |
-| PDE (8 initial points) | 4 | 11 | 10.9 (1/3/0) | 31.6 (0/3/1) | 35.2 (0/2/2) | 53.1 (0/0/4) | 19.9 |
+| PDE (8 initial points) | 4 | 7 | 1.6 (2/2/0) | 5.5 (1/3/0) | 9.8 (0/4/0) | 5.1 (1/3/0) | 12.1 |
+| PDE (8 initial points) | 4 | 11 | 10.9 (4/0/0) | 31.6 (4/0/0) | 35.2 (3/1/0) | 19.9 (4/0/0) | 53.1 |
 
 Original E-SINDy identifier:
 
-| setting | configs | k | Random | Ensemble variance | D-optimal | **Ours: pivoted QR, whitened** | **Ours: I-optimal, whitened** |
+| setting | configs | k | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
 |---|---|---|---|---|---|---|---|
-| network dynamics (1 initial snapshot) | 9 | 2 | 33.7 (1/8/0) | 32.5 (1/8/0) | 33.0 (2/7/0) | 37.3 (0/9/0) | 36.6 |
-| network dynamics (1 initial snapshot) | 9 | 4 | 43.4 (1/8/0) | 35.2 (4/5/0) | 33.7 (4/5/0) | 45.5 (0/9/0) | 44.8 |
-| network dynamics (1 initial snapshot) | 9 | 6 | 45.7 (0/9/0) | 32.8 (4/5/0) | 30.7 (5/4/0) | 46.2 (0/9/0) | 44.8 |
+| network dynamics (1 initial snapshot) | 9 | 2 | 33.7 (1/8/0) | 32.5 (1/8/0) | 33.0 (2/7/0) | 36.6 (0/9/0) | 37.3 |
+| network dynamics (1 initial snapshot) | 9 | 4 | 43.4 (0/9/0) | 35.2 (3/6/0) | 33.7 (4/5/0) | 44.8 (0/9/0) | 45.5 |
+| network dynamics (1 initial snapshot) | 9 | 6 | 45.7 (0/9/0) | 32.8 (5/4/0) | 30.7 (4/5/0) | 44.8 (0/9/0) | 46.2 |
 | PDE (8 initial points) | 4 | 3 | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.0 |
-| PDE (8 initial points) | 4 | 7 | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.4 (0/4/0) | 0.8 (0/4/0) | 0.0 |
-| PDE (8 initial points) | 4 | 11 | 0.0 (0/4/0) | 2.3 (0/4/0) | 4.3 (0/4/0) | 12.9 (0/2/2) | 1.2 |
+| PDE (8 initial points) | 4 | 7 | 0.0 (0/4/0) | 0.0 (0/4/0) | 0.4 (0/4/0) | 0.0 (0/4/0) | 0.8 |
+| PDE (8 initial points) | 4 | 11 | 0.0 (2/2/0) | 2.3 (2/2/0) | 4.3 (2/2/0) | 1.2 (2/2/0) | 12.9 |
 
 The trajectory protocol is already a small budget (1 initial trajectory, 9 chosen) and records every step. Recovery (%) after k chosen trajectories, our identifier, mean over 8 configurations:
 
-| k | Random | Ensemble variance | D-optimal | Pivoted QR | I-optimal | `kl` (members simulate) |
+| k | Random | Ensemble variance | D-optimal | Pivoted QR | I-optimal variant | `kl` (members simulate) |
 |---|---|---|---|---|---|---|
 | 2 | 9.8 | 20.9 | 16.8 | 15.6 | 18.9 | 20.5 |
 | 3 | 25.2 | 55.1 | 47.3 | 43.4 | 44.9 | **57.0** |
 | 4 | 42.6 | **79.1** | 69.7 | 68.6 | 70.9 | 75.2 |
 | 9 | 82.6 | 91.8 | 92.4 | **94.1** | 91.8 | 90.6 |
 
-- **Network dynamics.** After 6 snapshots both forms of our acquisition are near 79%, against 75.3 for random and 60.9 and 59.2 for the published criteria, which fall as snapshots are added.
-- **PDE.** Pivoted QR reaches 53.1% after 11 points, against 35.2 for D-optimal, 31.6 for ensemble variance, 19.9 for I-optimal and 10.9 for random. It is better than I-optimal in all 4 configurations. Here the noise is on the target only, so whitening does nothing: pivoted QR is D-optimal without the data-scaled prior and with standardised columns, and I-optimal's range average is taken from a model fitted to 8 points.
-- **Trajectories.** Any active criterion is far above random at every budget. Ensemble variance and the member-wise `kl` score lead in the first 4 trajectories; the criteria that simulate a candidate with one point model (I-optimal, pivoted QR, D-optimal) are 10 points behind there and catch up by 9.
+### What this shows
 
-### Which form of the score
+- **With a small budget, active selection pays.** After 11 experiments our acquisition recovers the exact structure in 74.1% of runs, against 64.2% for random sampling: better in 33 of 74 configurations and worse in none. After 7 it is 69.2 against 57.5 (35 better, 1 worse). In the standard protocol the gain was at most 2.6 points.
+- **It also holds on the domain models**, where the standard protocol loses to random: 56.5 against 48.4 after 11 experiments (9 better, 0 worse). The second-order effects of section 14 need many concentrated points before the test detects them.
+- **The two published criteria help early and then stall.** After 3 experiments they are 6 points above random; after 11 they are level with it (65.3 and 61.0 against 64.2). Ours is better than ensemble variance in 25 configurations and worse in none, and better than D-optimal in 31 and worse in none.
+- **The same holds with the original E-SINDy identifier**: 43.8 against 38.4 for random (18 better, 3 worse), and 38.9 and 36.7 for the published criteria.
+- **Network dynamics.** After 6 snapshots our acquisition is at 79.5%, against 75.3 for random and 60.9 and 59.2 for the published criteria, which fall as snapshots are added.
+- **PDE.** Our acquisition reaches 53.1% after 11 points, against 35.2 for D-optimal, 31.6 for ensemble variance, 19.9 for the I-optimal variant and 10.9 for random. It is better than random, ensemble variance and I-optimal in all 4 configurations and better than D-optimal in 3. The noise is on the target only, so whitening does nothing here: pivoted QR is D-optimal without the data-scaled prior and with standardised columns, and the range average of I-optimal is taken from a model fitted to 8 points.
+- **Trajectories.** Any active criterion is far above random at every budget. Ensemble variance and the member-wise `kl` score lead in the first 4 trajectories; the criteria that simulate a candidate with one point model (pivoted QR, I-optimal, D-optimal) are about 10 points behind there and catch up by 9.
+- **Scope.** The gain is in the first tens of points. Near 100 points random sampling catches up (section 14), and on the domain models it overtakes.
 
-Both forms are the same noise-whitened design; pivoted QR is I-optimal without the range average `P`.
+### Pivoted QR against the I-optimal variant
 
 | Regime | Pivoted QR against I-optimal |
 |---|---|
@@ -656,5 +654,4 @@ Both forms are the same noise-whitened design; pivoted QR is I-optimal without t
 | standard budget, polynomial libraries, graphs, trajectories, PDE (39) | tie in 37, worse in 2 (within 1.2 points on average) |
 | standard budget, domain models and widened range (56) | worse in 9, better in 1 (about 3 points lower) |
 
-Pivoted QR is the default: it is one quantity, needs no model of the range, and is equal or better everywhere except the non-polynomial libraries at large budgets. I-optimal is kept as the variant for that case.
-
+Pivoted QR is the method: it is one quantity, needs no model of the range, and is equal or better everywhere except the non-polynomial libraries at large budgets.

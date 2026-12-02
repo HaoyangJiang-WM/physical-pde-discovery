@@ -28,9 +28,10 @@ N_INIT, N_STEPS = 10, 11
 BUDGETS = [3, 7, 11]
 POLY = ["lorenz", "vanderpol", "hopf", "lotka", "chen", "duffing"]
 IDENT = ["esindy", "esindy_wt"]
-ACQ = ["random", "variance", "dopt", "qr", "iopt"]
+ACQ = ["random", "variance", "dopt", "iopt", "qr"]
+OURS = "qr"
 ARMS = [f"{i}+{a}" for i in IDENT for a in ACQ]
-NAME = dict(random="Random", variance="Ensemble variance", dopt="D-optimal", qr="**Ours: pivoted QR, whitened**", iopt="**Ours: I-optimal, whitened**")
+NAME = dict(random="Random", variance="Ensemble variance", dopt="D-optimal", iopt="I-optimal variant, whitened", qr="**Ours: pivoted QR, whitened**")
 
 
 def small(cls):
@@ -97,11 +98,11 @@ def show():
                 cells = []
                 for a in ACQ:
                     m = np.mean([100 * np.mean(list(score[c + (f"{ident}+{a}",)].values())) for c in cfgs])
-                    if a == "iopt":
+                    if a == OURS:
                         cells.append(f"{m:.1f}"); continue
                     n = [0, 0, 0]
                     for c in cfgs:
-                        n[tally(score[c + (f"{ident}+iopt",)], score[c + (f"{ident}+{a}",)])] += 1
+                        n[tally(score[c + (f"{ident}+{OURS}",)], score[c + (f"{ident}+{a}",)])] += 1
                     cells.append(f"{m:.1f} ({'/'.join(map(str, n))})")
                 print(f"| {g} | {len(cfgs)} | {k} | " + " | ".join(cells) + " |")
         print(f"\nRecovery (%) after each experiment, {'our' if ident == 'esindy_wt' else 'E-SINDy'} identifier, mean over the 74 point-type configurations\n")
