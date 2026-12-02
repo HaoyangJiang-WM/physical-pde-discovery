@@ -538,3 +538,70 @@ I-optimal trails ensemble variance on trajectories because one point model predi
 - On the domain models it is about 3 points lower (60.3 against 63.4; widened range 83.9 against 86.3). Over all 95 configurations with our identifier, I-optimal is better in 11 and worse in 1.
 - So the matrix `P` matters only for non-polynomial libraries. I-optimal stays the method, and pivoted QR is its one-quantity special case.
 
+## 15. Small budget: 10 initial points and 11 chosen experiments
+
+Code: `src/small_budget.py`. Results: `results/small.json`, `results/smallwide.json`; tables in `results/small_budget.txt` (`python src/small_budget.py show`).
+
+Section 14 averages the recovery over a curve of 80 chosen experiments. Read by budget, those runs show that the gain of our acquisition over random sampling is largest early and that random sampling catches up near 100 points. This section tests that directly with a protocol fixed before the runs: 10 random initial states, then 11 chosen experiments, 200 fresh candidates per step. Libraries, noise levels and identifiers are unchanged. With 10 points several libraries have more columns than rows. There are 74 configurations (18 polynomial, 22 domain models, 34 with the widened range) and 64 seeds. The metric is exact recovery after k = 3, 7 and 11 chosen experiments; brackets give our acquisition against that column (better / tie / worse configurations).
+
+### Our identifier
+
+| setting | configs | k | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+|---|---|---|---|---|---|---|---|
+| points, polynomial systems | 18 | 3 | 47.0 (5/13/0) | 51.7 (0/18/0) | 51.6 (1/17/0) | 52.6 (1/17/0) | 53.0 |
+| points, polynomial systems | 18 | 7 | 69.0 (5/12/1) | 72.5 (1/17/0) | 72.5 (2/15/1) | 77.7 (0/15/3) | 75.0 |
+| points, polynomial systems | 18 | 11 | 75.6 (3/15/0) | 75.1 (4/14/0) | 74.0 (5/13/0) | 85.2 (0/16/2) | 80.7 |
+| points, domain models | 22 | 3 | 34.3 (9/13/0) | 39.6 (6/16/0) | 37.6 (6/16/0) | 44.0 (2/19/1) | 45.2 |
+| points, domain models | 22 | 7 | 44.5 (11/10/1) | 48.0 (8/14/0) | 41.3 (13/9/0) | 54.3 (1/20/1) | 54.8 |
+| points, domain models | 22 | 11 | 48.4 (9/13/0) | 50.5 (8/14/0) | 41.8 (13/9/0) | 56.5 (0/22/0) | 59.4 |
+| experiments may leave the range | 34 | 3 | 42.7 (14/20/0) | 49.9 (4/30/0) | 51.4 (1/32/1) | 53.3 (0/32/2) | 52.1 |
+| experiments may leave the range | 34 | 7 | 59.7 (15/19/0) | 65.6 (9/23/2) | 63.9 (9/24/1) | 74.2 (0/30/4) | 70.7 |
+| experiments may leave the range | 34 | 11 | 68.4 (11/23/0) | 69.8 (11/23/0) | 66.6 (12/21/1) | 79.5 (0/32/2) | 76.7 |
+| all | 74 | 3 | 41.2 (28/46/0) | 47.3 (10/64/0) | 47.3 (8/65/1) | 50.4 (3/68/3) | 50.3 |
+| all | 74 | 7 | 57.5 (31/41/2) | 62.0 (18/54/2) | 59.2 (24/48/2) | 69.2 (1/65/8) | 67.0 |
+| all | 74 | 11 | 64.2 (23/51/0) | 65.3 (23/51/0) | 61.0 (30/43/1) | 74.1 (0/70/4) | 72.5 |
+
+Recovery (%) after each chosen experiment, mean over the 74 configurations:
+
+| acquisition | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Random | 24.5 | 30.5 | 35.6 | 41.2 | 45.8 | 52.6 | 55.1 | 57.5 | 59.9 | 61.3 | 62.3 | 64.2 |
+| Ensemble variance | 24.3 | 34.9 | 41.9 | 47.3 | 52.3 | 59.1 | 61.7 | 62.0 | 63.4 | 63.8 | 64.3 | 65.3 |
+| D-optimal | 24.3 | 33.5 | 41.4 | 47.3 | 51.2 | 56.7 | 59.6 | 59.2 | 59.6 | 60.7 | 60.8 | 61.0 |
+| Pivoted QR, whitened | 24.8 | 36.2 | 45.0 | 50.4 | 54.6 | 64.3 | 67.4 | 69.2 | 71.0 | 72.2 | 73.2 | 74.1 |
+| **Ours: I-optimal, whitened** | 24.2 | 36.1 | 44.3 | 50.3 | 54.9 | 63.1 | 65.9 | 67.0 | 68.0 | 70.0 | 71.4 | 72.5 |
+
+### Original E-SINDy identifier
+
+| setting | configs | k | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+|---|---|---|---|---|---|---|---|
+| points, polynomial systems | 18 | 3 | 33.3 (7/11/0) | 39.1 (1/17/0) | 39.8 (1/17/0) | 41.8 (0/18/0) | 42.3 |
+| points, polynomial systems | 18 | 7 | 43.5 (4/14/0) | 46.3 (2/16/0) | 47.6 (2/16/0) | 49.5 (0/18/0) | 48.9 |
+| points, polynomial systems | 18 | 11 | 48.9 (1/17/0) | 48.1 (2/16/0) | 47.7 (3/15/0) | 51.5 (1/15/2) | 51.3 |
+| points, domain models | 22 | 3 | 17.0 (9/13/0) | 22.2 (4/18/0) | 21.4 (6/16/0) | 27.5 (0/22/0) | 27.1 |
+| points, domain models | 22 | 7 | 24.8 (8/14/0) | 26.1 (7/15/0) | 25.1 (8/14/0) | 32.8 (0/22/0) | 33.5 |
+| points, domain models | 22 | 11 | 27.7 (8/14/0) | 28.7 (8/14/0) | 25.8 (11/11/0) | 34.0 (2/20/0) | 36.1 |
+| experiments may leave the range | 34 | 3 | 23.6 (16/18/0) | 29.4 (9/24/1) | 30.8 (8/23/3) | 37.3 (1/33/0) | 35.6 |
+| experiments may leave the range | 34 | 7 | 34.8 (12/21/1) | 34.7 (14/19/1) | 37.2 (10/23/1) | 45.0 (1/32/1) | 44.1 |
+| experiments may leave the range | 34 | 11 | 39.8 (9/23/2) | 40.5 (11/22/1) | 37.9 (10/24/0) | 46.0 (4/29/1) | 47.2 |
+| all | 74 | 3 | 24.0 (32/42/0) | 29.6 (14/59/1) | 30.2 (15/56/3) | 35.5 (1/73/0) | 34.7 |
+| all | 74 | 7 | 34.0 (24/49/1) | 35.0 (23/50/1) | 36.1 (20/53/1) | 42.5 (1/72/1) | 42.1 |
+| all | 74 | 11 | 38.4 (18/54/2) | 38.9 (21/52/1) | 36.7 (24/50/0) | 43.8 (7/64/3) | 44.9 |
+
+| acquisition | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Random | 13.6 | 16.9 | 21.0 | 24.0 | 26.9 | 29.6 | 32.1 | 34.0 | 35.4 | 36.8 | 37.5 | 38.4 |
+| Ensemble variance | 14.1 | 20.5 | 25.6 | 29.6 | 30.2 | 31.8 | 34.9 | 35.0 | 35.9 | 36.7 | 37.8 | 38.9 |
+| D-optimal | 13.3 | 21.9 | 26.8 | 30.2 | 32.2 | 34.2 | 35.9 | 36.1 | 36.7 | 36.6 | 36.4 | 36.7 |
+| Pivoted QR, whitened | 14.5 | 22.7 | 29.8 | 35.5 | 38.6 | 41.4 | 42.3 | 42.5 | 42.9 | 43.5 | 44.3 | 43.8 |
+| **Ours: I-optimal, whitened** | 14.0 | 22.6 | 30.4 | 34.7 | 38.1 | 40.8 | 42.5 | 42.1 | 43.6 | 44.1 | 44.1 | 44.9 |
+
+### What this shows
+
+- **With a small budget, active selection pays.** After 11 experiments our acquisition recovers the exact structure in 72.5% of runs, against 64.2% for random sampling: better in 23 configurations and worse in none. After 7 it is 67.0 against 57.5 (31 better, 2 worse). In the standard protocol the gain was 1.6 to 2.9 points.
+- **It also holds on the domain models**, where the standard protocol lost to random: 59.4 against 48.4 after 11 experiments (9 better, 0 worse). The second-order effects of section 14 need many concentrated points before the test detects them.
+- **The two published criteria help early and then stall.** After 3 experiments they are 6 points above random; after 11 they are level with it (65.3 and 61.0 against 64.2). Ours is better than ensemble variance in 23 configurations and worse in none, and better than D-optimal in 30 and worse in 1.
+- **The same holds with the original E-SINDy identifier**: 44.9 against 38.4 for random (18 better, 2 worse), and 38.9 and 36.7 for the published criteria.
+- **Pivoted QR is at least as good as I-optimal here.** After 11 experiments it reaches 74.1 against 72.5 with our identifier (better in 4 configurations, worse in none) and 43.8 against 44.9 with E-SINDy. With few points the range average `P` is estimated from a poor model and brings no gain; it helps only later, on the domain models (section 14).
+- **Scope.** The gain is in the first tens of points. Near 100 points random sampling catches up (section 14), and on the domain models it overtakes.
+

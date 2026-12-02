@@ -295,6 +295,10 @@ Code in `src/graphs.py`:
 - noise-free recovery from 13 snapshots;
 - measured residual noise against the formula (ratio 1.00–1.15).
 
+### 8.7 Small budget
+
+Code: `src/small_budget.py`. The point protocols of 8.1, 8.4 and 8.5 with 10 initial points and 11 chosen experiments (21 points in all), recorded after every experiment. Everything else is unchanged. Protocol names: `small`, `smallwide`. 74 configurations, 64 seeds.
+
 ## 9. Scope
 
 - The noise formula is first order. At 20% noise the measured and predicted noise differ by 13–27%. Where the Jacobian is near zero, the second-order term dominates and the formula underestimates.

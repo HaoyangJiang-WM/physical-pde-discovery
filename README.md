@@ -7,7 +7,7 @@ This repository answers that with one noise model. The model fixes how the equat
 - **Active E-SINDy** (Fasel et al. 2022): ensemble variance.
 - ***How Low Can You Go?***: D-optimal design.
 
-Slides (27 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
+Slides (28 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
 
 ## The idea in one formula
 
@@ -108,6 +108,23 @@ With our identifier:
 - Against random sampling the gain is small (+1.6 to +2.9), and on the domain models our acquisition is lower than random.
 - Pivoted QR on the whitened library is the same score without the range average. It is equivalent on polynomial libraries and about 3 points lower on the domain models.
 
+### Small budget: when experiments are expensive
+
+The gain of active selection is largest when few experiments can be run. With 10 initial points and 11 chosen experiments (`python src/small_budget.py show`; [docs/RESULTS.md](docs/RESULTS.md), section 15), over 74 configurations and 64 seeds, with our identifier:
+
+| setting | configs | k | Random | Ensemble variance | D-optimal | Pivoted QR, whitened | **Ours: I-optimal, whitened** |
+|---|---|---|---|---|---|---|---|
+| all | 74 | 3 | 41.2 (28/46/0) | 47.3 (10/64/0) | 47.3 (8/65/1) | 50.4 (3/68/3) | 50.3 |
+| all | 74 | 7 | 57.5 (31/41/2) | 62.0 (18/54/2) | 59.2 (24/48/2) | 69.2 (1/65/8) | 67.0 |
+| all | 74 | 11 | 64.2 (23/51/0) | 65.3 (23/51/0) | 61.0 (30/43/1) | 74.1 (0/70/4) | 72.5 |
+
+`k` is the number of chosen experiments; cells give exact recovery (%) and, in brackets, our acquisition against that column.
+
+- After 11 experiments ours is 8 points above random sampling, better in 23 configurations and worse in none. This includes the domain models, where the 100-point protocol loses to random.
+- The two published criteria are level with random by then.
+- The simpler pivoted-QR score is at least as good as I-optimal at this budget.
+- Near 100 points random sampling catches up, so the claim is about the first tens of experiments.
+
 ### Where it does not win
 
 - **Collinear libraries.** The "threshold + test" selection is weaker than ARD (Bayesian SINDy) when library columns are nearly parallel. Examples are the Hill toggle switch, Selkov at 10% on its original range, and SIS at 20% on a graph, where column correlations are 0.95–0.99. ARD is weaker on high-noise polynomial systems (Lorenz 20%: 19 vs 77). We tried to unify the two and failed. Every unified variant lost badly on one side.
@@ -198,6 +215,7 @@ python src/slide_figs.py
 | `src/generate_verify.py` | ODEFormer beam candidates scored by the whitened BIC of our noise model |
 | `src/pareto_committee.py` | the same diagnosis and fix on a different proposer: a genetic-programming Pareto committee |
 | `src/selection.py` | selection-only tables: the identifier is fixed and only the acquisition changes |
+| `src/small_budget.py` | small-budget protocol: 10 initial points, 11 chosen experiments |
 | `src/selection_diagnosis.py` | why selection loses to random on some domain models: first-order-noise control and sampling locations |
 | `src/report.py`, `src/plot.py`, `src/noise_explain.py`, `src/process_fig.py`, `src/slide_figs.py` | tables and figures (`slide_figs.py` draws the slide figures) |
 | `slides/` | the slide deck as PDF |

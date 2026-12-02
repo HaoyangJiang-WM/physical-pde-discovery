@@ -257,7 +257,7 @@ def run_trial(args):
         prob.block = prob.n_points - prob.window
     rows = prob.initial()
     checks = set(np.unique(np.linspace(0, prob.n_steps, 9).astype(int)).tolist()) | {prob.n_steps}
-    if protocol == "traj":
+    if protocol == "traj" or getattr(prob, "check_all", False):
         checks = set(range(prob.n_steps + 1))
     log = []
     for step in range(prob.n_steps + 1):
