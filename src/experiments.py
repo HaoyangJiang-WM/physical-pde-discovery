@@ -311,7 +311,11 @@ def run_trial(args):
                  na.support_score(eqs, cand, prob.truth, xn.whitened_candidates(eqs, prob.lib, prob.X) if exact else None) if acq == "osup" else
                  na.qr_score(eqs, cand) if acq == "qr" else
                  prob.member_score(eqs, acq) if acq in ("ydis", "kl") else
-                 na.dopt_score(eqs, cand) if acq == "dopt" else rng.random(len(idx)))
+                 na.dopt_score(eqs, cand) if acq in ("dopt", "dflat", "dsteep") else rng.random(len(idx)))
+        if acq in ("dflat", "dsteep", "rflat", "rsteep"):     # diagnostic: the same rule, restricted to the flat or the steep half
+            sl = np.sqrt((np.einsum("npd,pc->ncd", prob.lib.grad(prob.X), prob.C) ** 2).sum((1, 2)))[idx]
+            keep = sl <= np.median(sl) if acq.endswith("flat") else sl > np.median(sl)
+            score = np.where(keep, np.nan_to_num(score, nan=-np.inf), -np.inf)
         rows = na.stack(rows, prob.measure(idx[int(np.argmax(np.nan_to_num(score, nan=-np.inf)))]))
     return dict(protocol=protocol, system=system, noise=noise, arm=arm, seed=seed, log=log)
 
