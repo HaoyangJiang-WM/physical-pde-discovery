@@ -139,7 +139,7 @@ if __name__ == "__main__":
     jobs = [("domain", s, nz, a, sd) for s in models for nz in noises for a in arms for sd in range(n_seeds)]
     t0 = time.time()
     with Pool() as pool:
-        results = pool.map(ex.run_trial, jobs, chunksize=1)
+        results = ex.keep_ok(pool.map(ex.safe_trial, jobs, chunksize=1))
     json.dump(results, open(out, "w"))
     print(f"{len(jobs)} trials in {time.time() - t0:.0f}s")
     ex.show(results)

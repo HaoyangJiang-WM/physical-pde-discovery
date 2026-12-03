@@ -757,3 +757,61 @@ Mean recovery (%), random sampling / our acquisition:
 
 **Not adopted**: it adds a term to the formula and changes nothing measurable.
 
+## 17. Point experiments at a small budget: final comparison of the selection rules
+
+Code: `src/small_table.py` (tables), `src/final_figs.py` (figures). Results: `results/exact_small*.json`, `results/ecov_small*.json`, `results/des_small*.json`, `results/q_small*_s2.json` (this machine, seeds 0 to 63) and `results/k8s/k_small*.json` (cluster, seeds 64 to 255). 151,552 runs.
+
+This is the comparison the slides use. One protocol: 10 random initial states, then 11 experiments chosen one by one from 200 fresh candidates. One identifier in every column (ours, with the noise propagated by quadrature). 74 configurations, **256 seeds** each. Cells give exact recovery (%) after k chosen experiments and, in brackets, ours against that column (better / tie / worse configurations).
+
+The rules: random sampling; ensemble variance; D-optimal; and five scores that divide by the measurement noise, differing in the numerator (least-squares uncertainty of the whole library, the ensemble's covariance plus 1/p of it, or the ensemble's covariance alone) and in the criterion (pivoted QR or I-optimal).
+
+### All 74 configurations
+
+| k | Random | Ensemble variance | D-optimal | **Ours: least squares + QR** | Least squares + I-optimal | Ensemble + QR | Ensemble + I-optimal | Ensemble only |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 39.6 (52/21/1) | 47.8 (29/41/4) | 46.3 (31/42/1) | 51.3 | 49.9 (5/69/0) | 50.7 (4/67/3) | 48.3 (18/56/0) | 49.3 (14/57/3) |
+| 7 | 58.3 (51/23/0) | 65.4 (35/39/0) | 62.4 (39/35/0) | 72.0 | 70.2 (10/61/3) | 71.5 (4/69/1) | 68.5 (17/54/3) | 70.2 (11/59/4) |
+| 11 | 65.4 (46/26/2) | 70.0 (39/32/3) | 66.5 (48/26/0) | 77.8 | 76.0 (11/62/1) | 77.8 (2/71/1) | 75.7 (12/57/5) | 76.4 (9/62/3) |
+
+| rule | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Random | 21.6 | 28.0 | 34.3 | 39.6 | 44.8 | 52.7 | 56.1 | 58.3 | 60.4 | 61.8 | 63.8 | 65.4 |
+| Ensemble variance | 21.5 | 32.6 | 41.2 | 47.8 | 53.1 | 60.5 | 63.5 | 65.4 | 66.5 | 68.1 | 69.2 | 70.0 |
+| D-optimal | 21.7 | 32.2 | 40.5 | 46.3 | 50.7 | 58.7 | 61.0 | 62.4 | 63.6 | 64.5 | 65.6 | 66.5 |
+| **Ours: least squares + QR** | 21.8 | 34.0 | 44.1 | 51.3 | 56.3 | 65.8 | 69.7 | 72.0 | 74.2 | 75.7 | 76.8 | 77.8 |
+| Least squares + I-optimal | 21.4 | 34.0 | 43.2 | 49.9 | 55.3 | 64.3 | 67.5 | 70.2 | 71.7 | 73.5 | 74.9 | 76.0 |
+| Ensemble + QR | 21.5 | 33.6 | 43.6 | 50.7 | 56.3 | 65.2 | 68.8 | 71.5 | 73.2 | 74.7 | 76.1 | 77.8 |
+| Ensemble + I-optimal | 21.5 | 33.2 | 42.0 | 48.3 | 54.1 | 62.9 | 66.0 | 68.5 | 70.5 | 72.5 | 74.2 | 75.7 |
+| Ensemble only | 21.5 | 33.1 | 42.6 | 49.3 | 55.5 | 64.1 | 67.5 | 70.2 | 71.7 | 73.6 | 75.3 | 76.4 |
+
+Difference to ours after 11 experiments, mean over configurations ± standard error over configurations: random −12.4 ± 1.7, ensemble variance −7.9 ± 1.3, D-optimal −11.3 ± 1.6, least squares + I-optimal −1.8 ± 0.5, ensemble + QR 0.0 ± 0.4, ensemble + I-optimal −2.1 ± 0.7, ensemble only −1.4 ± 0.5.
+
+### By group, after 11 experiments
+
+Polynomial systems (18):
+
+| k | Random | Ensemble variance | D-optimal | **Ours: least squares + QR** | Least squares + I-optimal | Ensemble + QR | Ensemble + I-optimal | Ensemble only |
+|---|---|---|---|---|---|---|---|---|
+| 11 | 76.9 (8/10/0) | 78.7 (8/10/0) | 76.9 (9/9/0) | 84.9 | 83.2 (3/15/0) | 85.4 (0/18/0) | 83.7 (1/17/0) | 84.3 (1/17/0) |
+
+Domain models, initial range (22):
+
+| k | Random | Ensemble variance | D-optimal | **Ours: least squares + QR** | Least squares + I-optimal | Ensemble + QR | Ensemble + I-optimal | Ensemble only |
+|---|---|---|---|---|---|---|---|---|
+| 11 | 50.8 (14/6/2) | 57.8 (11/8/3) | 50.2 (15/7/0) | 63.3 | 62.4 (2/19/1) | 63.5 (2/19/1) | 62.4 (3/17/2) | 62.3 (2/19/1) |
+
+Domain models and polynomial systems, widened range (34):
+
+| k | Random | Ensemble variance | D-optimal | **Ours: least squares + QR** | Least squares + I-optimal | Ensemble + QR | Ensemble + I-optimal | Ensemble only |
+|---|---|---|---|---|---|---|---|---|
+| 11 | 68.8 (24/10/0) | 73.2 (20/14/0) | 71.6 (24/10/0) | 83.5 | 81.1 (6/28/0) | 83.1 (0/34/0) | 80.2 (8/23/3) | 81.5 (6/26/2) |
+
+### What this shows
+
+- **The method is one score: least-squares uncertainty of the whole library divided by the measurement noise.** It is the best of the eight rules or level with the best, and it is the simplest of the five noise-aware ones.
+- **The gain comes from the denominator.** Against the three rules that do not divide by the noise it is ahead by 8 to 12 points and better in 39 to 48 of 74 configurations, worse in at most 3.
+- **The numerator hardly matters.** Adding the ensemble's covariance changes nothing (0.0 ± 0.4). Using it alone is slightly worse (−1.4 ± 0.5). The mixture is therefore not adopted: it adds a term and a weight for no gain.
+- **I-optimal is worse at this budget** (−1.8 ± 0.5 and −2.1 ± 0.7). At about 100 points on the domain models it is better by 4 points (section 16 runs and `results/des_domains.json`); that is outside the scope chosen here.
+- **Focusing on fewer terms does not help.** Two further rules were run with 32 seeds on the same configurations: weighting each term by how undecided the significance test leaves it (72.7 against 76.5 for ours at 32 seeds), and a diagnostic that is told the true terms and designs only for them (71.0). The diagnostic leaves as many extra terms as random sampling (27% of runs against 19% for ours): rejecting a false term needs data too.
+- **Scope.** Point experiments with 21 points in all. Trajectories, PDE, network dynamics and the 100-point budget are documented in the earlier sections and are not part of this comparison.
+

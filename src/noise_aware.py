@@ -344,6 +344,64 @@ def structure_score(eqs, cand, whitened_rows=None):
     return total
 
 
+def support_score(eqs, cand, truth, whitened_rows=None):
+    """DIAGNOSTIC ONLY (uses the true equation): whitened leverage restricted to the columns of the true
+    support of each equation.  It shows how much a rule could gain by spending the budget only on the terms
+    that matter, if it knew which they are."""
+    Aa, _, dAa, dBa = cand
+    total = 0.0
+    for k, e in enumerate(eqs):
+        Aw = whitened_rows[k] if whitened_rows is not None else whiten(Aa, None, dAa, None if dBa is None else dBa[..., e["c"], :], e)[0]
+        S = np.nonzero(truth[:, e["c"]])[0]
+        A = e["A"][:, S]
+        G = A.T @ A
+        d = np.sqrt(np.diag(G)); d[d <= 1e-12 * max(d.max(), 1e-300)] = 1.0
+        Gi = np.linalg.inv(G / np.outer(d, d) + 1e-6 * np.eye(len(G)))
+        As = (Aw[:, :, S] / d)
+        K = np.eye(As.shape[1]) + np.einsum("amp,pq,anq->amn", As, Gi, As)
+        ok = np.isfinite(K).all((1, 2))
+        K[~ok] = np.eye(As.shape[1])
+        total = total + np.where(ok, np.linalg.slogdet(K)[1], -np.inf)
+    return total
+
+
+def design_score(eqs, cand, uncertainty="lsq", criterion="qr", whitened_rows=None):
+    """Selection score  with a choice of coefficient uncertainty M and of criterion.
+
+        uncertainty  "lsq": M = G_w^-1                       (least squares on the whole library)
+                     "ens": M = Cov(ensemble) / s^2 + G_w^-1 / p
+        criterion    "qr":   log det(I + A_w M A_w^T)        (coverage of the candidate itself)
+                     "iopt": tr(P [M - (M^-1 + A_w^T A_w)^-1])   (drop of the prediction variance averaged
+                             over the candidate pool, P = mean of a_w a_w^T)
+
+    `whitened_rows`: candidate rows already whitened per equation (noise model of exact_noise.py)."""
+    Aa, _, dAa, dBa = cand
+    total = 0.0
+    for k, e in enumerate(eqs):
+        Aw = whitened_rows[k] if whitened_rows is not None else whiten(Aa, None, dAa, None if dBa is None else dBa[..., e["c"], :], e)[0]
+        G = e["A"].T @ e["A"]
+        d = np.sqrt(np.diag(G)); d[d <= 1e-12 * max(d.max(), 1e-300)] = 1.0
+        M = np.linalg.inv(G / np.outer(d, d) + 1e-6 * np.eye(len(G)))
+        if uncertainty == "ens":
+            s2 = e.get("s2_whitened", e.get("s2", 1.0)) or 1.0
+            C = np.cov(e["ensemble"].T) * np.outer(d, d) / s2 if len(e["ensemble"]) > 1 else 0.0
+            M = C + M / len(G)
+        As = Aw / d
+        bad = ~np.isfinite(As).all((1, 2)) | (np.abs(np.nan_to_num(As)).max((1, 2)) > 1e100)
+        As[bad] = 0.0
+        U = As @ M
+        K = np.eye(As.shape[1]) + np.einsum("amp,anp->amn", U, As)
+        bad = bad | ~np.isfinite(K).all((1, 2)) | ~np.isfinite(U).all((1, 2))
+        K[bad] = np.eye(As.shape[1]); U[bad] = 0.0
+        if criterion == "qr":
+            val = np.linalg.slogdet(K)[1]
+        else:
+            P = np.einsum("amp,amq->pq", As, As) / max((~bad).sum() * As.shape[1], 1)
+            val = np.einsum("amp,amn,anq,qp->a", U, np.linalg.pinv(K), U, P)
+        total = total + np.where(bad, -np.inf, val)
+    return total
+
+
 def prediction_score(eqs, cand):
     """I-optimal design: how much a candidate experiment lowers the average variance of the
     model's prediction over the candidate pool (the experimental range),

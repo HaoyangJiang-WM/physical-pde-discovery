@@ -60,8 +60,9 @@ def run(args):
     global GROW
     grow, job = args
     GROW = grow
-    r = ex.run_trial(job)
-    r["outside"] = float(np.mean(LAST["p"].outside))
+    r = ex.safe_trial(job)
+    if "error" not in r:
+        r["outside"] = float(np.mean(LAST["p"].outside))
     return r
 
 
@@ -76,7 +77,7 @@ if __name__ == "__main__":
     jobs = [(grow, ("wide", s, nz, a, sd)) for s in systems for nz in noises for a in arms for sd in range(n)]
     t0 = time.time()
     with Pool() as pool:
-        R = pool.map(run, jobs, chunksize=1)
+        R = ex.keep_ok(pool.map(run, jobs, chunksize=1))
     json.dump(R, open(out, "w"))
     print(f"{len(jobs)} trials in {time.time() - t0:.0f}s   (each side of the box grows by {grow} x its width)")
     for s in systems:

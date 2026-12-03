@@ -305,12 +305,30 @@ def run_trial(args):
                  xn.qr_score(eqs, prob.lib, prob.X) if acq == "qr" and exact else
                  na.ensemble_score(eqs, cand, acq == "ecov", xn.whitened_candidates(eqs, prob.lib, prob.X) if exact else None)
                  if acq in ("ecov", "evar") else
+                 na.design_score(eqs, cand, "ens" if acq.startswith("e") else "lsq", acq[1:],
+                                 xn.whitened_candidates(eqs, prob.lib, prob.X) if exact else None) if acq in ("eqr", "eiopt", "liopt", "lqr") else
                  na.structure_score(eqs, cand, xn.whitened_candidates(eqs, prob.lib, prob.X) if exact else None) if acq == "bic" else
+                 na.support_score(eqs, cand, prob.truth, xn.whitened_candidates(eqs, prob.lib, prob.X) if exact else None) if acq == "osup" else
                  na.qr_score(eqs, cand) if acq == "qr" else
                  prob.member_score(eqs, acq) if acq in ("ydis", "kl") else
                  na.dopt_score(eqs, cand) if acq == "dopt" else rng.random(len(idx)))
         rows = na.stack(rows, prob.measure(idx[int(np.argmax(np.nan_to_num(score, nan=-np.inf)))]))
     return dict(protocol=protocol, system=system, noise=noise, arm=arm, seed=seed, log=log)
+
+
+def safe_trial(args):
+    """run_trial that reports a failure instead of raising, so one bad trial does not lose a whole batch."""
+    try:
+        return run_trial(args)
+    except Exception as err:                                   # noqa: BLE001
+        return dict(protocol=args[0], system=args[1], noise=args[2], arm=args[3], seed=args[4], error=repr(err)[:200])
+
+
+def keep_ok(results):
+    bad = [r for r in results if "error" in r]
+    if bad:
+        print(f"{len(bad)} trials failed and were left out, e.g. {bad[0]['system']} {bad[0]['arm']} seed {bad[0]['seed']}: {bad[0]['error']}")
+    return [r for r in results if "error" not in r]
 
 
 def show(results):
@@ -338,13 +356,14 @@ if __name__ == "__main__":
         sys.exit()
     protocol = sys.argv[1]
     arg = lambda i, default, f=str: [f(v) for v in sys.argv[i].split(",")] if len(sys.argv) > i and sys.argv[i] != "-" else default
-    n_seeds = int(sys.argv[2]) if len(sys.argv) > 2 else 64
+    seed_arg = sys.argv[2] if len(sys.argv) > 2 else "64"                  # "64" or a range "32:64"
+    seeds = range(*map(int, seed_arg.split(":"))) if ":" in seed_arg else range(int(seed_arg))
     systems, noises, arms = arg(3, DEFAULT[protocol][0]), arg(4, DEFAULT[protocol][1], float), arg(5, DEFAULT[protocol][2])
     out = sys.argv[6] if len(sys.argv) > 6 else f"results/{protocol}.json"
-    jobs = [(protocol, s, nz, a, sd) for s in systems for nz in noises for a in arms for sd in range(n_seeds)]
+    jobs = [(protocol, s, nz, a, sd) for s in systems for nz in noises for a in arms for sd in seeds]
     t0 = time.time()
     with Pool() as pool:
-        results = pool.map(run_trial, jobs, chunksize=1)
+        results = keep_ok(pool.map(safe_trial, jobs, chunksize=1))
     json.dump(results, open(out, "w"))
     print(f"{len(jobs)} trials in {time.time() - t0:.0f}s")
     show(results)

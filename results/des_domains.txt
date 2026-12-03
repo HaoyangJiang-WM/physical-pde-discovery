@@ -1,0 +1,199 @@
+2112 trials in 2567s
+
+== sir, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         97  100  100  100  100  100  100  100  100   99.7
+esindy_wtu+liopt         97  100  100  100  100  100  100  100  100   99.7
+esindy_wtu+ecov          94  100  100  100  100  100  100  100  100   99.3
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -0.3 +- 0.3
+  - esindy_wtu+liopt       -0.3 +- 0.3
+
+== sir, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         75   97  100  100  100   97  100  100  100   96.5
+esindy_wtu+liopt         69   91   91  100  100  100  100  100  100   94.4
+esindy_wtu+ecov          69   94   94   97  100  100  100  100  100   94.8
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -1.7 +- 1.0
+  - esindy_wtu+liopt       +0.3 +- 1.1
+
+== fhn, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt        100  100  100  100  100  100  100  100  100   100.0
+esindy_wtu+liopt        100  100  100  100  100  100  100  100  100   100.0
+esindy_wtu+ecov          97  100  100  100  100  100  100  100  100   99.7
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -0.3 +- 0.3
+  - esindy_wtu+liopt       -0.3 +- 0.3
+
+== fhn, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         94  100  100  100  100  100  100  100  100   99.3
+esindy_wtu+liopt         91  100  100  100  100  100  100  100  100   99.0
+esindy_wtu+ecov          94   97  100  100  100  100  100  100  100   99.0
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -0.3 +- 0.6
+  - esindy_wtu+liopt       +0.0 +- 0.5
+
+== selkov, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         31   59   78   91   91   97  100  100  100   83.0
+esindy_wtu+liopt         31   84   88   94   97   97   94   97   97   86.5
+esindy_wtu+ecov          28   69   69   81   88   91   91   94   94   78.1
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -4.9 +- 2.7
+  - esindy_wtu+liopt       -8.3 +- 3.3
+
+== selkov, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt          3   31   31   47   47   62   59   53   56   43.4
+esindy_wtu+liopt          0   34   41   59   44   56   69   78   75   50.7
+esindy_wtu+ecov           6   31   34   22   34   38   41   47   38   32.3
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt      -11.1 +- 5.6
+  - esindy_wtu+liopt      -18.4 +- 5.7
+
+== toggle, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         38   44   56   44   50   44   38   50   50   45.8
+esindy_wtu+liopt         28   47   62   69   75   81   81   81   88   68.1
+esindy_wtu+ecov          34   47   59   47   47   41   44   38   50   45.1
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -0.7 +- 7.4
+  - esindy_wtu+liopt      -22.9 +- 7.4
+
+== toggle, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt          6   16   34   25   19   19   22   16   16   19.1
+esindy_wtu+liopt          0   19   25   22   22   19   22   22   22   19.1
+esindy_wtu+ecov           3    9    9   12   19   19   16   16   28   14.6
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -4.5 +- 4.3
+  - esindy_wtu+liopt       -4.5 +- 5.3
+
+== mm, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         56   75   81   94   78   88   91   94   88   82.6
+esindy_wtu+liopt         50   75   78   94   81   88   91   88   84   80.9
+esindy_wtu+ecov          59   81   81   78   91   81   88   78   81   79.9
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -2.8 +- 4.1
+  - esindy_wtu+liopt       -1.0 +- 4.0
+
+== mm, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         38   53   56   62   50   56   69   56   50   54.5
+esindy_wtu+liopt         28   56   56   53   59   53   53   59   47   51.7
+esindy_wtu+ecov          41   41   59   69   53   56   56   62   66   55.9
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       +1.4 +- 6.4
+  - esindy_wtu+liopt       +4.2 +- 6.2
+
+== brusselator, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         47   88   94  100   97   97   94   97   97   89.9
+esindy_wtu+liopt         53   81   97   97   91   91   91   97   97   88.2
+esindy_wtu+ecov          47   88   94   97   91   97   97   97   94   88.9
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -1.0 +- 2.5
+  - esindy_wtu+liopt       +0.7 +- 3.8
+
+== brusselator, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         19   66   62   72   84   94   97   91   91   75.0
+esindy_wtu+liopt          9   44   56   72   78   72   81   84   84   64.6
+esindy_wtu+ecov           9   53   78   91   91   91   88   94   84   75.3
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       +0.3 +- 2.8
+  - esindy_wtu+liopt      +10.8 +- 4.8
+
+== binding, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         84  100  100  100  100  100  100  100  100   98.3
+esindy_wtu+liopt         84  100  100  100  100  100  100  100  100   98.3
+esindy_wtu+ecov          84  100  100  100  100  100  100  100  100   98.3
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       +0.0 +- 0.0
+  - esindy_wtu+liopt       +0.0 +- 0.0
+
+== binding, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         56   97   97  100  100   97  100  100  100   94.1
+esindy_wtu+liopt         53   91   97   97  100  100  100  100  100   93.1
+esindy_wtu+ecov          56   97  100  100  100  100  100  100  100   94.8
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       +0.7 +- 0.7
+  - esindy_wtu+liopt       +1.7 +- 1.0
+
+== arrhenius, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         16   38   31   38   41   44   53   53   50   40.3
+esindy_wtu+liopt          9   31   28   31   31   31   34   41   28   29.5
+esindy_wtu+ecov          16   25   28   16   34   28   31   34   31   27.1
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt      -13.2 +- 5.8
+  - esindy_wtu+liopt       -2.4 +- 6.0
+
+== arrhenius, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt          6    9    6   22   12    9    9   19   31   13.9
+esindy_wtu+liopt          6   16   25   22   19   22   34   28   19   21.2
+esindy_wtu+ecov           9   16   16   16    9   16   16   16    9   13.5
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -0.3 +- 5.0
+  - esindy_wtu+liopt       -7.6 +- 4.2
+
+== allencahn, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         97   97  100  100  100  100   97   97  100   98.6
+esindy_wtu+liopt         91   88   94   91   91   94   97   97  100   93.4
+esindy_wtu+ecov          94   91   91   97   94   97   97   97  100   95.1
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -3.5 +- 1.6
+  - esindy_wtu+liopt       +1.7 +- 2.5
+
+== allencahn, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         81   91   97   91   97   97   97  100   97   94.1
+esindy_wtu+liopt         78   94   81   84   81   84   91   88   94   86.1
+esindy_wtu+ecov          75   81   84   88   84   81   78   81   78   81.2
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt      -12.8 +- 4.4
+  - esindy_wtu+liopt       -4.9 +- 3.8
+
+== grain, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt        100  100  100  100  100  100  100  100  100   100.0
+esindy_wtu+liopt        100  100  100  100  100  100  100  100  100   100.0
+esindy_wtu+ecov         100  100  100  100  100  100  100  100  100   100.0
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       +0.0 +- 0.0
+  - esindy_wtu+liopt       +0.0 +- 0.0
+
+== grain, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt        100  100  100  100  100  100  100  100  100   100.0
+esindy_wtu+liopt        100  100  100  100  100  100  100  100  100   100.0
+esindy_wtu+ecov         100  100  100  100  100  100  100  100  100   100.0
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       +0.0 +- 0.0
+  - esindy_wtu+liopt       +0.0 +- 0.0
+
+== landau, noise 5%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt         25   62   75   84   84   88   88   91   91   76.4
+esindy_wtu+liopt         31   69   72   81   81   91   84   78   88   75.0
+esindy_wtu+ecov          31   62   69   78   78   88   84   88   88   74.0
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt       -2.4 +- 4.7
+  - esindy_wtu+liopt       -1.0 +- 4.1
+
+== landau, noise 10%: exact-support recovery (%) by number of measured points
+identification+acquisition   20   30   40   50   60   70   80   90  100   mean
+esindy_wtu+eiopt          3   19   22   22   25   25   31   25   31   22.6
+esindy_wtu+liopt          3   19    9   12    9   12    6   12   12   10.8
+esindy_wtu+ecov           3   16   16    6    6    6    3    6    6   7.6
+paired difference of esindy_wtu+ecov to each other arm (percentage points, +- 1 s.e.)
+  - esindy_wtu+eiopt      -14.9 +- 5.3
+  - esindy_wtu+liopt       -3.1 +- 1.7

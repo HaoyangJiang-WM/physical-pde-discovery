@@ -121,7 +121,8 @@ if __name__ == "__main__":
         sys.exit()
     protocol = sys.argv[1]
     arg = lambda i: sys.argv[i] if len(sys.argv) > i and sys.argv[i] != "-" else None
-    n = int(arg(2) or 32)
+    seed_arg = arg(2) or "32"                                      # "32" or a range "32:64"
+    seeds = range(*map(int, seed_arg.split(":"))) if ":" in seed_arg else range(int(seed_arg))
     cfgs = configs(protocol)
     if arg(3):
         cfgs = [c for c in cfgs if c[0] in arg(3).split(",")]
@@ -129,9 +130,9 @@ if __name__ == "__main__":
         cfgs = [c for c in cfgs if c[1] in [float(v) for v in arg(4).split(",")]]
     arms = arg(5).split(",") if arg(5) else [a.replace("esindy_wt", "esindy_t") for a in ARMS] if protocol == "smallpde" else ARMS
     out = arg(6) or f"results/{protocol}.json"
-    jobs = [(protocol, s, nz, a, sd) for s, nz in cfgs for a in arms for sd in range(n)]
+    jobs = [(protocol, s, nz, a, sd) for s, nz in cfgs for a in arms for sd in seeds]
     t0 = time.time()
-    with Pool() as pool:
-        R = pool.map(ex.run_trial, jobs, chunksize=1)
+    with Pool(int(os.environ.get("NPROC", "0")) or None) as pool:      # NPROC: cores granted to a cluster job
+        R = ex.keep_ok(pool.map(ex.safe_trial, jobs, chunksize=1))
     json.dump(R, open(out, "w"))
     print(f"{len(jobs)} trials in {time.time() - t0:.0f}s")

@@ -11,10 +11,10 @@ This repository answers that with one noise model. The model fixes how the equat
 
 - The two published selection criteria pick the noisiest places and are worse than random sampling in all four point-type settings.
 - Our criterion, pivoted QR on the noise-whitened library, is better than ensemble variance in 31 of 95 configurations and worse in 10, and better than D-optimal in 33 and worse in 3.
-- When experiments are few it pays most: after 11 chosen experiments it recovers the exact equation in 74% of runs, against 64% for random sampling and 65% and 61% for the published criteria, and is below random in none of 74 configurations.
+- When experiments are few it pays most: after 11 chosen experiments it recovers the exact equation in 78% of runs, against 65% for random sampling, 70% for ensemble variance and 67% for D-optimal (74 configurations, 256 seeds).
 - Near 100 points random sampling catches up, and on trajectories ensemble variance remains the best criterion.
 
-Slides (10 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
+Slides (9 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
 
 ## The idea in one formula
 
@@ -93,28 +93,24 @@ The run uses Selkov glycolysis at 5% state noise. Ten initial points come from a
 
 ## Results
 
-The question of this repository is the choice of experiments, so the results start with selection alone: the identifier is the same in every column and only the acquisition changes. Whole methods, where the identifier changes too, come after.
+The question is the choice of experiments, so the identifier is the same in every column and only the selection rule changes. Protocol: point experiments, 10 random initial states, then 11 experiments chosen one by one from 200 candidates. 74 configurations (18 polynomial, 22 biology, chemistry and materials models, 34 with a widened range), 256 seeds each. Cells give exact recovery (%) after k chosen experiments and, in brackets, ours against that column: better / tie / worse configurations. Full tables: [docs/RESULTS.md](docs/RESULTS.md), section 17; `python src/small_table.py`.
 
-### Small budget: when experiments are expensive
+![Recovery after each chosen experiment, same identifier, four selection rules](figs/final_curve.png)
 
-![Recovery after each chosen experiment, same identifier, four selection rules](figs/small_curve.png)
+| k | Random | Ensemble variance | D-optimal | **Ours: least squares + QR** | Least squares + I-optimal | Ensemble + QR | Ensemble + I-optimal | Ensemble only |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 39.6 (52/21/1) | 47.8 (29/41/4) | 46.3 (31/42/1) | 51.3 | 49.9 (5/69/0) | 50.7 (4/67/3) | 48.3 (18/56/0) | 49.3 (14/57/3) |
+| 7 | 58.3 (51/23/0) | 65.4 (35/39/0) | 62.4 (39/35/0) | 72.0 | 70.2 (10/61/3) | 71.5 (4/69/1) | 68.5 (17/54/3) | 70.2 (11/59/4) |
+| 11 | 65.4 (46/26/2) | 70.0 (39/32/3) | 66.5 (48/26/0) | 77.8 | 76.0 (11/62/1) | 77.8 (2/71/1) | 75.7 (12/57/5) | 76.4 (9/62/3) |
 
-The identifier is held fixed and only the choice of experiments changes. The gain of active selection is largest when few experiments can be run. With 10 initial points and 11 chosen experiments (`python src/small_budget.py show`; [docs/RESULTS.md](docs/RESULTS.md), section 15), over 74 point-type configurations and 64 seeds, with our identifier:
+- **Ours is one score: how new a point is, divided by how noisy a measurement there is.** After 11 experiments it is 12.4 ± 1.7 points above random sampling, 7.9 ± 1.3 above ensemble variance and 11.3 ± 1.6 above D-optimal, and worse in at most 3 of 74 configurations.
+- **The gain is the denominator.** The three rules it beats are the ones that do not divide by the noise.
+- **More elaborate numerators do not help.** Adding the ensemble's covariance changes nothing (0.0 ± 0.4); using it alone or switching to I-optimal is 1.4 to 2.1 points worse.
 
-| setting | configs | k | Random | Ensemble variance | D-optimal | I-optimal variant, whitened | **Ours: pivoted QR, whitened** |
-|---|---|---|---|---|---|---|---|
-| all point-type settings | 74 | 3 | 41.2 (30/44/0) | 47.3 (9/65/0) | 47.3 (11/61/2) | 50.3 (3/68/3) | 50.4 |
-| all point-type settings | 74 | 7 | 57.5 (35/38/1) | 62.0 (20/53/1) | 59.2 (28/46/0) | 67.0 (8/65/1) | 69.2 |
-| all point-type settings | 74 | 11 | 64.2 (33/41/0) | 65.3 (25/49/0) | 61.0 (31/43/0) | 72.5 (4/70/0) | 74.1 |
+![Polynomial systems](figs/final_points.png)
+![Curved libraries, widened range](figs/final_wide.png)
 
-`k` is the number of chosen experiments; cells give exact recovery (%) and, in brackets, our acquisition against that column.
-
-- After 11 experiments ours is 10 points above random sampling, better in 33 configurations and worse in none. This includes the domain models, where the 100-point protocol loses to random.
-- The two published criteria are level with random by then.
-- On network dynamics (1 initial snapshot, 6 chosen) ours reaches 79.5%, against 75 for random and 60 for the published criteria. On PDE (8 initial points, 11 chosen) it reaches 53%, against 35 for D-optimal, 32 for ensemble variance and 11 for random.
-- As whole methods at this budget, ours recovers the exact structure in 74.1% of runs, against 38.9% for Active E-SINDy and 36.7% for D-optimal (better in 66 and 61 of 74 configurations, worse in none); on network dynamics 79.5 against 32.8 and 30.7, on PDE 53.1 against 2.3 and 4.3.
-- Bayesian SINDy, the strongest literature identifier, given our acquisition at this budget: 54.4 on the point-type settings and 60.8 on graphs (ours 74.1 and 79.5), level with ours on the domain models, and ahead on PDE (74.2 against 53.1). On PDE our acquisition lifts it from 7.8 with random sampling.
-- Near 100 points random sampling catches up, so the claim about selection alone is for the first tens of experiments.
+The sections below are earlier and wider comparisons (about 100 points, trajectories, PDE, network dynamics, whole methods). They are kept for the record and are outside the scope of the slides.
 
 ### Selection only: same identifier, different acquisition
 
@@ -264,6 +260,7 @@ python src/slide_figs.py
 | `src/pareto_committee.py` | the same diagnosis and fix on a different proposer: a genetic-programming Pareto committee |
 | `src/selection.py` | selection-only tables: the identifier is fixed and only the acquisition changes |
 | `src/exact_noise.py` | noise propagated without linearisation: expected features and exact residual variance by Gauss–Hermite quadrature |
+| `src/small_table.py`, `src/final_figs.py` | the final small-budget comparison of eight selection rules (256 seeds) and its three figures |
 | `src/small_budget.py`, `src/small_figs.py` | small-budget protocol (10 initial points, 11 chosen experiments) and its figures |
 | `src/selection_diagnosis.py` | why selection loses to random on some domain models: first-order-noise control and sampling locations |
 | `src/report.py`, `src/plot.py`, `src/noise_explain.py`, `src/process_fig.py`, `src/slide_figs.py` | tables and figures (`slide_figs.py` draws the slide figures) |
