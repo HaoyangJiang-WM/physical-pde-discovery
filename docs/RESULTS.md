@@ -884,3 +884,41 @@ Not explained by c: Selkov (c = 0.65, ρ = 0.59), grain growth (0.75, 0.62) and 
 - **Mechanism.** The existing rules depend on v alone, and v is pulled to the edge by the high-order terms of the library. Dividing by s² cancels that pull where the residual noise rises with it, and then the low-noise structure inside the box decides. This holds on configurations not used to form it.
 - **Not a quantitative law.** c explains part of the spread, and on the domain models alone the correlation is not significant. The asymptotic scaling argument fails.
 - **Derivations not affected by these tests.** v/s² is the leverage of the candidate in the library whitened by the residual noise, so the rule is D-optimal design on the whitened library (matrix determinant lemma). log det is monotone submodular, so greedy selection is within 1 − 1/e of the best set of the same size, with s² held at the current estimate (local design).
+
+## 19. Why our rule loses to space filling on some domain models (diagnosis)
+
+Code: `src/saturation_diag.py`, `src/oracle_noise.py`, `src/ideal_hetero.py`. Results: `results/saturation_diag.json`, `results/oracle_noise*.json`, `results/oracle_picks.json`, `results/ideal_hetero.json`. Small-budget protocol, 5% noise unless stated.
+
+Space filling (section 20) ties ours on the 22 domain models; the deficits are on Arrhenius, Michaelis–Menten and the toggle switch at 5% noise (−12 to −14 points). The errors are mostly extra terms.
+
+Ruled out:
+
+| hypothesis | test | result |
+|---|---|---|
+| the noise formula is wrong where the slope is small | actual / predicted residual variance with the true coefficients, by slope quintile | 0.91–1.03 everywhere |
+| the true terms cannot be separated on our points | smallest singular value of the standardised true columns | not lower than for space filling |
+| the plug-in noise model (estimated ξ, σ) misleads | true ξ and σ² inside the noise model, for selection and identification, during the run | ours still loses: toggle 0.42 against 0.55, Michaelis–Menten 0.64 against 0.81 (64 seeds) |
+| E-SINDy bootstrap of a few heavily weighted rows | the same oracle with one thresholded fit instead of bagging | both rules lose a little, the gap stays |
+| false columns are nearly collinear with the true model on our points | whitened R² of each false column on the true columns | not higher for ours |
+
+Replaying a run's chosen points with fresh noise does not reproduce the runs (space filling on toggle: 0.43 replayed against 0.58–0.67 in the runs), because adaptive designs depend on the noise already realised; replay results are therefore not used.
+
+Per step (real runs, 64 seeds), ours is level with or ahead of space filling up to about 7 experiments and then stalls; on Michaelis–Menten exact recovery falls from 0.67 after 8 to 0.59 after 11 while extra terms rise from 2.2 to 2.7.
+
+Decisive test: the model v/s² is derived for. The library is evaluated at the true state and the target gets Gaussian noise of variance σ²‖∇f(x)‖², so v/s² is exactly the information gain (identifier `esindy_wt`, 64 seeds, exact recovery after 11):
+
+| model | ours | space filling | ensemble variance | random | real protocol: ours / space filling |
+|---|---|---|---|---|---|
+| Michaelis–Menten | 0.50 | 0.41 | 0.66 | 0.30 | 0.59 / 0.73 |
+| toggle switch | 0.39 | 0.50 | 0.50 | 0.25 | 0.42 / 0.55 |
+| Arrhenius | 0.28 | 0.30 | 0.22 | 0.16 | 0.16 / 0.30 |
+| Brusselator | 0.55 | 0.52 | 0.56 | 0.23 | |
+| Selkov | 0.53 | 0.41 | 0.34 | 0.17 | |
+| Lorenz | 0.89 | 0.78 | 0.80 | 0.83 | |
+| Hopf | 1.00 | 1.00 | 1.00 | 1.00 | |
+
+Two different causes:
+
+- **Michaelis–Menten: the errors-in-variables part.** In the exact heteroscedastic model ours beats space filling; with the noise in the library rows it loses. The selection principle is not at fault there; the identifier's treatment of noisy regressors is.
+- **Toggle switch: the objective.** Even where v/s² is the exact information gain, ours loses. Information about all p coefficients is not the same as separating the true support from its competitors; with 11 columns (polynomials and four Hill functions) the D-criterion spends experiments on directions that do not matter for the support.
+- Arrhenius ties in the exact model; no clear cause.
