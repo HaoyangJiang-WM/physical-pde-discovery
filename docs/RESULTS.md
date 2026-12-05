@@ -815,3 +815,72 @@ Domain models and polynomial systems, widened range (34):
 - **Focusing on fewer terms does not help.** Two further rules were run with 32 seeds on the same configurations: weighting each term by how undecided the significance test leaves it (72.7 against 76.5 for ours at 32 seeds), and a diagnostic that is told the true terms and designs only for them (71.0). The diagnostic leaves as many extra terms as random sampling (27% of runs against 19% for ours): rejecting a false term needs data too.
 - **Scope.** Point experiments with 21 points in all. Trajectories, PDE, network dynamics and the 100-point budget are documented in the earlier sections and are not part of this comparison.
 
+
+## 18. Where the rules measure, and why: three tests
+
+Code: `src/experiments.py` (acquisitions `rflat`, `rsteep`, `dflat`, `dsteep`), `src/scaling_test.py` (parts A, B, C). Results: `results/slope_small.json`, `results/scaling_A.json`, `results/scaling_B.json`, `results/scaling_C.json`. Same protocol as section 17: 10 random initial points, 11 chosen from 200 candidates.
+
+Location of the chosen points: ρ(x) = max_k |x_k| / max(|lo_k|, |hi_k|), the distance from the origin relative to the farthest point of the box (1 = edge). Tables give the mean of ρ over the 11 chosen points and runs.
+
+### Flat or steep candidates
+
+The same rule, restricted to the half of the candidates where the slope ‖∇f(x)‖ of the true equations is below the median (flat) or above it (steep). 40 configurations (section 15), 64 seeds. Exact recovery after 11 experiments, flat minus steep, mean ± standard error over configurations, then configurations better / tie (±5 points) / worse:
+
+| identifier + rule | flat | steep | flat − steep |
+|---|---|---|---|
+| original E-SINDy + random | 39.1 | 34.3 | +4.8 ± 1.6 (11/27/2) |
+| ours + random | 62.1 | 59.0 | +3.1 ± 1.7 (13/22/5) |
+| ours + D-optimal | 62.9 | 60.4 | +2.5 ± 1.3 (13/23/4) |
+
+Flat points are worth more, as the noise formula says, but the effect of the slope alone is small and mostly a tie. The gain of section 17 is not "avoid steep regions": it needs the ratio v/s².
+
+### Scaling argument (not supported)
+
+For monomials up to degree d and true equations of degree d_f, far from the origin v ~ r^(2d) and s² ~ r^(2(d_f−1)), so v/s² ~ r^(2(d − d_f + 1)). Predictions: ours moves inwards (A) for d_f = 3 against d_f = 2 at d = 3, and (B) for a lower library degree. Noise 5, 10 and 20% (A), 10% (B), 32 seeds.
+
+A, library degree 3, mean ρ over the three noise levels:
+
+| system | d_f | ours | ensemble variance | D-optimal |
+|---|---|---|---|---|
+| Lorenz | 2 | 0.94 | 0.95 | 0.97 |
+| Chen | 2 | 0.94 | 0.96 | 0.97 |
+| Lotka–Volterra | 2 | 0.67 | 0.97 | 0.98 |
+| Van der Pol | 3 | 0.87 | 0.97 | 0.97 |
+| Duffing | 3 | 0.93 | 0.98 | 0.98 |
+| Hopf | 3 | 0.73 | 0.98 | 0.98 |
+
+Group means for ours: 0.848 (d_f = 2) against 0.842 (d_f = 3). No difference.
+
+B, mean ρ of ours at library degree 3 / 4 / 5: Hopf 0.72 / 0.77 / 0.81, Van der Pol 0.87 / 0.88 / 0.90, Duffing 0.93 / 0.91 / 0.91. Ensemble variance stays at 0.97 to 0.98. The direction is the opposite of the prediction for two systems and flat for the third.
+
+The asymptotic argument does not describe where the points go: the box is not "far from the origin", and a pure power law of r would not move the argmax anyway. It is not used.
+
+### Slope–radius hypothesis (supported in part)
+
+Formed after A and B: the points of our rule stay inside when the residual noise rises towards the edge as v does, so that the division cancels the pull to the edge. Predictor, from the true equations only: c = corr(‖∇f(x)‖, ρ(x)) over 5,000 uniform points in the box. Predictions were written into the script before the run, on configurations not used to form the hypothesis: the 11 domain models and the six polynomial systems with the box shrunk (×0.5), enlarged (×1.5) or shifted (by half a width).
+
+- C1: across configurations, larger c gives smaller ρ for ours (Spearman < 0).
+- C2: the same within each polynomial system across its boxes.
+- C3: ensemble variance stays near the edge (ρ > 0.9) whatever c.
+
+Noise 10%, 32 seeds, 2,240 runs, no errors.
+
+C1, Spearman correlation of c with mean ρ (the original boxes of part A excluded):
+
+| configurations | n | ours | ensemble variance |
+|---|---|---|---|
+| all new | 29 | **−0.44 (p = 0.017)** | +0.09 (p = 0.63) |
+| polynomial systems, new boxes | 18 | **−0.71 (p = 0.001)** | −0.37 (p = 0.13) |
+| domain models | 11 | −0.53 (p = 0.096) | +0.54 (p = 0.089) |
+
+C2: negative in all six systems. Lorenz, Chen and Hopf −1.00 (Hopf: small box c = 0.60, ρ = 0.94; shifted c = 0.89, ρ = 0.55), Lotka–Volterra −0.60, Van der Pol and Duffing −0.40. For the last two the effect comes mostly from the shifted box, which changes more than c.
+
+C3: ρ > 0.9 in 89% of the configurations. Exceptions: toggle switch (0.63) and Michaelis–Menten (0.69), whose libraries contain saturating Hill functions that stop growing at large values, so v itself is not pulled to the edge.
+
+Not explained by c: Selkov (c = 0.65, ρ = 0.59), grain growth (0.75, 0.62) and Allen–Cahn (0.83, 0.58) sit further inside than c predicts. Likely cause: low-noise valleys of s² inside the box, which a single correlation does not see.
+
+### What this shows
+
+- **Mechanism.** The existing rules depend on v alone, and v is pulled to the edge by the high-order terms of the library. Dividing by s² cancels that pull where the residual noise rises with it, and then the low-noise structure inside the box decides. This holds on configurations not used to form it.
+- **Not a quantitative law.** c explains part of the spread, and on the domain models alone the correlation is not significant. The asymptotic scaling argument fails.
+- **Derivations not affected by these tests.** v/s² is the leverage of the candidate in the library whitened by the residual noise, so the rule is D-optimal design on the whitened library (matrix determinant lemma). log det is monotone submodular, so greedy selection is within 1 − 1/e of the best set of the same size, with s² held at the current estimate (local design).
