@@ -83,8 +83,18 @@ class Points:
     def _states(self, n):
         return self.lo + (self.hi - self.lo) * self.env.random((n, self.lib.d))
 
+    noise_kind = "gauss"                        # robustness runs (kdd.py): "t3" heavy tails, "aniso" a different sd per coordinate
+
+    def _noise(self, shape):
+        if self.noise_kind == "t3":                                 # Student t, 3 dof, scaled to unit variance
+            return self.env.standard_t(3, shape) / np.sqrt(3.0)
+        if self.noise_kind == "aniso":                              # sd per coordinate from 0.5 to 1.5 times sigma, rms 1
+            k = np.linspace(0.5, 1.5, shape[-1]) if shape[-1] > 1 else np.ones(1)
+            return self.env.standard_normal(shape) * k / np.sqrt(np.mean(k ** 2))
+        return self.env.standard_normal(shape)
+
     def _measure(self, X):
-        noisy = X + self.sigma * self.env.standard_normal(X.shape)
+        noisy = X + self.sigma * self._noise(X.shape)
         self.H = getattr(self, "H", []) + [na.laplacian(self.lib, noisy, 1e-3 * (self.hi - self.lo))]
         self.Xn = getattr(self, "Xn", []) + [noisy]             # measured states, for the exact noise model (exact_noise.py)
         return self.lib(noisy), self.lib(X) @ self.C, self.lib.grad(noisy), None
@@ -312,6 +322,11 @@ def run_trial(args):
                  na.qr_score(eqs, cand) if acq == "qr" else
                  prob.member_score(eqs, acq) if acq in ("ydis", "kl") else
                  na.dopt_score(eqs, cand) if acq in ("dopt", "dflat", "dsteep") else rng.random(len(idx)))
+        if acq in ("maxmin", "blade"):          # baselines: space filling, and uncertainty + space filling (BLADE-style, equal-weight ranks)
+            M, w = np.concatenate(prob.Xn), getattr(prob, "whi", prob.hi) - getattr(prob, "wlo", prob.lo)
+            dist = np.sqrt((((prob.X[:, None, :] - M[None]) / w) ** 2).sum(-1)).min(1)
+            score = dist if acq == "maxmin" else (np.argsort(np.argsort(np.nan_to_num(na.variance_score(eqs, cand), nan=-np.inf)))
+                                                   + np.argsort(np.argsort(dist)))
         if acq in ("dflat", "dsteep", "rflat", "rsteep"):     # diagnostic: the same rule, restricted to the flat or the steep half
             sl = np.sqrt((np.einsum("npd,pc->ncd", prob.lib.grad(prob.X), prob.C) ** 2).sum((1, 2)))[idx]
             keep = sl <= np.median(sl) if acq.endswith("flat") else sl > np.median(sl)
