@@ -260,7 +260,7 @@ PROTOCOLS = dict(points=Points, traj=Trajectories, pde=PDEPoints)
 def run_trial(args):
     protocol, system, noise, arm, seed = args
     ident, acq = arm.split("+")
-    flags = ident.partition("_")[2]            # J: all equations whitened together with the d x d residual covariance (joint_noise.py), B: systematic part of the row error added to the noise (exact_noise.bias_rows), w: noise weights, t: significance test, b: ARD inside the ensemble, d: debiased features, u/U: exact noise propagation, e: noise averaged over the ensemble
+    flags = ident.partition("_")[2]            # K (with J): pooled regression with the diagonal of S only (ablation), J: all equations whitened together with the d x d residual covariance (joint_noise.py), B: systematic part of the row error added to the noise (exact_noise.bias_rows), w: noise weights, t: significance test, b: ARD inside the ensemble, d: debiased features, u/U: exact noise propagation, e: noise averaged over the ensemble
     env = np.random.default_rng([seed, 0])                    # shared by all arms
     rng = np.random.default_rng([seed, zlib.crc32(arm.encode())])
     prob = PROTOCOLS[protocol](env, system, noise)
@@ -293,7 +293,7 @@ def run_trial(args):
         if exact:
             try:
                 eqs = (jn.identify(prob.lib, Xn, rows[1], rng, prob.lam, s2, "t" in flags,
-                                   box=(getattr(prob, "wlo", prob.lo), getattr(prob, "whi", prob.hi))) if "J" in flags else
+                                   box=(getattr(prob, "wlo", prob.lo), getattr(prob, "whi", prob.hi)), diag="K" in flags) if "J" in flags else
                        xn.identify(prob.lib, Xn, rows[1], rng, prob.lam, s2, "t" in flags,
                                   box=(getattr(prob, "wlo", prob.lo), getattr(prob, "whi", prob.hi)), marginal="e" in flags, bias="B" in flags))
             except np.linalg.LinAlgError:                                                          # keep the first-order result

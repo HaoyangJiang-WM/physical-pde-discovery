@@ -23,8 +23,10 @@ import exact_noise as xn
 import noise_aware as na
 
 
-def _blocks(cov, Xi, floor):
+def _blocks(cov, Xi, floor, diag=False):
     S = np.einsum("pc,npq,qk->nck", Xi, cov, Xi)
+    if diag:                                                  # ablation: one pooled regression, equations independent
+        S = S * np.eye(S.shape[-1])
     S = S + floor * np.eye(S.shape[-1])
     return np.linalg.cholesky(S)
 
@@ -38,7 +40,7 @@ def _design(mean, L):
     return A, Li
 
 
-def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None):
+def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None, diag=False):
     mean, cov = xn.moments(lib, X, np.sqrt(sigma2), box)
     if not (np.isfinite(mean).all() and np.isfinite(cov).all() and np.abs(mean).max() < 1e100):
         raise np.linalg.LinAlgError("non-finite feature moments")
@@ -50,7 +52,7 @@ def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None):
         if floor is None:
             s = np.einsum("pc,npq,qc->nc", Xi, cov, Xi)
             floor = 1e-3 * float(np.mean(s)) + 1e-300
-        L = _blocks(cov, Xi, floor)
+        L = _blocks(cov, Xi, floor, diag)
         A, Li = _design(mean, L)
         y = np.einsum("nkc,nc->nk", Li, B).reshape(-1)
         S, coef, ens = na.esindy(A, y, rng, lam, test)
@@ -63,17 +65,17 @@ def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None):
         sup = np.flatnonzero(Xi[:, c])
         eqs.append(dict(c=c, support=sup, xi=Xi[sup, c], ensemble=ens[:, :, c], sigma2=sigma2, box=box,
                         A=mean, b=B[:, c], s2_robust=float(sigma2)))
-    eqs[0]["joint"] = dict(Xi=Xi, G=A.T @ A, floor=floor)
+    eqs[0]["joint"] = dict(Xi=Xi, G=A.T @ A, floor=floor, diag=diag)
     return eqs
 
 
 def score(eqs, lib, Xc):
     """log det(I_d + S^-1/2 V S^-1/2) for every candidate state."""
     J = eqs[0]["joint"]
-    Xi, G, floor = J["Xi"], J["G"], J["floor"]
+    Xi, G, floor, diag = J["Xi"], J["G"], J["floor"], J["diag"]
     a = lib(Xc)
     _, cov = xn.moments(lib, Xc, np.sqrt(eqs[0]["sigma2"]), eqs[0]["box"])
-    L = _blocks(cov, Xi, floor)
+    L = _blocks(cov, Xi, floor, diag)
     Aw, _ = _design(a, L)                                      # [N d, p d]
     N, d = len(a), Xi.shape[1]
     dg = np.sqrt(np.diag(G)); dg[dg <= 1e-12 * max(dg.max(), 1e-300)] = 1.0
