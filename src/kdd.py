@@ -29,6 +29,9 @@ import small_budget as sb
 IDENT = os.environ.get("IDENT", "esindy_wtu")
 RULES = ["random", "variance", "dopt", "qr"] + (["maxmin"] if IDENT != "esindy_wtu" else [])
 SUFFIX = "" if IDENT == "esindy_wtu" else "_" + IDENT.removeprefix("esindy_wtu")
+if os.environ.get("RULES"):                                   # e.g. RULES=qrE: only these rules, file kdd_<group><SUFFIX>_<rules>.json
+    RULES = os.environ["RULES"].split(",")
+    SUFFIX += "_" + "_".join(RULES)
 VARIANTS = dict(t3=dict(noise_kind="t3"), aniso=dict(noise_kind="aniso"), c50=dict(n_cand=50), c1000=dict(n_cand=1000),
                 i5=dict(n_init=5), i20=dict(n_init=20), long=dict(n_steps=30))
 

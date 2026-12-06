@@ -65,16 +65,11 @@ def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None, diag=Fa
         sup = np.flatnonzero(Xi[:, c])
         eqs.append(dict(c=c, support=sup, xi=Xi[sup, c], ensemble=ens[:, :, c], sigma2=sigma2, box=box,
                         A=mean, b=B[:, c], s2_robust=float(sigma2)))
-    eqs[0]["joint"] = dict(Xi=Xi, G=A.T @ A, floor=floor, diag=diag)
+    eqs[0]["joint"] = dict(Xi=Xi, G=A.T @ A, floor=floor, diag=diag, mean=mean, cov=cov, ens=ens)
     return eqs
 
 
-def score(eqs, lib, Xc):
-    """log det(I_d + S^-1/2 V S^-1/2) for every candidate state."""
-    J = eqs[0]["joint"]
-    Xi, G, floor, diag = J["Xi"], J["G"], J["floor"], J["diag"]
-    a = lib(Xc)
-    _, cov = xn.moments(lib, Xc, np.sqrt(eqs[0]["sigma2"]), eqs[0]["box"])
+def _gain(a, cov, Xi, G, floor, diag):
     L = _blocks(cov, Xi, floor, diag)
     Aw, _ = _design(a, L)                                      # [N d, p d]
     N, d = len(a), Xi.shape[1]
@@ -84,3 +79,33 @@ def score(eqs, lib, Xc):
     M = np.eye(d) + np.einsum("nkp,pq,nlq->nkl", As, Gi, As)
     sign, ld = np.linalg.slogdet(M)
     return np.where((sign > 0) & np.isfinite(ld), ld, -np.inf)
+
+
+def score(eqs, lib, Xc):
+    """log det(I_d + S^-1/2 V S^-1/2) for every candidate state, at the point estimate of Xi."""
+    J = eqs[0]["joint"]
+    _, cov = xn.moments(lib, Xc, np.sqrt(eqs[0]["sigma2"]), eqs[0]["box"])
+    return _gain(lib(Xc), cov, J["Xi"], J["G"], J["floor"], J["diag"])
+
+
+def score_posterior(eqs, lib, Xc, members=16):
+    """The same information gain averaged over the posterior of Xi (E-SINDy ensemble members).
+
+    Both S at the candidate and the whitening of the data already taken (hence G) depend on Xi;
+    the plug-in score fixes them at the point estimate, here each member uses its own."""
+    J = eqs[0]["joint"]
+    _, cov = xn.moments(lib, Xc, np.sqrt(eqs[0]["sigma2"]), eqs[0]["box"])
+    a = lib(Xc)
+    ens = J["ens"]
+    out = []
+    for m in np.linspace(0, len(ens) - 1, min(members, len(ens))).astype(int):
+        Xi = ens[m]
+        if not np.any(Xi):
+            continue
+        A, _ = _design(J["mean"], _blocks(J["cov"], Xi, J["floor"], J["diag"]))
+        out.append(_gain(a, cov, Xi, A.T @ A, J["floor"], J["diag"]))
+    if not out:
+        return score(eqs, lib, Xc)
+    out = np.array(out)
+    out[~np.isfinite(out)] = np.nan
+    return np.nan_to_num(np.nanmean(out, 0), nan=-np.inf)
