@@ -922,3 +922,40 @@ Two different causes:
 - **Michaelis–Menten: the errors-in-variables part.** In the exact heteroscedastic model ours beats space filling; with the noise in the library rows it loses. The selection principle is not at fault there; the identifier's treatment of noisy regressors is.
 - **Toggle switch: the objective.** Even where v/s² is the exact information gain, ours loses. Information about all p coefficients is not the same as separating the true support from its competitors; with 11 columns (polynomials and four Hill functions) the D-criterion spends experiments on directions that do not matter for the support.
 - Arrhenius ties in the exact model; no clear cause.
+
+## 20. Further baselines, robustness and sensitivity (paper)
+
+Code: `src/kdd.py` (runs), `src/kdd_table.py` (tables). Results: `results/kdd_*.json`. Small-budget point protocol, identifier `esindy_wtu` in every arm, 64 seeds (0–63). Cells: exact recovery (%) after the last chosen experiment; in brackets ours against that rule (better / tie / worse configurations); then ours minus rule, mean ± standard error over configurations.
+
+### Baselines, 74 configurations, after 11 experiments
+
+Space filling: the candidate farthest from the measured states (distance relative to the box). BLADE-style hybrid: sum of the ranks of ensemble variance and of that distance. The other rules are the section-17 runs at the same seeds.
+
+| rule | exact | ours − rule |
+|---|---|---|
+| random | 65.9 (28/45/1) | +12.0 ± 1.8 |
+| ensemble variance | 69.5 (23/50/1) | +8.4 ± 1.5 |
+| D-optimal | 67.1 (28/45/1) | +10.9 ± 1.8 |
+| space filling | 74.2 (13/60/1) | +3.7 ± 1.1 |
+| BLADE-style hybrid | 72.0 (17/56/1) | +6.0 ± 1.3 |
+| **ours** | 77.9 | |
+
+By group after 11: polynomial systems ours 84.6, space filling 79.7; domain models 63.8 and 64.5; widened range 83.5 and 77.6. Largest deficits against space filling: Arrhenius, Michaelis–Menten and toggle switch at 5% noise (−12 to −14; section 19).
+
+### Robustness and sensitivity, 40 configurations
+
+| setting | ours | ensemble variance | D-optimal | random |
+|---|---|---|---|---|
+| Student t (3 dof) sensor noise | 75.9 | 69.6 (12/27/1), +6.2 ± 1.8 | 63.4 (19/21/0), +12.5 ± 2.4 | 64.0 (21/18/1), +11.9 ± 2.2 |
+| sd per coordinate 0.5–1.5 σ | 76.5 | 72.3 (8/32/0), +4.2 ± 1.7 | 66.4 (15/25/0), +10.0 ± 2.1 | 67.1 (13/26/1), +9.4 ± 2.0 |
+| 50 candidates per step | 72.1 | 66.7 (11/27/2), +5.4 ± 1.8 | 62.5 (14/26/0), +9.6 ± 2.1 | 61.8 (16/24/0), +10.4 ± 2.0 |
+| 1000 candidates per step | 73.6 | 67.1 (12/28/0), +6.5 ± 1.7 | 62.8 (19/21/0), +10.8 ± 2.3 | 63.4 (13/27/0), +10.2 ± 2.2 |
+| 5 initial points | 68.2 | 59.1 (13/27/0), +9.0 ± 1.7 | 51.1 (21/19/0), +17.1 ± 2.4 | 56.0 (20/20/0), +12.2 ± 2.1 |
+| 20 initial points | 78.5 | 75.2 (4/35/1), +3.3 ± 1.3 | 72.7 (9/31/0), +5.8 ± 1.7 | 72.0 (9/30/1), +6.4 ± 2.1 |
+| 30 chosen experiments | 79.3 | 72.3 (12/26/2), +7.0 ± 2.7 | 67.1 (16/24/0), +12.2 ± 3.0 | 75.5 (9/30/1), +3.8 ± 2.1 |
+
+The same 30-experiment runs after 11 experiments: ours 73.2, ensemble variance 66.8, D-optimal 62.7, random 62.4.
+
+### Library collinearity does not predict when dividing by s² helps
+
+Across the 40 configurations of section 17 (256 seeds), the log condition number of the column-normalised library over the box is unrelated to the effect of the division: Spearman −0.01 (p = 0.96) for ensemble disagreement ÷ s² minus ensemble variance, +0.10 for ours minus D-optimal, +0.08 for ours minus ensemble variance. Arrhenius has the most collinear library and gains most (+14.5 over D-optimal). The deficits are at 5% noise only: toggle switch −10.2 against ensemble variance at 5%, +0.8 at 10%; Michaelis–Menten −9.0 and +1.6.

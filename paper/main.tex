@@ -154,7 +154,28 @@ Table~\ref{tab:main} and Figure~\ref{fig:curve}. After 11 experiments the mean p
 \paragraph{Where the rule measures.} We measure the distance of the chosen points from the origin relative to the box, $\rho\in[0,1]$. Ensemble variance stays at the edge ($\rho>0.9$ in 89\% of configurations), except for libraries with saturating Hill terms. Ours moves inwards where the residual noise rises towards the edge: across 29 configurations not used to form this hypothesis (shrunk, enlarged and shifted boxes, and the domain models), the correlation between $\operatorname{corr}(\lVert\nabla f\rVert,\rho)$ over the box and the mean $\rho$ of our points is $-0.44$ ($p=0.017$; $-0.71$, $p=0.001$, on the polynomial systems; $-0.53$, $p=0.096$, on the domain models alone). A scaling argument in the library degree that we tested before predicts the wrong direction and is not supported; the mechanism is qualitative.
 
 \subsection{Robustness and sensitivity}
-\pending{Pending (64 seeds, 40 configurations): heavy-tailed sensor noise (Student $t_3$); a different noise level per coordinate; 50 and 1000 candidates; 5 and 20 initial points; 30 chosen experiments.}
+\begin{table}[t]
+\caption{Robustness and sensitivity: exact recovery (\%) after the last chosen experiment, 40 configurations (polynomial systems and domain models, initial range), 64 seeds. In brackets: ours minus the rule, mean $\pm$ standard error over configurations.}
+\label{tab:robust}
+\small
+\begin{tabular}{lcccc}
+\toprule
+setting & ours & ens.\ variance & D-optimal & random\\
+\midrule
+Student $t_3$ sensor noise & \textbf{75.9} & 69.6 ($+6.2\pm1.8$) & 63.4 ($+12.5\pm2.4$) & 64.0 ($+11.9\pm2.2$)\\
+sd per coordinate 0.5--1.5$\sigma$ & \textbf{76.5} & 72.3 ($+4.2\pm1.7$) & 66.4 ($+10.0\pm2.1$) & 67.1 ($+9.4\pm2.0$)\\
+50 candidates & \textbf{72.1} & 66.7 ($+5.4\pm1.8$) & 62.5 ($+9.6\pm2.1$) & 61.8 ($+10.4\pm2.0$)\\
+1000 candidates & \textbf{73.6} & 67.1 ($+6.5\pm1.7$) & 62.8 ($+10.8\pm2.3$) & 63.4 ($+10.2\pm2.2$)\\
+5 initial points & \textbf{68.2} & 59.1 ($+9.0\pm1.7$) & 51.1 ($+17.1\pm2.4$) & 56.0 ($+12.2\pm2.1$)\\
+20 initial points & \textbf{78.5} & 75.2 ($+3.3\pm1.3$) & 72.7 ($+5.8\pm1.7$) & 72.0 ($+6.4\pm2.1$)\\
+30 chosen experiments & \textbf{79.3} & 72.3 ($+7.0\pm2.7$) & 67.1 ($+12.2\pm3.0$) & 75.5 ($+3.8\pm2.1$)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:robust}. The rule and the identifier assume equal Gaussian sensor noise; with heavy-tailed noise or a different noise level per coordinate the gain persists. It does not depend on the size of the candidate pool. It is largest when data are scarce ($+9.0$ over ensemble variance with 5 initial points, $+3.3$ with 20). With 30 chosen experiments the uncertainty rules fall behind random sampling, while ours stays ahead of it ($+3.8\pm2.1$).
+
+\paragraph{When dividing by $s^2$ does not help.} On the toggle switch and Michaelis--Menten at 5\% noise, ensemble variance is better than ours ($-10.2$ and $-9.0$ points), and dividing the ensemble's disagreement by $s^2$ also lowers its recovery. At 10\% noise the deficit disappears. We tested and rejected four explanations: an error of the noise formula (predicted and measured residual variance agree within 0.91--1.03), the plug-in estimate of the noise (the deficit remains with the true coefficients and $\sigma$ inside the noise model), the bootstrap of the identifier, and the collinearity of the library (its condition number does not predict the effect of the division across 40 configurations, Spearman $-0.01$). In a version of the problem where the library is evaluated at the true state and the noise is put on the target, so that $v/s^2$ is exactly the information gain, ours beats space filling on Michaelis--Menten but still loses on the toggle switch: information about all coefficients and recovery of the support do not always agree.
 
 \subsection{Limitations}
 \begin{itemize}
