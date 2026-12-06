@@ -959,3 +959,7 @@ The same 30-experiment runs after 11 experiments: ours 73.2, ensemble variance 6
 ### Library collinearity does not predict when dividing by s² helps
 
 Across the 40 configurations of section 17 (256 seeds), the log condition number of the column-normalised library over the box is unrelated to the effect of the division: Spearman −0.01 (p = 0.96) for ensemble disagreement ÷ s² minus ensemble variance, +0.10 for ours minus D-optimal, +0.08 for ours minus ensemble variance. Arrhenius has the most collinear library and gains most (+14.5 over D-optimal). The deficits are at 5% noise only: toggle switch −10.2 against ensemble variance at 5%, +0.8 at 10%; Michaelis–Menten −9.0 and +1.6.
+
+### Runtime
+
+One CPU core, Lorenz, Selkov and toggle switch at 10% noise, 200 candidates, median per step: our score 1.7 ms, ensemble variance 0.2 ms, D-optimal 0.6 ms; the identifier (the same for all rules) 128 ms.
