@@ -1097,3 +1097,16 @@ The prediction that the gain grows with the variation of the noise level is not 
 | full rank, d ≥ 2 | 58 | +3.1 |
 
 Mann–Whitney p = 0.008. Within the full-rank group the shape measure does not predict further (Spearman +0.16, p = 0.25). The gain over space filling comes from the cross-equation structure of S, in agreement with the diagonal ablation; where S has a single noise direction our rule ties space filling.
+
+### Tested, not adopted: minimising the union bound on a wrong support
+
+Code: `score_union_bound` in `src/joint_noise.py`, acquisition `ub`. Results: `results/kdd_joint_ub.json`, `results/kdd_i5_J_ub.json` (64 seeds).
+
+The bound of the paper's proposition (every term must be precise), Σ_j ε_j(Σ_jj), is a probability-of-error target. This score picks the candidate whose rank-d update of Σ minimises it, with the current estimate deciding which terms are taken as true and their values.
+
+| setting | ours (log det) | union bound | ours − union bound | ours better / tie / worse |
+|---|---|---|---|---|
+| main, 40 configurations | 84.7 | 82.4 | +2.3 ± 1.4 | 5 / 34 / 1 |
+| 5 initial points | 78.7 | 75.7 | +3.0 ± 1.3 | 6 / 32 / 2 |
+
+The direct target is worse, and falls below space filling (83.6, 77.9). It acts on the current estimate twice: the estimated support decides which terms count as false, and the estimated values decide how far a true term is from the threshold. Early, both are wrong, and the score spends the budget on the terms the estimate already doubts. The information gain treats all coefficients alike and is robust to that. The proposition stays as the explanation of why the whole library must be covered; the selection score is unchanged.

@@ -317,6 +317,7 @@ def run_trial(args):
                  na.prediction_score(eqs, cand) if acq == "iopt" else
                  jn.score(eqs, prob.lib, prob.X) if acq == "qr" and exact and "joint" in eqs[0] else
                  jn.score_posterior(eqs, prob.lib, prob.X) if acq == "qrE" and exact and "joint" in eqs[0] else
+                 jn.score_union_bound(eqs, prob.lib, prob.X, prob.lam) if acq == "ub" and exact and "joint" in eqs[0] else
                  xn.qr_score(eqs, prob.lib, prob.X, acq == "qrB") if acq in ("qr", "qrB") and exact else
                  na.ensemble_score(eqs, cand, acq == "ecov", xn.whitened_candidates(eqs, prob.lib, prob.X) if exact else None)
                  if acq in ("ecov", "evar") else

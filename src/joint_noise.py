@@ -88,6 +88,39 @@ def score(eqs, lib, Xc):
     return _gain(lib(Xc), cov, J["Xi"], J["G"], J["floor"], J["diag"])
 
 
+def score_union_bound(eqs, lib, Xc, lam):
+    """Minus the union bound on the probability of a wrong support after measuring each candidate.
+
+    With Sigma = G^-1 (whitened, so in coefficient units), a term is kept when |xi_j| >= lam and
+    xi_j^2 >= Sigma_jj log n.  For a term the estimate drops (taken as false) the error is
+    2 Phi(-max(lam / sd_j, sqrt(log n))); for a kept term (taken as true, value xi_j) it is
+    P(|xi_j + sd_j z| < max(lam, sd_j sqrt(log n))).  A candidate's rows update Sigma by a rank-d step."""
+    from scipy.stats import norm
+    J = eqs[0]["joint"]
+    Xi, G, floor, diag = J["Xi"], J["G"], J["floor"], J["diag"]
+    _, cov = xn.moments(lib, Xc, np.sqrt(eqs[0]["sigma2"]), eqs[0]["box"])
+    Aw, _ = _design(lib(Xc), _blocks(cov, Xi, floor, diag))
+    N, d = len(Xc), Xi.shape[1]
+    Aw = Aw.reshape(N, d, -1)
+    P = len(G)
+    Sig = np.linalg.inv(G + 1e-9 * np.trace(G) / P * np.eye(P))
+    SA = np.einsum("pq,nkq->nkp", Sig, Aw)                                  # Sigma a^T, [N, d, P]
+    K = np.eye(d) + np.einsum("nkp,nlp->nkl", Aw, SA)
+    Ki = np.linalg.inv(K)
+    var = np.diag(Sig)[None] - np.einsum("nkp,nkl,nlp->np", SA, Ki, SA)    # diag of the updated Sigma
+    sd = np.sqrt(np.clip(var, 1e-300, None))
+    n = (len(J["mean"]) + 1) * d                                           # rows after this experiment
+    xi = Xi.reshape(-1)[None]                                               # vec(Xi) index j*d+c matches _design
+    false = xi == 0
+    cut = np.maximum(lam / sd, np.sqrt(np.log(n)))
+    e_false = 2 * norm.cdf(-cut)
+    c = np.maximum(lam, sd * np.sqrt(np.log(n)))
+    e_true = norm.cdf((c - np.abs(xi)) / sd) - norm.cdf((-c - np.abs(xi)) / sd)
+    err = np.where(false, e_false, e_true).sum(1)
+    ok = np.isfinite(err)
+    return np.where(ok, -err, -np.inf)
+
+
 def score_posterior(eqs, lib, Xc, members=16):
     """The same information gain averaged over the posterior of Xi (E-SINDy ensemble members).
 
