@@ -48,6 +48,26 @@ Code: `whiten` in `src/noise_aware.py`. A numerical floor of mean noise variance
 
 `src/exact_noise.py` replaces the linearisation for point observations. Given the measured state `x̃`, the true state is `x̃ − e` with `e ~ N(0, σ²I)`; the mean `ā` and covariance `C` of the true feature row are computed by a 4-node tensor Gauss–Hermite rule, with the points kept inside the feasible range. The regression uses `ā`, and a row's noise variance is `ξᵀCξ` instead of `σ²‖J‖²`. σ² is the median-based variance of the whitened residuals of the first-order fit, bounded by the variance of the measured states. Identifier flag `u`. Results in RESULTS.md, section 16.
 
+### 3.2 All equations together (point observations, current main method)
+
+`src/joint_noise.py`. One measurement error `e` enters every equation, so the d residuals of one experiment are correlated:
+
+```
+S(x̃) = Ξᵀ C(x̃) Ξ   (d × d),     to first order  S = σ² J Jᵀ,  J = ∂f/∂x
+```
+
+Sections 3 and 3.1 use only the diagonal of `S`.
+
+- **Identification** (seemingly unrelated regressions): with `S_i = L_i L_iᵀ` the whitened rows of experiment i are `(L_i⁻¹ ⊗ ā_i) vec Ξ = L_i⁻¹ b_i`. This is one sparse regression on d·p unknowns, run through E-SINDy and the t-test unchanged, with 3 passes of re-estimating `Ξ`. To first order, whitening by `S` is the same as measuring the error in state space: `Σ_i ‖J_i⁻¹(ẋ_i − f(x̃_i))‖² / σ²`, i.e. orthogonal-distance regression.
+- **Selection**: the expected information gain of one experiment about `vec Ξ`,
+  ```
+  log det(I_d + S^{-1/2} V S^{-1/2}),     V = (I ⊗ a)ᵀ G⁻¹ (I ⊗ a)
+  ```
+  with `G` the whitened Gram matrix. This is greedy D-optimal design on the whitened library; for fixed `S` the greedy choice has the (1 − 1/e) guarantee. For d = 1 it reduces to `log(1 + v/s²)`, the score of section 5.
+- **Conservation laws** (Michaelis–Menten, binding, SIR) make `S` singular: that combination of residuals has no noise. The floor (mean diagonal × 10⁻³) keeps the Cholesky factor defined.
+
+Identifier flag `J` (`esindy_wtuJ`); flag `K` keeps only the diagonal of `S` (ablation).
+
 ## 4. Identification
 
 Each equation is identified separately (`identify`):
@@ -168,12 +188,16 @@ An arm is written `identification+acquisition` and parsed by `run_trial` in `src
 | | `esindy_w` / `esindy_t` / `esindy_wt` | + whitening / + significance test / both (ours) |
 | | `esindy_wtd` / `esindy_wtD` | ours + second-order correction of the features, with estimated / true σ² (point-type settings; tested, not adopted) |
 | | `esindy_wtu` / `esindy_wtU` | ours with exact noise propagation, with estimated / true σ² (point-type settings) |
+| | `esindy_wtuJ` / `esindy_wtuJK` | joint noise model across equations (section 3.2, our main method for points) / its diagonal ablation |
+| | `esindy_wtuB` | exact noise plus the systematic row error b² (tested; used in selection only, as `qrB`) |
 | | `esindy_wb` | whitening + ARD inside the ensemble (variant for collinear libraries) |
 | | `sbl` / `wsbl` | Bayesian SINDy (sparse Bayesian learning) / with our whitening |
 | | `wsindy` / `msindy` | Weak SINDy / Modified SINDy (trajectories only) |
 | | `jukf` | joint state-parameter unscented Kalman filter with sequential thresholding (trajectories only) |
 | | `esindy_wts` | ours + UKF/RTS smoother front end (trajectories only; tested, not adopted) |
-| acquisition | `variance` / `dopt` / `qr` / `iopt` / `random` | section 5; `qr` is ours, `iopt` is its I-optimal variant |
+| acquisition | `variance` / `dopt` / `qr` / `iopt` / `random` | section 5; `qr` is ours (with `esindy_wtuJ`: the joint score of 3.2), `iopt` is its I-optimal variant |
+| | `maxmin` / `blade` | space filling (maximin distance to measured states) / ranks of ensemble variance + distance |
+| | `qrB` | ours with the systematic row error added to s² (RESULTS 21) |
 
 - `esindy+variance` is the published Active E-SINDy, and `esindy+dopt` is the D-optimal of *How Low Can You Go?*.
 - Our method:
@@ -313,7 +337,7 @@ Code: `src/small_budget.py`. The point protocols of 8.1, 8.4 and 8.5 with 10 ini
 
 - The noise formula is first order. At 20% noise the measured and predicted noise differ by 13–27%. Where the Jacobian is near zero, the second-order term dominates and the formula underestimates.
 - Only the noise variance is corrected, not the attenuation bias from noisy features. Debiasing was tested and gave no net gain at these data sizes.
-- Correlations between different equations are ignored; each equation is whitened separately.
+- Sections 3 and 3.1 whiten each equation separately. Section 3.2 removes this limitation for point observations; trajectories, PDE and graphs still use the per-equation model.
 - The library must contain the true equation.
 - The E-SINDy reimplementation follows the paper and the official main script.
 - *How Low Can You Go?* released no code, so its unspecified settings follow the Active E-SINDy code or were set here.

@@ -1002,3 +1002,39 @@ Result, exact recovery after 11 experiments, ours with s² + b² minus ours (40 
 At 5% noise: Arrhenius 32.0 against 21.9, toggle switch 42.6 against 38.7, Michaelis–Menten 65.2 against 63.7; ensemble variance stays ahead on the toggle switch (48.8) and Michaelis–Menten (72.7).
 
 The correction is consistent and never harmful, but small; it does not close the gap to ensemble variance on those two models. It is reported as a refinement of the noise model, and the main comparison keeps the score of section 17.
+
+## 22. All equations together: the joint noise model (current main method for points)
+
+Code: `src/joint_noise.py` (METHOD 3.2); identifier `esindy_wtuJ`, diagonal ablation `esindy_wtuJK`. Results: `results/kdd_joint.json`, `kdd_joint_b.json`, `kdd_joint_c.json` (seeds 0–127), `kdd_joint_diag.json` (0–63). Tables: `python src/kdd_table.py joint`.
+
+Section 19 traced the deficits on the domain models to the errors-in-variables structure, not to the selection principle. One part of that structure had been ignored: a single measurement error enters all d equations, so the residuals of one experiment have the d × d covariance S = ΞᵀCΞ ≈ σ²JJᵀ, and the per-equation model keeps only its diagonal. Using S whole changes both halves of the method and adds no parameter:
+
+- identification becomes a seemingly-unrelated-regressions problem, which to first order is orthogonal-distance regression in state space (the error ‖J⁻¹(ẋ − f(x̃))‖² is measured where it is made);
+- selection becomes log det(I + S^{-1/2} V S^{-1/2}), the expected information gain of the experiment, i.e. greedy D-optimal design on the whitened library, with the (1 − 1/e) guarantee for fixed S. For d = 1 it is the score of section 17.
+
+All rules below use the joint identifier, so the comparison is of selection only. 40 configurations (section 17), 128 seeds, exact recovery after 11 chosen experiments:
+
+| rule | exact (%) | ours better / tie / worse | ours − rule |
+|---|---|---|---|
+| random | 74.6 | 17 / 22 / 1 | +10.2 ± 2.2 |
+| ensemble variance | 77.4 | 15 / 24 / 1 | +7.4 ± 1.8 |
+| D-optimal (unwhitened) | 75.8 | 16 / 24 / 0 | +9.0 ± 2.0 |
+| space filling (maximin) | 82.8 | 6 / 34 / 0 | +2.0 ± 1.0 |
+| **ours** | **84.8** | | |
+
+Polynomial systems: 97.1 against 90.6 / 90.0 / 92.0 / 94.9 (random, ensemble variance, D-optimal, space filling). Domain models: 74.7 against 61.4 / 67.0 / 62.5 / 72.8.
+
+**The gain comes from the off-diagonal of S.**
+
+| ours with | exact (%) | joint better / tie / worse | difference |
+|---|---|---|---|
+| per-equation noise model (section 17, its own identifier) | 73.4 | 19 / 21 / 0 | +11.4 ± 2.1 |
+| joint model, off-diagonal of S removed (64 seeds) | 75.1 | 14 / 26 / 0 | +9.6 ± 2.0 |
+
+The joint model is never worse in any configuration by the tally. The toggle switch at 5% noise, the largest deficit of sections 17–19, goes from 62.5 to 91.4 (ensemble variance 75.8, space filling 72.7); with the diagonal of S only it is 46.9 (seeds 0–63, full S 92.2).
+
+**What remains.** Space filling is the strongest baseline: the margin over it is small (+2.0 ± 1.0) though never negative. On Michaelis–Menten, where a conservation law makes S singular, ensemble variance and space filling stay ahead (5%: 81.2 against 76.6; 10%: 50.8 against 46.1), and the joint model does not help there (per-equation 78.1 and 54.3).
+
+**Cost.** Full trials on a loaded 32-core machine (median of 3 seeds, so only the ratios are meaningful): on Lorenz the joint identifier doubles the trial time relative to the per-equation one (46 s against 24 s), and with the joint identifier our rule, ensemble variance and space filling take the same time (46, 44, 44 s). The selection score is negligible against the identifier.
+
+**Pending.** Widened range (34 configurations, 128 seeds, `results/kdd_joint_wide.json`) and the robustness and sensitivity runs of section 20 with the joint model (`results/kdd_<group>_J.json`): running.

@@ -12,6 +12,8 @@ candidates, identifier esindy_wtu in every arm), 64 seeds (0 to 63).
     long         30 chosen experiments instead of 11
 
     python src/kdd.py <group>[,<group>...] [n_seeds]      ->  results/kdd_<group>.json
+    IDENT=esindy_wtuJ python src/kdd.py ...                 ->  joint noise model, adds space filling,
+                                                                results/kdd_<group>_J.json
 """
 import json
 import os
@@ -24,7 +26,9 @@ import experiments as ex
 import expand as xp
 import small_budget as sb
 
-RULES = ["random", "variance", "dopt", "qr"]
+IDENT = os.environ.get("IDENT", "esindy_wtu")
+RULES = ["random", "variance", "dopt", "qr"] + (["maxmin"] if IDENT != "esindy_wtu" else [])
+SUFFIX = "" if IDENT == "esindy_wtu" else "_" + IDENT.removeprefix("esindy_wtu")
 VARIANTS = dict(t3=dict(noise_kind="t3"), aniso=dict(noise_kind="aniso"), c50=dict(n_cand=50), c1000=dict(n_cand=1000),
                 i5=dict(n_init=5), i20=dict(n_init=20), long=dict(n_steps=30))
 
@@ -35,9 +39,9 @@ for name, attrs in VARIANTS.items():
 
 def jobs(group, seeds):
     if group == "baselines":
-        return [(p, s, nz, f"esindy_wtu+{a}", sd) for p in ("small", "smallwide") for s, nz in sb.configs(p)
+        return [(p, s, nz, f"{IDENT}+{a}", sd) for p in ("small", "smallwide") for s, nz in sb.configs(p)
                 for a in ("maxmin", "blade") for sd in seeds]
-    return [("small_" + group, s, nz, f"esindy_wtu+{a}", sd) for s, nz in sb.configs("small") for a in RULES for sd in seeds]
+    return [("small_" + group, s, nz, f"{IDENT}+{a}", sd) for s, nz in sb.configs("small") for a in RULES for sd in seeds]
 
 
 if __name__ == "__main__":
@@ -47,5 +51,5 @@ if __name__ == "__main__":
         t0 = time.time()
         with Pool(int(os.environ.get("NPROC", "0")) or None) as pool:
             R = pool.map(ex.safe_trial, J, chunksize=1)
-        json.dump(R, open(f"results/kdd_{group}.json", "w"))
+        json.dump(R, open(f"results/kdd_{group}{SUFFIX}.json", "w"))
         print(f"{group}: {len(J)} trials, {sum('error' in r for r in R)} errors, {time.time() - t0:.0f}s", flush=True)

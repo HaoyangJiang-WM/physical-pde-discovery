@@ -58,7 +58,36 @@ def load(name):
     return runs
 
 
+def joint():
+    """Section 22: the joint noise model (identifier esindy_wtuJ in every arm)."""
+    runs = {}
+    for f in ["joint", "joint_b", "joint_c"]:
+        runs.update(load(f) or {})
+    rules = ["random", "variance", "dopt", "maxmin", "qr"]
+    if runs:
+        table(by_config(runs), rules, title="Joint noise model, 40 configurations, seeds 0-127, after 11 experiments")
+        both = {k: v for k, v in runs.items() if k[3] == "qr"}
+        both.update({k[:3] + ("per-equation",) + k[4:]: v for k, v in st.load().items() if k[4] < 128 and k[3] == "qr"})
+        table(by_config(both), ["per-equation", "qr"], title="Ours, joint against per-equation noise model (each with its own identifier)")
+    diag = load("joint_diag")
+    if diag:
+        both = {k: v for k, v in runs.items() if k[3] == "qr" and k[4] < 64}
+        both.update({k[:3] + ("diagonal",) + k[4:]: v for k, v in diag.items() if k[3] == "qr"})
+        table(by_config(both), ["diagonal", "qr"], title="Ablation: off-diagonal of S removed (identifier and score)")
+    wide = load("joint_wide")
+    if wide:
+        table(by_config(wide), rules, title="Joint noise model, widened range, 34 configurations, seeds 0-127")
+    for g in ["t3", "aniso", "c50", "c1000", "i5", "i20", "long"]:
+        r = load(g + "_J")
+        if r:
+            table(by_config(r), rules, title=f"{g}, joint noise model, after the last chosen experiment")
+
+
 if __name__ == "__main__":
+    import sys
+    if "joint" in sys.argv:
+        joint()
+        sys.exit()
     base = load("baselines")
     if base:
         runs = {k: v for k, v in st.load().items() if k[4] < 64}
