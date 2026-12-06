@@ -35,6 +35,7 @@ import baselines as bl
 import noise_aware as na
 import state_estimation as se
 import exact_noise as xn
+import joint_noise as jn
 
 ODE_ARMS = ["esindy+variance", "esindy+dopt", "esindy+random", "esindy_w+random", "esindy_t+random",
             "esindy_wt+random", "esindy_wt+variance", "esindy_wt+iopt"]
@@ -259,7 +260,7 @@ PROTOCOLS = dict(points=Points, traj=Trajectories, pde=PDEPoints)
 def run_trial(args):
     protocol, system, noise, arm, seed = args
     ident, acq = arm.split("+")
-    flags = ident.partition("_")[2]            # B: systematic part of the row error added to the noise (exact_noise.bias_rows), w: noise weights, t: significance test, b: ARD inside the ensemble, d: debiased features, u/U: exact noise propagation, e: noise averaged over the ensemble
+    flags = ident.partition("_")[2]            # J: all equations whitened together with the d x d residual covariance (joint_noise.py), B: systematic part of the row error added to the noise (exact_noise.bias_rows), w: noise weights, t: significance test, b: ARD inside the ensemble, d: debiased features, u/U: exact noise propagation, e: noise averaged over the ensemble
     env = np.random.default_rng([seed, 0])                    # shared by all arms
     rng = np.random.default_rng([seed, zlib.crc32(arm.encode())])
     prob = PROTOCOLS[protocol](env, system, noise)
@@ -291,8 +292,10 @@ def run_trial(args):
             exact = s2 is not None and s2 > 0
         if exact:
             try:
-                eqs = xn.identify(prob.lib, Xn, rows[1], rng, prob.lam, s2, "t" in flags,
-                                  box=(getattr(prob, "wlo", prob.lo), getattr(prob, "whi", prob.hi)), marginal="e" in flags, bias="B" in flags)
+                eqs = (jn.identify(prob.lib, Xn, rows[1], rng, prob.lam, s2, "t" in flags,
+                                   box=(getattr(prob, "wlo", prob.lo), getattr(prob, "whi", prob.hi))) if "J" in flags else
+                       xn.identify(prob.lib, Xn, rows[1], rng, prob.lam, s2, "t" in flags,
+                                  box=(getattr(prob, "wlo", prob.lo), getattr(prob, "whi", prob.hi)), marginal="e" in flags, bias="B" in flags))
             except np.linalg.LinAlgError:                                                          # keep the first-order result
                 exact = False
         smooth = eqs is not None and "s" in flags and protocol == "traj"
@@ -312,6 +315,7 @@ def run_trial(args):
             eqs = na.whitened(eqs, rows, prob.block)
         score = (na.variance_score(eqs, cand) if acq == "variance" else
                  na.prediction_score(eqs, cand) if acq == "iopt" else
+                 jn.score(eqs, prob.lib, prob.X) if acq == "qr" and exact and "joint" in eqs[0] else
                  xn.qr_score(eqs, prob.lib, prob.X, acq == "qrB") if acq in ("qr", "qrB") and exact else
                  na.ensemble_score(eqs, cand, acq == "ecov", xn.whitened_candidates(eqs, prob.lib, prob.X) if exact else None)
                  if acq in ("ecov", "evar") else
