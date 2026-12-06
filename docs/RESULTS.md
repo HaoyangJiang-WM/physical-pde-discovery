@@ -1035,6 +1035,6 @@ The joint model is never worse in any configuration by the tally. The toggle swi
 
 **What remains.** Space filling is the strongest baseline: the margin over it is small (+2.0 ± 1.0) though never negative. On Michaelis–Menten, where a conservation law makes S singular, ensemble variance and space filling stay ahead (5%: 81.2 against 76.6; 10%: 50.8 against 46.1), and the joint model does not help there (per-equation 78.1 and 54.3).
 
-**Cost.** Full trials on a loaded 32-core machine (median of 3 seeds, so only the ratios are meaningful): on Lorenz the joint identifier doubles the trial time relative to the per-equation one (46 s against 24 s), and with the joint identifier our rule, ensemble variance and space filling take the same time (46, 44, 44 s). The selection score is negligible against the identifier.
+**Cost.** Full trials on a loaded 32-core machine (median of 3 seeds, so only the ratios are meaningful): on Lorenz (d = 3) the joint identifier doubles the trial time relative to the per-equation one (46 s against 24 s); on the two-dimensional Selkov, Michaelis–Menten and toggle-switch models it is no slower (17, 15, 18 s against 18, 17, 19 s). With the joint identifier our rule, ensemble variance and space filling take the same time (Lorenz 46, 44, 44 s; toggle 18, 17, 17 s). The selection score is negligible against the identifier.
 
 **Pending.** Widened range (34 configurations, 128 seeds, `results/kdd_joint_wide.json`) and the robustness and sensitivity runs of section 20 with the joint model (`results/kdd_<group>_J.json`): running.

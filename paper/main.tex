@@ -101,7 +101,7 @@ For fixed $S$, $F(\mathcal S)=\log\det\big(G_0+\sum_{x\in\mathcal S}\tilde A(x)^
 \end{proposition}
 \noindent The guarantee is for a fixed noise model; we re-estimate $\hat\Xi$, and with it $S$, after every experiment, as locally optimal designs do. $G$ is standardised by its diagonal, which leaves~\eqref{eq:score} unchanged, with a $10^{-6}$ ridge for numerics.
 
-\paragraph{Cost.} Per step the score costs one $dp\times dp$ inverse and $O(Nd^2p^2)$ for $N$ candidates, plus $4^d$ library evaluations per candidate for the quadrature. The identifier dominates: with the joint identifier a full run takes the same time whether the experiments are chosen by our score, ensemble variance or space filling, and the joint identifier costs about twice the per-equation one on Lorenz.
+\paragraph{Cost.} Per step the score costs one $dp\times dp$ inverse and $O(Nd^2p^2)$ for $N$ candidates, plus $4^d$ library evaluations per candidate for the quadrature. The identifier dominates: with the joint identifier a full run takes the same time whether the experiments are chosen by our score, ensemble variance or space filling, and the joint identifier costs about twice the per-equation one on the three-dimensional Lorenz system and the same on the two-dimensional models.
 
 %--------------------------------------------------------------------------------------------
 \section{Experiments}
