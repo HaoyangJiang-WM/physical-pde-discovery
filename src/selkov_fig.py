@@ -1,7 +1,7 @@
 """One run on the Selkov model: the 11 experiments each rule chooses, on the residual noise s(x).
 
-10 random initial points (grey), 11 chosen one by one (light to dark).  Same identifier for the three
-rules.  The background is the slope of the true equations, i.e. the residual noise per unit sensor noise.
+10 random initial points (grey), 11 chosen one by one (light to dark).  Same identifier (joint noise
+model) for the four rules.  The background is the slope of the true equations, i.e. the residual noise per unit sensor noise.
 
     python src/selkov_fig.py [noise] [seed]     ->  figs/final_selkov.png
 """
@@ -19,7 +19,8 @@ import small_budget
 pf.small_budget = small_budget
 pf.SMALL = True
 INK, MUTE, BG, BAD, OK = pf.INK, pf.MUTE, pf.BG, pf.BAD, pf.OK
-RULES = [("esindy_wt+variance", "ensemble variance"), ("esindy_wt+dopt", "D-optimal"), ("esindy_wt+qr", "ours")]
+ID = "esindy_wtuJ"                                                         # joint noise model, same for every rule
+RULES = [(ID + "+variance", "ensemble variance"), (ID + "+dopt", "D-optimal"), (ID + "+maxmin", "space filling"), (ID + "+qr", "ours")]
 plt.rcParams.update({"font.size": 20})
 
 if __name__ == "__main__":
@@ -28,7 +29,7 @@ if __name__ == "__main__":
     R = {a: pf.run("selkov", noise, a, seed) for a, _ in RULES}
     prob = R[RULES[0][0]][0]
     lo, hi = prob.wlo - 0.04 * (prob.whi - prob.wlo), prob.whi + 0.04 * (prob.whi - prob.wlo)
-    fig, axes = plt.subplots(1, 3, figsize=(18, 6.3), sharey=True)
+    fig, axes = plt.subplots(1, 4, figsize=(24, 6.3), sharey=True)
     for ax, (a, name) in zip(axes, RULES):
         _, X0, P, _, Cf = R[a]
         good = bool(((Cf != 0) == prob.truth).all())

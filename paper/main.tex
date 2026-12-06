@@ -156,7 +156,7 @@ Table~\ref{tab:main}. Polynomial systems: 97.1\% against 90.6 / 90.0 / 92.0 / 94
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{../figs/final_selkov.png}
-\caption{One run on the Selkov glycolysis model, 5\% noise, per-equation noise model. Grey: initial experiments; coloured: the 11 chosen experiments; lines: the true flow; solid box: initial range; dashed box: feasible range. Ensemble variance and D-optimal design go to the far corner, where the residual noise is 15--20 times the sensor noise, and end with wrong terms; the noise-aware rule recovers both equations. \pending{redraw with the joint model}}
+\caption{One run (seed 1; at seed 0 all four rules succeed) on the Selkov glycolysis model, 5\% noise, joint noise model as identifier for every rule. Grey: initial experiments; coloured: the 11 chosen experiments, light to dark; lines: the true flow; solid box: initial range; dashed box: feasible range. Ensemble variance, D-optimal design and space filling crowd the far corner, where the residual noise is largest; our rule spreads along the low-noise edges $x\approx0$ and $y\approx0$. Over 128 seeds exact recovery is 87.5\% for ours against 70.3\% (space filling), 51.6\% (ensemble variance), 35.9\% (D-optimal) and 35.9\% (random).}
 \label{fig:selkov}
 \end{figure*}
 
