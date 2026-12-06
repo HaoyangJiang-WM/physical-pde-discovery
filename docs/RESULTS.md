@@ -1037,4 +1037,16 @@ The joint model is never worse in any configuration by the tally. The toggle swi
 
 **Cost.** Full trials on a loaded 32-core machine (median of 3 seeds, so only the ratios are meaningful): on Lorenz (d = 3) the joint identifier doubles the trial time relative to the per-equation one (46 s against 24 s); on the two-dimensional Selkov, Michaelis–Menten and toggle-switch models it is no slower (17, 15, 18 s against 18, 17, 19 s). With the joint identifier our rule, ensemble variance and space filling take the same time (Lorenz 46, 44, 44 s; toggle 18, 17, 17 s). The selection score is negligible against the identifier.
 
-**Pending.** Widened range (34 configurations, 128 seeds, `results/kdd_joint_wide.json`) and the robustness and sensitivity runs of section 20 with the joint model (`results/kdd_<group>_J.json`): running.
+**Widened range** (experiments may leave the initial box; 34 configurations, 128 seeds, `results/kdd_joint_wide.json`), all rules with the joint identifier:
+
+| rule | exact (%) | ours better / tie / worse | ours − rule |
+|---|---|---|---|
+| random | 83.3 | 16 / 18 / 0 | +9.2 ± 2.4 |
+| ensemble variance | 84.4 | 15 / 19 / 0 | +8.1 ± 2.0 |
+| D-optimal (unwhitened) | 87.6 | 11 / 23 / 0 | +4.8 ± 1.4 |
+| space filling (maximin) | 89.6 | 6 / 27 / 1 | +2.9 ± 1.2 |
+| **ours** | **92.5** | | |
+
+Ours with the per-equation model on the same configurations and seeds: 83.7. The largest gains over space filling are where the residual noise varies most across the box: Lorenz at 20% (83.6 against 56.2), Selkov at 10% (72.7 against 50.8), Van der Pol at 20% (57.8 against 45.3). The one loss is Arrhenius at 10% (47.7 against 61.7), the most collinear library. Michaelis–Menten is ahead at 5% (100 against 91.4) and level at 10% (79.7 against 82.0, a tie).
+
+**Pending.** The robustness and sensitivity runs of section 20 with the joint model (`results/kdd_<group>_J.json`): running.

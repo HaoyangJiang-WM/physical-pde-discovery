@@ -147,7 +147,7 @@ one regression, diagonal of $S$ only & 75.1 & 63.7\\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:main}. Polynomial systems: 97.1\% against 90.6 / 90.0 / 92.0 / 94.9 (random, ensemble variance, D-optimal, space filling). Domain models: 74.7\% against 61.4 / 67.0 / 62.5 / 72.8. \pending{widened range, 34 configurations}
+Table~\ref{tab:main}. Polynomial systems: 97.1\% against 90.6 / 90.0 / 92.0 / 94.9 (random, ensemble variance, D-optimal, space filling). Domain models: 74.7\% against 61.4 / 67.0 / 62.5 / 72.8. When experiments may leave the initial range (34 configurations, 128 seeds) the order is the same: 92.5\% against 83.3 / 84.4 / 87.6 / 89.6, ahead of space filling by $+2.9\pm1.2$ (6 configurations better, 1 worse). The gain is largest where the residual noise varies most over the range (Lorenz at 20\% noise: 83.6\% against 56.2\%); the loss is the Arrhenius model at 10\% noise (47.7\% against 61.7\%).
 
 \paragraph{Where the gain comes from.} Table~\ref{tab:ablation}. Pooling the equations into one regression with the diagonal of $S$ changes little ($+1.9\pm1.1$); using the full $S$ adds $+9.6\pm2.0$ points (14 configurations better, none worse) for our rule and $+11.1\pm2.2$ for random sampling. The cross-equation covariance, not the pooling, is what matters. On the genetic toggle switch at 5\% noise, whose residual correlation is 0.81, recovery rises from 47\% to 92\%.
 
