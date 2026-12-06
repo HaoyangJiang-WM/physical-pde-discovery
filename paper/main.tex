@@ -34,7 +34,7 @@ with $J=\partial f/\partial x$ the $d\times d$ Jacobian. Two consequences follow
 \paragraph{Contributions.}
 \begin{itemize}
 \item We derive the residual covariance $S$ of one experiment, beyond first order by quadrature, and show that whitening by it is equivalent to measuring the error in state space (Proposition~\ref{prop:state}). The identifier becomes a seemingly-unrelated-regressions fit across equations; E-SINDy is otherwise unchanged.
-\item We derive the selection score $\log\det(I+S^{-1}V)$, the expected information gain of an experiment, and show that it is greedy D-optimal design on the whitened library with the $(1-1/e)$ guarantee for a fixed noise model (Propositions~\ref{prop:score}, \ref{prop:greedy}). For one equation it is $\log(1+v/s^2)$.
+\item We derive the selection score $\log\det(I+S^{-1}V)$, the expected information gain of an experiment, and show that it is greedy D-optimal design on the whitened library with the $(1-1/e)$ guarantee for a fixed noise model (Propositions~\ref{prop:score}, \ref{prop:greedy}). For one equation it is $\log(1+v/s^2)$. We show why the design must cover the whole library and not only the terms believed present (Proposition~\ref{prop:support}).
 \item On 40 configurations, 128 seeds each, the method raises exact recovery after 11 experiments from 62--73\% to 85\%. Ablations attribute the gain to the cross-equation part of $S$ ($+9.6\pm2.0$ points) and to the selection rule ($+2$ to $+10$ over four baselines with the same identifier).
 \item We report the explanations we tested and rejected, and where the method does not help.
 \end{itemize}
@@ -101,6 +101,18 @@ For fixed $S$, $F(\mathcal S)=\log\det\big(G_0+\sum_{x\in\mathcal S}\tilde A(x)^
 \end{proposition}
 \noindent The guarantee is for a fixed noise model; we re-estimate $\hat\Xi$, and with it $S$, after every experiment, as locally optimal designs do. $G$ is standardised by its diagonal, which leaves~\eqref{eq:score} unchanged, with a $10^{-6}$ ridge for numerics.
 
+\paragraph{Why the whole library.} The goal is the support, not the coefficients, so one might design only for the terms believed present. The identifier's rule shows why that is the wrong target. Let $\Sigma=\tilde G^{-1}$ be the covariance of $\widehat{\operatorname{vec}\Xi}$ on the whitened library, $\Sigma_{jj}$ its diagonal, $T$ the true support, and a term kept when $|\hat\xi_j|\ge\lambda$ and $\hat\xi_j^2\ge\Sigma_{jj}\log n$.
+\begin{proposition}[every term must be precise]
+\label{prop:support}
+If $\hat\xi\sim\mathcal N(\xi,\Sigma)$, then $\Pr[\hat T\neq T]\le\sum_j\epsilon_j(\Sigma_{jj})$ with
+\[
+\epsilon_j=\begin{cases}2\,\Phi\!\big(-\max(\lambda/\sqrt{\Sigma_{jj}},\sqrt{\log n})\big), & j\notin T,\[2pt]
+\Pr\big[|\xi_j+\sqrt{\Sigma_{jj}}\,z|<\max(\lambda,\sqrt{\Sigma_{jj}\log n})\big], & j\in T,\end{cases}
+\]
+$z\sim\mathcal N(0,1)$. For a false term $\epsilon_j$ decreases as $\Sigma_{jj}$ falls until $\Sigma_{jj}=\lambda^2/\log n$, and is constant below; for a true term with $|\xi_j|>\lambda$ it decreases with $\Sigma_{jj}$.
+\end{proposition}
+\noindent The proof is the union bound and the two marginal probabilities. Both kinds of term need precise coefficients: the false ones so that the threshold $\lambda$, not chance, removes them. A design for the true support alone leaves the false terms imprecise; in our runs an oracle that knows $T$ and designs for those columns only recovers less than the design on the whole library (Section~\ref{sec:rejected}). The score~\eqref{eq:score} shrinks $\Sigma$ in every direction.
+
 \paragraph{Cost.} Per step the score costs one $dp\times dp$ inverse and $O(Nd^2p^2)$ for $N$ candidates, plus $4^d$ library evaluations per candidate for the quadrature. The identifier dominates: with the joint identifier a full run takes the same time whether the experiments are chosen by our score, ensemble variance or space filling, and the joint identifier costs about twice the per-equation one on the three-dimensional Lorenz system and the same on the two-dimensional models.
 
 %--------------------------------------------------------------------------------------------
@@ -149,7 +161,7 @@ one regression, diagonal of $S$ only & 75.1 & 63.7\\
 
 Table~\ref{tab:main}. Polynomial systems: 97.1\% against 90.6 / 90.0 / 92.0 / 94.9 (random, ensemble variance, D-optimal, space filling). Domain models: 74.7\% against 61.4 / 67.0 / 62.5 / 72.8. When experiments may leave the initial range (34 configurations, 128 seeds) the order is the same: 92.5\% against 83.3 / 84.4 / 87.6 / 89.6, ahead of space filling by $+2.9\pm1.2$ (6 configurations better, 1 worse). The gain is largest where the residual noise varies most over the range (Lorenz at 20\% noise: 83.6\% against 56.2\%); the loss is the Arrhenius model at 10\% noise (47.7\% against 61.7\%).
 
-\paragraph{Where the gain comes from.} Table~\ref{tab:ablation}. Pooling the equations into one regression with the diagonal of $S$ changes little ($+1.9\pm1.1$); using the full $S$ adds $+9.6\pm2.0$ points (14 configurations better, none worse) for our rule and $+11.1\pm2.2$ for random sampling. The cross-equation covariance, not the pooling, is what matters. On the genetic toggle switch at 5\% noise, whose residual correlation is 0.81, recovery rises from 47\% to 92\%.
+\paragraph{Where the gain comes from.} Table~\ref{tab:ablation}. Pooling the equations into one regression with the diagonal of $S$ changes little ($+1.9\pm1.1$); using the full $S$ adds $+9.6\pm2.0$ points (14 configurations better, none worse) for our rule and $+11.1\pm2.2$ for random sampling. The cross-equation covariance, not the pooling, is what matters. The same holds against space filling: over all 74 configurations our gain over it is $+3.1$ points where $S$ has full rank and $-0.3$ where it has rank one, i.e.\ a single equation or a conservation law (16 configurations; Mann--Whitney $p=0.008$). How much the noise level varies over the range does not predict the gain (Spearman $-0.18$). On the genetic toggle switch at 5\% noise, whose residual correlation is 0.81, recovery rises from 47\% to 92\%.
 
 \paragraph{Selection with the full noise model.} With the identifier fixed, the score~\eqref{eq:score} is ahead of every rule that ignores the noise ($+7$ to $+10$ points) and of space filling ($+2.0\pm1.0$, never worse). Space filling is the strongest baseline: it beats both uncertainty rules, which are drawn to the edge of the box where $S$ is largest.
 
@@ -161,7 +173,8 @@ Table~\ref{tab:main}. Polynomial systems: 97.1\% against 90.6 / 90.0 / 92.0 / 94
 \end{figure*}
 
 \subsection{What we tested and rejected}
-With the per-equation noise model our rule lost to ensemble variance on the toggle switch and Michaelis--Menten at 5\% noise. Before finding the cross-equation term we tested and rejected: an error of the noise formula (predicted and measured residual variance agree within 0.91--1.03 with the true coefficients), the plug-in estimate of the noise (the loss remained with the true coefficients and $\sigma$), the bootstrap of the identifier, and the collinearity of the library (its condition number does not predict the effect of dividing by the noise, Spearman $-0.01$ over 40 configurations). A scaling argument in the library degree for where the rules measure was not supported either. The systematic part of the row error, $b(x)=(\Theta(x)-\Theta_{2\sigma^2}(x))\Xi\approx-\sigma^2\Delta f(x)$, is also missing from $S$; adding it to the per-equation score calibrates the noise at the flattest states but gains only $+0.8\pm0.4$ points.
+\label{sec:rejected}
+Designing for the true support only, with the support given by an oracle, recovers 65.6\% against 71.0\% for the design on the whole library (per-equation model, 40 configurations, 32 seeds); weighting each term by how undecided its test is gives 69.8\%. Averaging the score over the posterior of $\Xi$ (16 ensemble members, each with its own $S$ and $\tilde G$) changes nothing: $-0.0\pm0.5$ points, all 40 configurations tied. With the per-equation noise model our rule lost to ensemble variance on the toggle switch and Michaelis--Menten at 5\% noise. Before finding the cross-equation term we tested and rejected: an error of the noise formula (predicted and measured residual variance agree within 0.91--1.03 with the true coefficients), the plug-in estimate of the noise (the loss remained with the true coefficients and $\sigma$), the bootstrap of the identifier, and the collinearity of the library (its condition number does not predict the effect of dividing by the noise, Spearman $-0.01$ over 40 configurations). A scaling argument in the library degree for where the rules measure was not supported either. The systematic part of the row error, $b(x)=(\Theta(x)-\Theta_{2\sigma^2}(x))\Xi\approx-\sigma^2\Delta f(x)$, is also missing from $S$; adding it to the per-equation score calibrates the noise at the flattest states but gains only $+0.8\pm0.4$ points.
 
 \subsection{Robustness and sensitivity}
 Table~\ref{tab:robust}: the main comparison repeated with one setting changed at a time (40 configurations, 64 seeds, joint noise model as identifier for every rule). The identifier and the score still assume equal Gaussian noise in the first two rows. Against random sampling, ensemble variance and D-optimal design the gain stays between $+4.5$ and $+11.8$ points in every setting. Against space filling it is clear with heavy-tailed noise, 50 or 1000 candidates and 20 initial points ($+1.6$ to $+3.2$, at least two standard errors), and level with unequal noise per coordinate, 5 initial points and 30 chosen experiments ($+0.1$ to $+0.8$).
@@ -187,7 +200,7 @@ noise sd 0.5--1.5$\times$ per coordinate & 85.7 & $+7.2$ & $+6.7$ & $+7.3$ & $+0
 
 \subsection{Limitations}
 \begin{itemize}
-\item \emph{Space filling} is close: $+2.0\pm1.0$ points, tied in 34 of 40 configurations; level with it with unequal noise per coordinate, very few initial points, or 30 experiments.
+\item \emph{Space filling} is close: $+2.0\pm1.0$ points, tied in 34 of 40 configurations; level with it with unequal noise per coordinate, very few initial points, or 30 experiments. Where $S$ has rank one (a single equation, or a conservation law) the method has nothing over space filling.
 \item \emph{Budget.} The gain is largest with few experiments; with about 100 points random sampling catches up.
 \item \emph{Trajectory experiments}, where only the initial state is chosen, are not covered; there the candidate's rows must be predicted by the current model.
 \item \emph{Protocol.} Following Active E-SINDy, derivatives are exact and only the state is noisy; the library contains the true terms.

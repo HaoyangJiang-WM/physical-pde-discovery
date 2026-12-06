@@ -1075,3 +1075,25 @@ The score fixes S, at the candidate and in the whitening of the data already tak
 | 5 initial points | 78.7 | 79.6 | +0.9 ± 0.7 | 1 / 39 / 0 |
 
 No effect. The uncertainty of S is not what limits the rule, and the plug-in score is kept.
+
+### Where the gain over space filling comes from
+
+Code: `src/s_variation.py`. Results: `results/s_variation.json`. All 74 configurations (40 + widened range), joint model, 128 seeds; S computed with the true coefficients at 2000 states drawn like the candidates.
+
+**Aiming at the support is the wrong target.** Two earlier runs (per-equation model, 32 seeds, `results/osup_small.json`, `results/bic_small.json`) spent the budget only on the terms that matter: an oracle that knows the true support and designs for those columns only reaches 65.6, against 71.0 for the design on the whole library; weighting each term by how undecided its t-test is reaches 69.8 (2 / 37 / 1). Exact recovery needs every false term to fall below the threshold as well, so the coefficients of the false terms must be precise too: information about the whole library is the right target.
+
+**What separates us from space filling.** On a rich library a design for the whole library spreads over the range, as space filling does; the difference is the weighting by S(x). Two measures of how S varies over the range:
+
+| measure | Spearman with ours − space filling (74 configurations) |
+|---|---|
+| sd of log tr S (noise level) | −0.18 (p = 0.13) |
+| sd of log(λ_min / λ_max) of S (shape) | +0.31 (p = 0.007) |
+
+The prediction that the gain grows with the variation of the noise level is not supported. The shape measure is zero wherever S has rank one, i.e. a single equation (Allen–Cahn) or a conservation law (binding, Michaelis–Menten, SIR). Splitting there:
+
+| S | configurations | ours − space filling |
+|---|---|---|
+| rank one (single equation or conservation law) | 16 | −0.3 |
+| full rank, d ≥ 2 | 58 | +3.1 |
+
+Mann–Whitney p = 0.008. Within the full-rank group the shape measure does not predict further (Spearman +0.16, p = 0.25). The gain over space filling comes from the cross-equation structure of S, in agreement with the diagonal ablation; where S has a single noise direction our rule ties space filling.

@@ -1,0 +1,668 @@
+[
+ {
+  "protocol": "small",
+  "system": "allencahn",
+  "noise": 0.05,
+  "gap": -5.46875,
+  "het": 2.0089538885918112,
+  "shape": 0.0,
+  "ours": 85.9375
+ },
+ {
+  "protocol": "small",
+  "system": "allencahn",
+  "noise": 0.1,
+  "gap": -6.25,
+  "het": 1.7972084723901178,
+  "shape": 0.0,
+  "ours": 83.59375
+ },
+ {
+  "protocol": "small",
+  "system": "arrhenius",
+  "noise": 0.05,
+  "gap": 1.5625,
+  "het": 1.5246004757250649,
+  "shape": 1.8911806829011983,
+  "ours": 48.4375
+ },
+ {
+  "protocol": "small",
+  "system": "arrhenius",
+  "noise": 0.1,
+  "gap": 3.125,
+  "het": 1.4410364563207905,
+  "shape": 1.8046134516633612,
+  "ours": 30.46875
+ },
+ {
+  "protocol": "small",
+  "system": "binding",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 0.7520832066446319,
+  "shape": 0.0,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "binding",
+  "noise": 0.1,
+  "gap": 7.03125,
+  "het": 0.7605728429207065,
+  "shape": 0.0,
+  "ours": 94.53125
+ },
+ {
+  "protocol": "small",
+  "system": "brusselator",
+  "noise": 0.05,
+  "gap": -2.34375,
+  "het": 0.913075058346917,
+  "shape": 2.6150251987604927,
+  "ours": 95.3125
+ },
+ {
+  "protocol": "small",
+  "system": "brusselator",
+  "noise": 0.1,
+  "gap": -4.6875,
+  "het": 0.8372084650971752,
+  "shape": 2.2347816329429127,
+  "ours": 71.875
+ },
+ {
+  "protocol": "small",
+  "system": "chen",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 0.19704392116803535,
+  "shape": 1.7743233017754292,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "chen",
+  "noise": 0.1,
+  "gap": 2.34375,
+  "het": 0.1949497779383137,
+  "shape": 1.4940109192266862,
+  "ours": 99.21875
+ },
+ {
+  "protocol": "small",
+  "system": "chen",
+  "noise": 0.2,
+  "gap": 0.78125,
+  "het": 0.19333518080948506,
+  "shape": 1.1414487442702435,
+  "ours": 97.65625
+ },
+ {
+  "protocol": "small",
+  "system": "duffing",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 1.5317398688756336,
+  "shape": 1.166879375117623,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "duffing",
+  "noise": 0.1,
+  "gap": 0.0,
+  "het": 1.511145272272935,
+  "shape": 1.090018861326025,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "duffing",
+  "noise": 0.2,
+  "gap": -0.78125,
+  "het": 1.4599526232885607,
+  "shape": 1.0331807851420964,
+  "ours": 99.21875
+ },
+ {
+  "protocol": "small",
+  "system": "fhn",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 0.8031462055363014,
+  "shape": 1.4310330332540047,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "fhn",
+  "noise": 0.1,
+  "gap": 0.0,
+  "het": 0.7712604736639393,
+  "shape": 1.3851020911811243,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "grain",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 1.7566773063624583,
+  "shape": 1.8556342134146102,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "grain",
+  "noise": 0.1,
+  "gap": 0.78125,
+  "het": 1.6869395151593556,
+  "shape": 1.732404305652176,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "hopf",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 1.4981881331083056,
+  "shape": 0.5732509263936418,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "hopf",
+  "noise": 0.1,
+  "gap": 0.0,
+  "het": 1.4725352592076038,
+  "shape": 0.5544782119482649,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "hopf",
+  "noise": 0.2,
+  "gap": 2.34375,
+  "het": 1.4105540099695149,
+  "shape": 0.5029427399215829,
+  "ours": 98.4375
+ },
+ {
+  "protocol": "small",
+  "system": "landau",
+  "noise": 0.05,
+  "gap": -0.78125,
+  "het": 1.3999681122320176,
+  "shape": 1.034630198717684,
+  "ours": 45.3125
+ },
+ {
+  "protocol": "small",
+  "system": "landau",
+  "noise": 0.1,
+  "gap": -3.125,
+  "het": 1.3534491615168254,
+  "shape": 0.8829500707810558,
+  "ours": 5.46875
+ },
+ {
+  "protocol": "small",
+  "system": "lorenz",
+  "noise": 0.05,
+  "gap": 2.34375,
+  "het": 0.4729370869204011,
+  "shape": 1.8440177222987741,
+  "ours": 99.21875
+ },
+ {
+  "protocol": "small",
+  "system": "lorenz",
+  "noise": 0.1,
+  "gap": 0.78125,
+  "het": 0.45564556354253605,
+  "shape": 1.5850062030207024,
+  "ours": 94.53125
+ },
+ {
+  "protocol": "small",
+  "system": "lorenz",
+  "noise": 0.2,
+  "gap": 16.40625,
+  "het": 0.41289701520050753,
+  "shape": 1.3013798239502525,
+  "ours": 70.3125
+ },
+ {
+  "protocol": "small",
+  "system": "lotka",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 0.8005535290328268,
+  "shape": 0.8140460958351056,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "lotka",
+  "noise": 0.1,
+  "gap": 0.0,
+  "het": 0.8023208649232122,
+  "shape": 0.735443119565093,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "lotka",
+  "noise": 0.2,
+  "gap": 3.125,
+  "het": 0.8042442499831123,
+  "shape": 0.6701910909725526,
+  "ours": 98.4375
+ },
+ {
+  "protocol": "small",
+  "system": "mm",
+  "noise": 0.05,
+  "gap": -4.6875,
+  "het": 2.0528427824495066,
+  "shape": 0.0,
+  "ours": 76.5625
+ },
+ {
+  "protocol": "small",
+  "system": "mm",
+  "noise": 0.1,
+  "gap": -4.6875,
+  "het": 2.0228696656318705,
+  "shape": 0.0,
+  "ours": 46.09375
+ },
+ {
+  "protocol": "small",
+  "system": "selkov",
+  "noise": 0.05,
+  "gap": 17.1875,
+  "het": 1.359641748579422,
+  "shape": 1.7843610853819107,
+  "ours": 87.5
+ },
+ {
+  "protocol": "small",
+  "system": "selkov",
+  "noise": 0.1,
+  "gap": 17.1875,
+  "het": 1.3555825044201877,
+  "shape": 1.801369469063556,
+  "ours": 42.96875
+ },
+ {
+  "protocol": "small",
+  "system": "sir",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 0.6880420159307119,
+  "shape": 0.0,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "sir",
+  "noise": 0.1,
+  "gap": 0.0,
+  "het": 0.7011845368683631,
+  "shape": 0.0,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "toggle",
+  "noise": 0.05,
+  "gap": 18.75,
+  "het": 0.5735839049763861,
+  "shape": 1.6478541068664085,
+  "ours": 91.40625
+ },
+ {
+  "protocol": "small",
+  "system": "toggle",
+  "noise": 0.1,
+  "gap": 7.03125,
+  "het": 0.5451627415123033,
+  "shape": 1.3962770058151217,
+  "ours": 37.5
+ },
+ {
+  "protocol": "small",
+  "system": "vanderpol",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 1.8024391529190955,
+  "shape": 1.6609288991024302,
+  "ours": 100.0
+ },
+ {
+  "protocol": "small",
+  "system": "vanderpol",
+  "noise": 0.1,
+  "gap": 3.125,
+  "het": 1.7668587453135527,
+  "shape": 1.6773012763496085,
+  "ours": 98.4375
+ },
+ {
+  "protocol": "small",
+  "system": "vanderpol",
+  "noise": 0.2,
+  "gap": 8.59375,
+  "het": 1.6646941585987665,
+  "shape": 1.6818136961164007,
+  "ours": 92.1875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "allencahn",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 2.048124778711018,
+  "shape": 0.0,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "allencahn",
+  "noise": 0.1,
+  "gap": 0.0,
+  "het": 1.8863374550900953,
+  "shape": 0.0,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "arrhenius",
+  "noise": 0.05,
+  "gap": 3.125,
+  "het": 1.5212016319868815,
+  "shape": 1.8845796513168855,
+  "ours": 86.71875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "arrhenius",
+  "noise": 0.1,
+  "gap": -14.0625,
+  "het": 1.47681499611343,
+  "shape": 1.8446031529642577,
+  "ours": 47.65625
+ },
+ {
+  "protocol": "smallwide",
+  "system": "binding",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 0.7585579721251144,
+  "shape": 0.0,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "binding",
+  "noise": 0.1,
+  "gap": 3.125,
+  "het": 0.7738102261281711,
+  "shape": 0.0,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "brusselator",
+  "noise": 0.05,
+  "gap": 0.78125,
+  "het": 0.9324545709420745,
+  "shape": 2.6188356093536345,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "brusselator",
+  "noise": 0.1,
+  "gap": 1.5625,
+  "het": 0.8850287428379511,
+  "shape": 2.239781683116017,
+  "ours": 89.0625
+ },
+ {
+  "protocol": "smallwide",
+  "system": "chen",
+  "noise": 0.1,
+  "gap": 0.0,
+  "het": 0.20101409808513807,
+  "shape": 1.4739026011838718,
+  "ours": 99.21875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "chen",
+  "noise": 0.2,
+  "gap": 0.78125,
+  "het": 0.20107921377024565,
+  "shape": 1.0966011040504593,
+  "ours": 96.875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "duffing",
+  "noise": 0.1,
+  "gap": 0.0,
+  "het": 1.547539907516281,
+  "shape": 1.1250296079768698,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "duffing",
+  "noise": 0.2,
+  "gap": 2.34375,
+  "het": 1.5443072647521519,
+  "shape": 1.111412033549939,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "fhn",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 0.8317125190870969,
+  "shape": 1.4358056927973293,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "fhn",
+  "noise": 0.1,
+  "gap": 1.5625,
+  "het": 0.8345739588140956,
+  "shape": 1.3956136475251766,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "grain",
+  "noise": 0.05,
+  "gap": 0.78125,
+  "het": 1.7795471610477773,
+  "shape": 1.8516524505691365,
+  "ours": 99.21875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "grain",
+  "noise": 0.1,
+  "gap": 0.78125,
+  "het": 1.7373978770671035,
+  "shape": 1.730599406717614,
+  "ours": 99.21875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "hopf",
+  "noise": 0.1,
+  "gap": 0.78125,
+  "het": 1.5160047955268687,
+  "shape": 0.542945519569504,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "hopf",
+  "noise": 0.2,
+  "gap": 4.6875,
+  "het": 1.502840079621453,
+  "shape": 0.48711801087812373,
+  "ours": 94.53125
+ },
+ {
+  "protocol": "smallwide",
+  "system": "landau",
+  "noise": 0.05,
+  "gap": 0.78125,
+  "het": 1.4422351288336108,
+  "shape": 1.0735738410206395,
+  "ours": 96.875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "landau",
+  "noise": 0.1,
+  "gap": 4.6875,
+  "het": 1.4523209532356194,
+  "shape": 0.9777226283615582,
+  "ours": 78.125
+ },
+ {
+  "protocol": "smallwide",
+  "system": "lorenz",
+  "noise": 0.1,
+  "gap": 2.34375,
+  "het": 0.4810031510444224,
+  "shape": 1.5704793060018907,
+  "ours": 99.21875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "lorenz",
+  "noise": 0.2,
+  "gap": 27.34375,
+  "het": 0.46813144443655885,
+  "shape": 1.2526639154689705,
+  "ours": 83.59375
+ },
+ {
+  "protocol": "smallwide",
+  "system": "lotka",
+  "noise": 0.1,
+  "gap": 0.0,
+  "het": 0.815263636151537,
+  "shape": 0.696128582703473,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "lotka",
+  "noise": 0.2,
+  "gap": 0.0,
+  "het": 0.8324584275324466,
+  "shape": 0.5895126921816176,
+  "ours": 99.21875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "mm",
+  "noise": 0.05,
+  "gap": 8.59375,
+  "het": 2.026045900631487,
+  "shape": 0.0,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "mm",
+  "noise": 0.1,
+  "gap": -2.34375,
+  "het": 1.9763836992030481,
+  "shape": 0.0,
+  "ours": 79.6875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "selkov",
+  "noise": 0.05,
+  "gap": 7.8125,
+  "het": 1.3827419964755276,
+  "shape": 1.778261859801622,
+  "ours": 97.65625
+ },
+ {
+  "protocol": "smallwide",
+  "system": "selkov",
+  "noise": 0.1,
+  "gap": 21.875,
+  "het": 1.4062843797363516,
+  "shape": 1.8047008608667325,
+  "ours": 72.65625
+ },
+ {
+  "protocol": "smallwide",
+  "system": "sir",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 0.6986893540966175,
+  "shape": 0.0,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "sir",
+  "noise": 0.1,
+  "gap": 0.0,
+  "het": 0.7239785646556477,
+  "shape": 0.0,
+  "ours": 100.0
+ },
+ {
+  "protocol": "smallwide",
+  "system": "toggle",
+  "noise": 0.05,
+  "gap": 0.0,
+  "het": 0.5591074228177947,
+  "shape": 1.651834852058752,
+  "ours": 99.21875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "toggle",
+  "noise": 0.1,
+  "gap": 3.90625,
+  "het": 0.5160822120628149,
+  "shape": 1.4020223602759025,
+  "ours": 81.25
+ },
+ {
+  "protocol": "smallwide",
+  "system": "vanderpol",
+  "noise": 0.1,
+  "gap": 3.90625,
+  "het": 1.7974823445853199,
+  "shape": 1.664872177675638,
+  "ours": 86.71875
+ },
+ {
+  "protocol": "smallwide",
+  "system": "vanderpol",
+  "noise": 0.2,
+  "gap": 12.5,
+  "het": 1.737232059281477,
+  "shape": 1.6761967261074648,
+  "ours": 57.8125
+ }
+]
