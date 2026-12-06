@@ -106,12 +106,12 @@ For fixed $S$, $F(\mathcal S)=\log\det\big(G_0+\sum_{x\in\mathcal S}\tilde A(x)^
 \label{prop:support}
 If $\hat\xi\sim\mathcal N(\xi,\Sigma)$, then $\Pr[\hat T\neq T]\le\sum_j\epsilon_j(\Sigma_{jj})$ with
 \[
-\epsilon_j=\begin{cases}2\,\Phi\!\big(-\max(\lambda/\sqrt{\Sigma_{jj}},\sqrt{\log n})\big), & j\notin T,\[2pt]
+\epsilon_j=\begin{cases}2\,\Phi\!\big(-\max(\lambda/\sqrt{\Sigma_{jj}},\sqrt{\log n})\big), & j\notin T,\\[2pt]
 \Pr\big[|\xi_j+\sqrt{\Sigma_{jj}}\,z|<\max(\lambda,\sqrt{\Sigma_{jj}\log n})\big], & j\in T,\end{cases}
 \]
-$z\sim\mathcal N(0,1)$. For a false term $\epsilon_j$ decreases as $\Sigma_{jj}$ falls until $\Sigma_{jj}=\lambda^2/\log n$, and is constant below; for a true term with $|\xi_j|>\lambda$ it decreases with $\Sigma_{jj}$.
+$z\sim\mathcal N(0,1)$. For a false term $\epsilon_j$ is the constant $2\Phi(-\sqrt{\log n})$ while $\Sigma_{jj}\ge\lambda^2/\log n$ (the test decides) and falls to zero as $\Sigma_{jj}\to0$ below it (the threshold decides); for a true term with $|\xi_j|>\lambda$, $\epsilon_j\to0$ as $\Sigma_{jj}\to0$.
 \end{proposition}
-\noindent The proof is the union bound and the two marginal probabilities. Both kinds of term need precise coefficients: the false ones so that the threshold $\lambda$, not chance, removes them. A design for the true support alone leaves the false terms imprecise; in our runs an oracle that knows $T$ and designs for those columns only recovers less than the design on the whole library (Section~\ref{sec:rejected}). The score~\eqref{eq:score} shrinks $\Sigma$ in every direction.
+\noindent The proof is the union bound and the two marginal probabilities. Both kinds of term need precise coefficients. A false term whose variance stays above $\lambda^2/\log n$ survives with the fixed probability of the test, 4--8\% per term at our sample sizes ($n=21$ to $63$ rows), which over a library of tens of terms is the main source of extra terms; only a precise coefficient lets the threshold remove it. A design for the true support alone leaves the false terms imprecise; in our runs an oracle that knows $T$ and designs for those columns only recovers less than the design on the whole library (Section~\ref{sec:rejected}). The score~\eqref{eq:score} shrinks $\Sigma$ in every direction.
 
 \paragraph{Cost.} Per step the score costs one $dp\times dp$ inverse and $O(Nd^2p^2)$ for $N$ candidates, plus $4^d$ library evaluations per candidate for the quadrature. The identifier dominates: with the joint identifier a full run takes the same time whether the experiments are chosen by our score, ensemble variance or space filling, and the joint identifier costs about twice the per-equation one on the three-dimensional Lorenz system and the same on the two-dimensional models.
 
@@ -159,7 +159,7 @@ one regression, diagonal of $S$ only & 75.1 & 63.7\\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:main}. Polynomial systems: 97.1\% against 90.6 / 90.0 / 92.0 / 94.9 (random, ensemble variance, D-optimal, space filling). Domain models: 74.7\% against 61.4 / 67.0 / 62.5 / 72.8. When experiments may leave the initial range (34 configurations, 128 seeds) the order is the same: 92.5\% against 83.3 / 84.4 / 87.6 / 89.6, ahead of space filling by $+2.9\pm1.2$ (6 configurations better, 1 worse). The gain is largest where the residual noise varies most over the range (Lorenz at 20\% noise: 83.6\% against 56.2\%); the loss is the Arrhenius model at 10\% noise (47.7\% against 61.7\%).
+Table~\ref{tab:main}. Polynomial systems: 97.1\% against 90.6 / 90.0 / 92.0 / 94.9 (random, ensemble variance, D-optimal, space filling). Domain models: 74.7\% against 61.4 / 67.0 / 62.5 / 72.8. When experiments may leave the initial range (34 configurations, 128 seeds) the order is the same: 92.5\% against 83.3 / 84.4 / 87.6 / 89.6, ahead of space filling by $+2.9\pm1.2$ (6 configurations better, 1 worse). The largest gains are on Lorenz at 20\% noise (83.6\% against 56.2\%) and Selkov at 10\% (72.7\% against 50.8\%); the loss is the Arrhenius model at 10\% noise (47.7\% against 61.7\%).
 
 \paragraph{Where the gain comes from.} Table~\ref{tab:ablation}. Pooling the equations into one regression with the diagonal of $S$ changes little ($+1.9\pm1.1$); using the full $S$ adds $+9.6\pm2.0$ points (14 configurations better, none worse) for our rule and $+11.1\pm2.2$ for random sampling. The cross-equation covariance, not the pooling, is what matters. The same holds against space filling: over all 74 configurations our gain over it is $+3.1$ points where $S$ has full rank and $-0.3$ where it has rank one, i.e.\ a single equation or a conservation law (16 configurations; Mann--Whitney $p=0.008$). How much the noise level varies over the range does not predict the gain (Spearman $-0.18$). On the genetic toggle switch at 5\% noise, whose residual correlation is 0.81, recovery rises from 47\% to 92\%.
 
@@ -204,7 +204,7 @@ noise sd 0.5--1.5$\times$ per coordinate & 85.7 & $+7.2$ & $+6.7$ & $+7.3$ & $+0
 \item \emph{Budget.} The gain is largest with few experiments; with about 100 points random sampling catches up.
 \item \emph{Trajectory experiments}, where only the initial state is chosen, are not covered; there the candidate's rows must be predicted by the current model.
 \item \emph{Protocol.} Following Active E-SINDy, derivatives are exact and only the state is noisy; the library contains the true terms.
-\item \emph{Local design.} $S$ uses the current estimate; when it is badly wrong, so is $S$.
+\item \emph{Local design.} $S$ uses the current estimate. Averaging the score over the ensemble's estimates changes nothing, so this is not what limits the method in our runs, but a badly wrong first model gives a wrong $S$.
 \end{itemize}
 
 %--------------------------------------------------------------------------------------------
