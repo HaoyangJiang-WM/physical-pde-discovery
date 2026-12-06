@@ -1049,4 +1049,16 @@ The joint model is never worse in any configuration by the tally. The toggle swi
 
 Ours with the per-equation model on the same configurations and seeds: 83.7. The largest gains over space filling are where the residual noise varies most across the box: Lorenz at 20% (83.6 against 56.2), Selkov at 10% (72.7 against 50.8), Van der Pol at 20% (57.8 against 45.3). The one loss is Arrhenius at 10% (47.7 against 61.7), the most collinear library. Michaelis–Menten is ahead at 5% (100 against 91.4) and level at 10% (79.7 against 82.0, a tie).
 
-**Pending.** The robustness and sensitivity runs of section 20 with the joint model (`results/kdd_<group>_J.json`): running.
+**Robustness and sensitivity with the joint model** (section 20 settings, 40 configurations, 64 seeds, `results/kdd_<group>_J.json`, `IDENT=esindy_wtuJ python src/kdd.py ...`). Ours (%) and ours minus each rule; in brackets better / tie / worse configurations:
+
+| setting | ours | − random | − ensemble variance | − D-optimal | − space filling |
+|---|---|---|---|---|---|
+| Student t₃ noise | 85.3 | +9.6 (14/26/0) | +5.6 (11/29/0) | +7.5 (11/29/0) | +1.6 ± 0.8 (3/37/0) |
+| sd 0.5–1.5× per coordinate | 85.7 | +7.2 (15/24/1) | +6.7 (12/27/1) | +7.3 (12/28/0) | +0.3 ± 0.6 (1/39/0) |
+| 50 candidates | 83.5 | +9.6 (15/25/0) | +7.4 (8/32/0) | +7.0 (12/28/0) | +3.2 ± 0.9 (4/36/0) |
+| 1000 candidates | 84.8 | +10.0 (15/25/0) | +7.3 (12/28/0) | +8.3 (11/29/0) | +2.1 ± 0.9 (3/36/1) |
+| 5 initial points | 78.7 | +11.5 (15/25/0) | +10.0 (14/24/2) | +11.8 (16/24/0) | +0.8 ± 0.8 (0/40/0) |
+| 20 initial points | 87.7 | +5.5 (10/30/0) | +4.5 (6/34/0) | +4.5 (6/34/0) | +2.0 ± 0.8 (4/36/0) |
+| 30 chosen experiments | 89.6 | +5.2 (8/31/1) | +8.9 (15/25/0) | +9.8 (11/29/0) | +0.1 ± 1.0 (2/36/2) |
+
+Against random, ensemble variance and D-optimal the gain holds in every setting. Against space filling it is clear in four settings and level in three (unequal noise per coordinate, which the model does not know; 5 initial points, where the first model is poor; 30 experiments, where both approach saturation).

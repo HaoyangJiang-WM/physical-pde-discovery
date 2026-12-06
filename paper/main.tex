@@ -164,11 +164,30 @@ Table~\ref{tab:main}. Polynomial systems: 97.1\% against 90.6 / 90.0 / 92.0 / 94
 With the per-equation noise model our rule lost to ensemble variance on the toggle switch and Michaelis--Menten at 5\% noise. Before finding the cross-equation term we tested and rejected: an error of the noise formula (predicted and measured residual variance agree within 0.91--1.03 with the true coefficients), the plug-in estimate of the noise (the loss remained with the true coefficients and $\sigma$), the bootstrap of the identifier, and the collinearity of the library (its condition number does not predict the effect of dividing by the noise, Spearman $-0.01$ over 40 configurations). A scaling argument in the library degree for where the rules measure was not supported either. The systematic part of the row error, $b(x)=(\Theta(x)-\Theta_{2\sigma^2}(x))\Xi\approx-\sigma^2\Delta f(x)$, is also missing from $S$; adding it to the per-equation score calibrates the noise at the flattest states but gains only $+0.8\pm0.4$ points.
 
 \subsection{Robustness and sensitivity}
-\pending{rerun with the joint model: Student $t_3$ noise, a different noise level per coordinate, 50 and 1000 candidates, 5 and 20 initial points, 30 chosen experiments. With the per-equation model the gain persisted in all seven settings ($+3.3$ to $+9.0$ over ensemble variance).}
+Table~\ref{tab:robust}: the main comparison repeated with one setting changed at a time (40 configurations, 64 seeds, joint noise model as identifier for every rule). The identifier and the score still assume equal Gaussian noise in the first two rows. Against random sampling, ensemble variance and D-optimal design the gain stays between $+4.5$ and $+11.8$ points in every setting. Against space filling it is clear with heavy-tailed noise, 50 or 1000 candidates and 20 initial points ($+1.6$ to $+3.2$, at least two standard errors), and level with unequal noise per coordinate, 5 initial points and 30 chosen experiments ($+0.1$ to $+0.8$).
+
+\begin{table}[t]
+\centering\small
+\caption{Robustness and sensitivity: exact recovery of ours (\%) and ours minus each rule (points; for space filling with its standard error over configurations).}
+\label{tab:robust}
+\begin{tabular}{lrrrrr}
+\toprule
+setting & ours & $-$random & $-$variance & $-$D-opt & $-$space filling\\
+\midrule
+Student $t_3$ sensor noise & 85.3 & $+9.6$ & $+5.6$ & $+7.5$ & $+1.6\pm0.8$\\
+noise sd 0.5--1.5$\times$ per coordinate & 85.7 & $+7.2$ & $+6.7$ & $+7.3$ & $+0.3\pm0.6$\\
+50 candidates & 83.5 & $+9.6$ & $+7.4$ & $+7.0$ & $+3.2\pm0.9$\\
+1000 candidates & 84.8 & $+10.0$ & $+7.3$ & $+8.3$ & $+2.1\pm0.9$\\
+5 initial points & 78.7 & $+11.5$ & $+10.0$ & $+11.8$ & $+0.8\pm0.8$\\
+20 initial points & 87.7 & $+5.5$ & $+4.5$ & $+4.5$ & $+2.0\pm0.8$\\
+30 chosen experiments & 89.6 & $+5.2$ & $+8.9$ & $+9.8$ & $+0.1\pm1.0$\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Limitations}
 \begin{itemize}
-\item \emph{Space filling} is close: $+2.0\pm1.0$ points, tied in 34 of 40 configurations.
+\item \emph{Space filling} is close: $+2.0\pm1.0$ points, tied in 34 of 40 configurations; level with it with unequal noise per coordinate, very few initial points, or 30 experiments.
 \item \emph{Budget.} The gain is largest with few experiments; with about 100 points random sampling catches up.
 \item \emph{Trajectory experiments}, where only the initial state is chosen, are not covered; there the candidate's rows must be predicted by the current model.
 \item \emph{Protocol.} Following Active E-SINDy, derivatives are exact and only the state is noisy; the library contains the true terms.

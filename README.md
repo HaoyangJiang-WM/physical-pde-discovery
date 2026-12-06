@@ -14,6 +14,15 @@ This repository answers that with one noise model. The model fixes how the equat
 - When experiments are few it pays most: after 11 chosen experiments it recovers the exact equation in 78% of runs, against 65% for random sampling, 70% for ensemble variance and 67% for D-optimal (74 configurations, 256 seeds).
 - Near 100 points random sampling catches up, and on trajectories ensemble variance remains the best criterion.
 
+**Current main method for point experiments: one noise model for all equations together** ([docs/METHOD.md](docs/METHOD.md) 3.2, [RESULTS 22](docs/RESULTS.md)). One state error enters every equation, so the residuals of one experiment have the d × d covariance `S = ΞᵀCΞ ≈ σ²JJᵀ`. Identification whitens by `S` (to first order: the error measured in state space), and the next experiment maximises `log det(I + S^{-1/2} V S^{-1/2})`, its expected information gain. Same identifier for every rule, 11 chosen experiments, exact recovery:
+
+| | random | ensemble variance | D-optimal | space filling | **ours** |
+|---|---|---|---|---|---|
+| 40 configurations, 128 seeds | 74.6 | 77.4 | 75.8 | 82.8 | **84.8** |
+| widened range, 34 configurations, 128 seeds | 83.3 | 84.4 | 87.6 | 89.6 | **92.5** |
+
+Ahead of every rule in all seven robustness settings except space filling, which it ties in three (RESULTS 22). Michaelis–Menten (a conservation law makes `S` singular) and Arrhenius at 10% noise remain losses.
+
 Slides (3 pages, PDF): [slides/noise-aware-active-esindy.pdf](slides/noise-aware-active-esindy.pdf).
 
 ## The idea in one formula
