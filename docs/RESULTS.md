@@ -1062,3 +1062,16 @@ Ours with the per-equation model on the same configurations and seeds: 83.7. The
 | 30 chosen experiments | 89.6 | +5.2 (8/31/1) | +8.9 (15/25/0) | +9.8 (11/29/0) | +0.1 ± 1.0 (2/36/2) |
 
 Against random, ensemble variance and D-optimal the gain holds in every setting. Against space filling it is clear in four settings and level in three (unequal noise per coordinate, which the model does not know; 5 initial points, where the first model is poor; 30 experiments, where both approach saturation).
+
+### Tested, not adopted: averaging the score over the posterior of Ξ
+
+Code: `score_posterior` in `src/joint_noise.py`, acquisition `qrE`. Results: `results/kdd_joint_qrE.json`, `results/kdd_i5_J_qrE.json` (64 seeds).
+
+The score fixes S, at the candidate and in the whitening of the data already taken, at the point estimate of Ξ. The Bayesian expected information gain averages over Ξ instead; here over 16 E-SINDy ensemble members, each rebuilding both. If the closeness of space filling came from a poor plug-in S early on, this should help most with few initial points.
+
+| setting | plug-in (ours) | posterior average | difference | better / tie / worse |
+|---|---|---|---|---|
+| main, 40 configurations | 84.7 | 84.6 | −0.0 ± 0.5 | 0 / 40 / 0 |
+| 5 initial points | 78.7 | 79.6 | +0.9 ± 0.7 | 1 / 39 / 0 |
+
+No effect. The uncertainty of S is not what limits the rule, and the plug-in score is kept.
