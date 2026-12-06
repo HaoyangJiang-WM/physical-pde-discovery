@@ -22,11 +22,17 @@ import experiments as ex
 import small_budget as sb
 
 CFGS = [("arrhenius", 0.05), ("mm", 0.05), ("toggle", 0.05), ("brusselator", 0.05), ("selkov", 0.05), ("lorenz", 0.05), ("hopf", 0.05)]
+LAST = {}
 RULES = ["qr", "maxmin", "variance", "random"]
 
 
 def ideal(base):
     class Ideal(sb.small(base)):
+        def measure(self, i):
+            LAST["p"] = self
+            self.picked = getattr(self, "picked", []) + [self.X[i].tolist()]
+            return super().measure(i)
+
         def _measure(self, X):
             g = np.einsum("npd,pc->ncd", self.lib.grad(X), self.C)               # true slope, [n, c, d]
             sd = self.sigma * np.sqrt((g ** 2).sum(-1))                          # [n, c]
@@ -43,15 +49,17 @@ def run(job):
     r = ex.safe_trial(("ideal", s, nz, f"esindy_wt+{rule}", seed))
     if "error" in r:
         return dict(system=s, noise=nz, rule=rule, seed=seed, error=r["error"])
-    return dict(system=s, noise=nz, rule=rule, seed=seed, log=r["log"])
+    return dict(system=s, noise=nz, rule=rule, seed=seed, log=r["log"], picked=getattr(LAST.get("p"), "picked", []))
 
 
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 64
-    jobs = [(s, nz, r, sd) for s, nz in CFGS for r in RULES for sd in range(n)]
+    cfgs = [c for c in CFGS if c[0] in sys.argv[2].split(",")] if len(sys.argv) > 2 else CFGS
+    cfgs = cfgs + [(c[0], 0.1) for c in cfgs] if len(sys.argv) > 3 else cfgs
+    jobs = [(s, nz, r, sd) for s, nz in cfgs for r in RULES for sd in range(n)]
     with Pool(int(os.environ.get("NPROC", "0")) or None) as pool:
         R = pool.map(run, jobs, chunksize=1)
-    json.dump(R, open("results/ideal_hetero.json", "w"))
+    json.dump(R, open(sys.argv[4] if len(sys.argv) > 4 else "results/ideal_hetero.json", "w"))
     import collections
     g = collections.defaultdict(list)
     for t in R:

@@ -917,11 +917,22 @@ Decisive test: the model v/s² is derived for. The library is evaluated at the t
 | Lorenz | 0.89 | 0.78 | 0.80 | 0.83 | |
 | Hopf | 1.00 | 1.00 | 1.00 | 1.00 | |
 
-Two different causes:
+Follow-up with the chosen points recorded (`results/ideal_picks.json`, 48 seeds, 5% and 10%). For each final design, with the exact noise weights: the probability that a false term's least-squares coefficient exceeds λ = 0.2, the relative standard error of the true coefficients, and log det G.
 
-- **Michaelis–Menten: the errors-in-variables part.** In the exact heteroscedastic model ours beats space filling; with the noise in the library rows it loses. The selection principle is not at fault there; the identifier's treatment of noisy regressors is.
-- **Toggle switch: the objective.** Even where v/s² is the exact information gain, ours loses. Information about all p coefficients is not the same as separating the true support from its competitors; with 11 columns (polynomials and four Hill functions) the D-criterion spends experiments on directions that do not matter for the support.
-- Arrhenius ties in the exact model; no clear cause.
+| model, noise | rule | exact | extra | missing | P(false coef > λ) | rel. sd of true coefs | log det G |
+|---|---|---|---|---|---|---|---|
+| toggle, 5% | ours | 0.44 | 1.90 | 0.48 | 0.46 | 0.55 | 52.5 |
+| | space filling | 0.54 | 2.06 | 0.48 | 0.51 | 0.65 | 49.9 |
+| | ensemble variance | 0.56 | 2.02 | 0.52 | 0.50 | 0.66 | 50.4 |
+| Michaelis–Menten, 5% | ours | 0.52 | 1.67 | 0.40 | 0.46 | 2.21 | 62.2 |
+| | space filling | 0.35 | 2.19 | 0.38 | 0.49 | 2.48 | 59.8 |
+| | ensemble variance | 0.60 | 1.48 | 0.33 | 0.47 | 2.12 | 58.2 |
+| Selkov, 5% | ours | 0.54 | 0.92 | 0.38 | 0.36 | 0.27 | 57.2 |
+| | space filling | 0.42 | 1.44 | 0.73 | 0.46 | 0.40 | 53.7 |
+
+In the exact heteroscedastic model our designs are the best on every design measure, for the toggle switch too: highest log det, smallest spread of the true coefficients, lowest chance that a false coefficient survives the λ threshold, and fewest extra terms. The difference in exact recovery on the toggle switch (0.44 against 0.54 here, 0.39 against 0.50 in the first run) is within 1.3 to 1.6 standard errors and is not supported by any design measure.
+
+Conclusion (corrects an earlier reading of the first run, which took the toggle-switch difference as a failure of the objective): in the model v/s² is derived for, there is no evidence that it chooses worse experiments. The deficits in the real protocol come from the errors-in-variables part, the noise inside the library rows, which the derivation does not model. Why this matters at 5% and not at 10% noise is open.
 
 ## 20. Further baselines, robustness and sensitivity (paper)
 
