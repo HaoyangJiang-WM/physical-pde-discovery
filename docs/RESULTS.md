@@ -974,3 +974,31 @@ Across the 40 configurations of section 17 (256 seeds), the log condition number
 ### Runtime
 
 One CPU core, Lorenz, Selkov and toggle switch at 10% noise, 200 candidates, median per step: our score 1.7 ms, ensemble variance 0.2 ms, D-optimal 0.6 ms; the identifier (the same for all rules) 128 ms.
+
+## 21. The systematic part of the row error (selection only)
+
+Code: `bias_rows` in `src/exact_noise.py`; acquisition `qrB` in `src/experiments.py`. Results: `results/kdd_qrB*.json`.
+
+The regression row is a smoothing of the library around the measured state, and the measured state is itself the true state plus noise. Over the noise, the row therefore equals the library smoothed twice, and its error has a systematic part, b(x) = (Θ(x) − Θ_{2σ²}(x))ξ ≈ −σ²Δf(x), fixed for a given state and missing from s² = ξᵀCξ. The mean squared error of the row is s² + b². At the 1% of states with the smallest predicted noise, actual / predicted residual variance (true coefficients):
+
+| model, noise | s² (the method) | s² + b² |
+|---|---|---|
+| Michaelis–Menten, 5% | 1.81 | 1.02 |
+| Michaelis–Menten, 10% | 2.12 | 1.06 |
+| toggle switch, 5% | 1.16 | 0.86 |
+| Arrhenius, 5% | 1.02 | 0.83 |
+
+Used in the selection score only: at a candidate the state is the one the experiment sets, so b is computed where it is correct. In the identifier b could only be plugged in at the measured state, which overestimates the noise by 1.5 to 12 times near the poles of the Michaelis–Menten terms; it is not used there.
+
+Result, exact recovery after 11 experiments, ours with s² + b² minus ours (40 configurations at 256 seeds, widened range at 64):
+
+| group | difference | better / tie / worse |
+|---|---|---|
+| all 74 | +0.8 ± 0.4 | 3 / 71 / 0 |
+| polynomial systems | +1.0 ± 0.6 | 2 / 16 / 0 |
+| domain models | +0.6 ± 0.6 | 1 / 21 / 0 |
+| widened range | +0.8 ± 0.7 | 0 / 34 / 0 |
+
+At 5% noise: Arrhenius 32.0 against 21.9, toggle switch 42.6 against 38.7, Michaelis–Menten 65.2 against 63.7; ensemble variance stays ahead on the toggle switch (48.8) and Michaelis–Menten (72.7).
+
+The correction is consistent and never harmful, but small; it does not close the gap to ensemble variance on those two models. It is reported as a refinement of the noise model, and the main comparison keeps the score of section 17.

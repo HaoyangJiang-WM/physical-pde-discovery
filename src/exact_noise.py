@@ -62,7 +62,15 @@ def noise_variance(eqs, X):
     return min(min(s2), float(X.var(0).min())) if s2 else None
 
 
-def _weights(cov, e):
+def bias_rows(lib, X, sigma, box):
+    """Systematic error of the regression row: E[a(x) - a_bar(x~) | x] = a(x) - a_{2 sigma^2}(x), the library
+    smoothed twice by the sensor noise (the row a_bar is a smoothing of a(x~), and x~ is itself x smoothed).
+    Plugged in at the given states.  Its product with xi is a residual the noise model C does not contain:
+    zero mean over many experiments but fixed for a given state, about -sigma^2 times the Laplacian of f."""
+    return lib(X) - moments(lib, X, np.sqrt(2.0) * sigma, box)[0]
+
+
+def _weights(cov, e, D=None):
     """1 / sd of a row's residual.  Plug-in: xi^T C xi at the point estimate.  Marginal: the average of
     xi_m^T C xi_m over the ensemble members, = tr(C E[xi xi^T]); every member has its own slope, and the
     structure is not known yet, so the noise is averaged over what the ensemble still considers possible."""
@@ -71,25 +79,28 @@ def _weights(cov, e):
         v = np.einsum("npq,pq->n", cov, e["ensemble"].T @ e["ensemble"] / len(e["ensemble"]))
     else:
         v = np.einsum("p,npq,q->n", e["xi"], cov[:, S][:, :, S], e["xi"]) if len(S) else np.ones(len(cov))
+    if D is not None and len(S):                                    # mean squared error: variance + systematic part squared
+        v = v + (D[:, S] @ e["xi"]) ** 2
     e.setdefault("floor", 1e-3 * np.mean(v) + 1e-300)
     return 1.0 / np.sqrt(v + e["floor"])
 
 
-def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None, marginal=False):
+def identify(lib, X, B, rng, lam, sigma2, test=True, passes=3, box=None, marginal=False, bias=False):
     """E-SINDy on the expected features, each row whitened with its exact residual variance (as noise_aware.identify)."""
     mean, cov = moments(lib, X, np.sqrt(sigma2), box)
     if not (np.isfinite(mean).all() and np.isfinite(cov).all() and np.abs(mean).max() < 1e100):
         raise np.linalg.LinAlgError("non-finite feature moments")
+    D = bias_rows(lib, X, np.sqrt(sigma2), box) if bias else None
     eqs = []
     for c in range(B.shape[-1]):
         Aw, bw = mean, B[:, c]
         for _ in range(passes):
             S, xi, ens = na.esindy(Aw, bw, rng, lam, test)
-            e = dict(c=c, support=S, xi=xi, ensemble=ens, A=Aw, b=bw, sigma2=sigma2, box=box, marginal=marginal)
+            e = dict(c=c, support=S, xi=xi, ensemble=ens, A=Aw, b=bw, sigma2=sigma2, box=box, marginal=marginal, bias=bias)
             e["s2_whitened"] = 1.0                                   # rows are divided by their full standard deviation
             res = bw - Aw[:, S] @ xi
             e["s2_robust"] = float(np.median(res ** 2) / 0.4549)
-            w = _weights(cov, e)
+            w = _weights(cov, e, D)
             Aw, bw = mean * w[:, None], B[:, c] * w
         eqs.append(e)
     return eqs
@@ -99,16 +110,18 @@ def whitened_candidates(eqs, lib, Xc):
     """Candidate rows whitened with their exact noise, one array [Na, 1, p] per equation."""
     A = lib(Xc)
     _, cov = moments(lib, Xc, np.sqrt(eqs[0]["sigma2"]), eqs[0]["box"])
-    return [(A * _weights(cov, e)[:, None])[:, None, :] for e in eqs]
+    D = bias_rows(lib, Xc, np.sqrt(eqs[0]["sigma2"]), eqs[0]["box"]) if eqs[0].get("bias") else None
+    return [(A * _weights(cov, e, D)[:, None])[:, None, :] for e in eqs]
 
 
-def qr_score(eqs, lib, Xc):
+def qr_score(eqs, lib, Xc, bias=False):
     """Pivoted QR on the whitened library (noise_aware.qr_score) with the exact noise of each candidate state."""
     A = lib(Xc)
     _, cov = moments(lib, Xc, np.sqrt(eqs[0]["sigma2"]), eqs[0]["box"])
+    D = bias_rows(lib, Xc, np.sqrt(eqs[0]["sigma2"]), eqs[0]["box"]) if bias or eqs[0].get("bias") else None
     total = 0.0
     for e in eqs:
-        Aw = A * _weights(cov, e)[:, None]
+        Aw = A * _weights(cov, e, D)[:, None]
         G = e["A"].T @ e["A"]
         d = np.sqrt(np.diag(G)); d[d <= 1e-12 * max(d.max(), 1e-300)] = 1.0
         Gi = np.linalg.inv(G / np.outer(d, d) + 1e-6 * np.eye(len(G)))
