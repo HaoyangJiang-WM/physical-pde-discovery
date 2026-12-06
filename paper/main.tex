@@ -11,7 +11,7 @@
 \title{Measure the Error Where It Is Made: State-Space Experimental Design for Sparse Equation Discovery}
 
 \begin{abstract}
-Sparse identification of nonlinear dynamics (SINDy) recovers governing equations from data, and active learning chooses which experiment to run next when experiments are expensive. The selection rules in use, ensemble variance and D-optimal design, rank a candidate by the model's uncertainty there, as if every measurement were equally noisy. They are not. A sensor error $e$ of the same size everywhere enters every equation of the SINDy regression through the library, so one experiment produces a residual vector $r\approx-J(x)e$, with $J$ the Jacobian of the right-hand side: its covariance $S=\sigma^2JJ^\top$ changes with the state by more than an order of magnitude and couples the equations. We show that whitening by $S$ is the same as measuring the error in state space, where the noise is isotropic, and that the information an experiment brings is $\log\det(I+S^{-1}V)$, the model's predictive covariance $V$ against the residual covariance: the ratio of variance to noise, in matrix form. Fitting and selection then use one noise model; selection is greedy D-optimal design on the whitened library, with the $(1-1/e)$ guarantee of submodular maximisation; nothing is tuned. On 40 point-experiment configurations (six polynomial systems and eleven models from biology, chemistry and materials science), with 10 initial and 11 chosen experiments, the method recovers the exact equations in 84.8\% of runs, against 74.6--82.8\% for random sampling, ensemble variance, D-optimal design and space filling with the same identifier, and 62.4--73.2\% with the per-equation noise model. It is worse than none of the rules in any configuration but one.
+Sparse identification of nonlinear dynamics (SINDy) recovers governing equations from data, and active learning chooses which experiment to run next when experiments are expensive. The selection rules in use, ensemble variance and D-optimal design, rank a candidate by the model's uncertainty there, as if every measurement were equally noisy. They are not. A sensor error $e$ of the same size everywhere enters every equation of the SINDy regression through the library, so one experiment produces a residual vector $r\approx-J(x)e$, with $J$ the Jacobian of the right-hand side: its covariance $S=\sigma^2JJ^\top$ changes with the state by more than an order of magnitude and couples the equations. We show that whitening by $S$ is the same as measuring the error in state space, where the noise is isotropic, and that the information an experiment brings is $\log\det(I+S^{-1}V)$, the model's predictive covariance $V$ against the residual covariance: the ratio of variance to noise, in matrix form. Fitting and selection then use one noise model; selection is greedy D-optimal design on the whitened library, with the $(1-1/e)$ guarantee of submodular maximisation; nothing is tuned. On 40 point-experiment configurations (six polynomial systems and eleven models from biology, chemistry and materials science), with 10 initial and 11 chosen experiments, the method recovers the exact equations in 84.8\% of runs, against 74.6--82.8\% for random sampling, ensemble variance, D-optimal design and space filling with the same identifier, and 62.4--73.2\% with the per-equation noise model. Against each of these rules it is worse in at most one of the 40 configurations.
 \end{abstract}
 
 \keywords{active learning, optimal experimental design, sparse regression, equation discovery, SINDy, errors-in-variables, seemingly unrelated regressions}
@@ -33,7 +33,7 @@ with $J=\partial f/\partial x$ the $d\times d$ Jacobian. Two consequences follow
 
 \paragraph{Contributions.}
 \begin{itemize}
-\item We derive the residual covariance $S$ of one experiment, beyond first order by quadrature, and show that whitening by it is equivalent to measuring the error in state space (Proposition~\ref{prop:state}). The identifier becomes a seemingly-unrelated-regressions fit across equations; E-SINDy is otherwise unchanged.
+\item We derive the residual covariance $S$ of one experiment, beyond first order by quadrature, and show that whitening by it is equivalent to measuring the error in state space (Proposition~\ref{prop:state}). The identifier becomes a seemingly unrelated regressions fit across equations; E-SINDy is otherwise unchanged.
 \item We derive the selection score $\log\det(I+S^{-1}V)$, the expected information gain of an experiment, and show that it is greedy D-optimal design on the whitened library with the $(1-1/e)$ guarantee for a fixed noise model (Propositions~\ref{prop:score}, \ref{prop:greedy}). For one equation it is $\log(1+v/s^2)$. We show why the design must cover the whole library and not only the terms believed present (Proposition~\ref{prop:support}).
 \item On 40 configurations, 128 seeds each, the method raises exact recovery after 11 experiments from 62--73\% to 85\%. Ablations attribute the gain to the cross-equation part of $S$ ($+9.6\pm2.0$ points) and to the selection rule ($+2$ to $+10$ over four baselines with the same identifier).
 \item We report the explanations we tested and rejected, and where the method does not help.
@@ -89,7 +89,7 @@ x_{\text{next}}=\arg\max_{x\in\text{pool}}\ \log\det\!\big(I_d+S(x)^{-1/2}\,V(x)
 
 \begin{proposition}[variance over noise]
 \label{prop:score}
-The score~\eqref{eq:score} equals $\log\det(G+\tilde A^\top\tilde A)-\log\det G$ for the candidate's whitened rows $\tilde A=S^{-1/2}(I\otimes a)^\top$, i.e.\ twice the expected information gain about $\Xi$ in the Gaussian linear model. If $S=\sigma^2JJ^\top$ it equals $\log\det(I+J^{-1}VJ^{-\top}/\sigma^2)$: the model's uncertainty mapped to state space, against the sensor noise. For $d=1$ it is $\log(1+v/s^2)$.
+For the candidate's whitened rows $\tilde A=S^{-1/2}(I\otimes a)^\top$ the score~\eqref{eq:score} equals \[\log\det(G+\tilde A^\top\tilde A)-\log\det G,\] i.e.\ twice the expected information gain about $\Xi$ in the Gaussian linear model. If $S=\sigma^2JJ^\top$ it equals $\log\det(I+J^{-1}VJ^{-\top}\!/\sigma^2)$: the model's uncertainty mapped to state space, against the sensor noise. For $d=1$ it is $\log(1+v/s^2)$.
 \end{proposition}
 \noindent\emph{Proof.} The matrix determinant lemma gives the first identity; $S^{-1}V$ and $J^{-1}VJ^{-\top}/\sigma^2$ are similar. $\square$
 
@@ -97,7 +97,7 @@ The score~\eqref{eq:score} equals $\log\det(G+\tilde A^\top\tilde A)-\log\det G$
 
 \begin{proposition}[greedy guarantee]
 \label{prop:greedy}
-For fixed $S$, $F(\mathcal S)=\log\det\big(G_0+\sum_{x\in\mathcal S}\tilde A(x)^\top\tilde A(x)\big)$ is monotone and submodular in the set $\mathcal S$ of chosen experiments, so greedy selection attains at least $(1-1/e)$ of the best increase over sets of the same size \cite{nemhauser1978}.
+For fixed $S$, \[F(\mathcal S)=\log\det\Big(G_0+\sum_{x\in\mathcal S}\tilde A(x)^\top\tilde A(x)\Big)\] is monotone and submodular in the set $\mathcal S$ of chosen experiments, so greedy selection attains at least $(1-1/e)$ of the best increase over sets of the same size \cite{nemhauser1978}.
 \end{proposition}
 \noindent The guarantee is for a fixed noise model; we re-estimate $\hat\Xi$, and with it $S$, after every experiment, as locally optimal designs do. $G$ is standardised by its diagonal, which leaves~\eqref{eq:score} unchanged, with a $10^{-6}$ ridge for numerics.
 
@@ -180,20 +180,20 @@ Designing for the true support only, with the support given by an oracle, recove
 Table~\ref{tab:robust}: the main comparison repeated with one setting changed at a time (40 configurations, 64 seeds, joint noise model as identifier for every rule). The identifier and the score still assume equal Gaussian noise in the first two rows. Against random sampling, ensemble variance and D-optimal design the gain stays between $+4.5$ and $+11.8$ points in every setting. Against space filling it is clear with heavy-tailed noise, 50 or 1000 candidates and 20 initial points ($+1.6$ to $+3.2$, at least two standard errors), and level with unequal noise per coordinate, 5 initial points and 30 chosen experiments ($+0.1$ to $+0.8$).
 
 \begin{table}[t]
-\centering\small
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Robustness and sensitivity: exact recovery of ours (\%) and ours minus each rule (points; for space filling with its standard error over configurations).}
 \label{tab:robust}
 \begin{tabular}{lrrrrr}
 \toprule
-setting & ours & $-$random & $-$variance & $-$D-opt & $-$space filling\\
+setting & ours & random & variance & D-opt & space filling\\
 \midrule
-Student $t_3$ sensor noise & 85.3 & $+9.6$ & $+5.6$ & $+7.5$ & $+1.6\pm0.8$\\
-noise sd 0.5--1.5$\times$ per coordinate & 85.7 & $+7.2$ & $+6.7$ & $+7.3$ & $+0.3\pm0.6$\\
+Student $t_3$ noise & 85.3 & $+9.6$ & $+5.6$ & $+7.5$ & $+1.6\pm0.8$\\
+sd 0.5--1.5$\times$ per coord. & 85.7 & $+7.2$ & $+6.7$ & $+7.3$ & $+0.3\pm0.6$\\
 50 candidates & 83.5 & $+9.6$ & $+7.4$ & $+7.0$ & $+3.2\pm0.9$\\
 1000 candidates & 84.8 & $+10.0$ & $+7.3$ & $+8.3$ & $+2.1\pm0.9$\\
 5 initial points & 78.7 & $+11.5$ & $+10.0$ & $+11.8$ & $+0.8\pm0.8$\\
 20 initial points & 87.7 & $+5.5$ & $+4.5$ & $+4.5$ & $+2.0\pm0.8$\\
-30 chosen experiments & 89.6 & $+5.2$ & $+8.9$ & $+9.8$ & $+0.1\pm1.0$\\
+30 experiments & 89.6 & $+5.2$ & $+8.9$ & $+9.8$ & $+0.1\pm1.0$\\
 \bottomrule
 \end{tabular}
 \end{table}
