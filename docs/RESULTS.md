@@ -1187,3 +1187,39 @@ the largest h|J| (76.6 / 72.0 against 74.6 / 68.4 at 5 / 10%).
 - **Averaging over the posterior matters here** (+2.7 over the plug-in), unlike for points (section 22): a candidate
   trajectory's rows depend on the model through the states it visits.
 - **The joint identifier helps every rule** (random +2.9, ensemble variance +1.5).
+
+## 24. Higher dimension does not widen the gap over space filling
+
+Prediction tested: with 21 points in d >= 4 dimensions, distance-based coverage loses its meaning, so space
+filling should fall towards random while the information criterion should not. Code: `src/highdim.py` (systems,
+`smallhd` protocol, joint identifier for every rule), `src/vertex.py` (where space filling puts its points).
+Results: `results/highdim_0.json` (16 seeds, all systems), `results/highdim_16.json` (seeds 16-63, informative systems).
+
+Systems: Lorenz-96 type in 4, 5 and 6 dimensions (x_i' = (x_{i+1} - x_{i-2}) x_{i-1} - 1.5 x_i + 8 on [-2, 4]^d),
+SEIR (a conservation law), a 4-species mass-action network, two coupled Duffing oscillators (degree-3 library,
+34 terms); every normalised true coefficient >= 0.3. Lorenz-96 in 6 dimensions (168 unknowns) and the coupled
+Duffing oscillators (136 unknowns) stay at 0-6% for every rule with 21 points, so they are left out below.
+
+Exact recovery (%) after k chosen experiments, 8 configurations (Lorenz-96 4 and 5, SEIR, network; 5 and 10%), 64 seeds:
+
+| k | random | ensemble variance | D-optimal | space filling | ours |
+|---|---|---|---|---|---|
+| 3 | 34.6 | 39.5 | 45.7 | 50.4 | **55.1** |
+| 7 | 71.7 | 75.6 | 77.7 | **85.7** | 83.6 |
+| 11 | 94.5 | 95.7 | 97.5 | **98.0** | 97.5 |
+
+Ours minus space filling after 11: -0.6 ± 0.4 (0/8/0); minus D-optimal 0.0 ± 1.2; minus random +2.9 ± 2.0.
+
+**The prediction fails.** Space filling does not degrade at d = 4-5. The reason (`python src/vertex.py`, noise-free,
+degree-2 library, box [-1, 1]^d, 200 runs): the candidate farthest from the measured states moves towards the
+vertices as d grows, which is where polynomial features are largest, so space filling becomes a noise-blind
+D-optimal design. Share of D-optimal's gain in log det(A^T A) over random that space filling reaches:
+
+| d | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| mean radius of picks (random 0.5-0.56) | 0.52 | 0.64 | 0.71 | 0.74 |
+| radius of D-optimal picks | 0.88 | 0.88 | 0.83 | 0.79 |
+| share of the D-optimal gain | 29% | 59% | 79% | 87% |
+
+So in higher dimension what space filling lacks is only the noise model, and on these systems 21 points already
+bring every rule near the ceiling after 11 experiments.
