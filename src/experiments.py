@@ -36,6 +36,7 @@ import noise_aware as na
 import state_estimation as se
 import exact_noise as xn
 import joint_noise as jn
+import traj_joint as tj
 
 ODE_ARMS = ["esindy+variance", "esindy+dopt", "esindy+random", "esindy_w+random", "esindy_t+random",
             "esindy_wt+random", "esindy_wt+variance", "esindy_wt+iopt"]
@@ -131,6 +132,7 @@ class Trajectories:
         self.Ys = []                            # raw noisy trajectories, for identifiers that need them
 
     def _measure(self, x0):
+        self.X0 = getattr(self, "X0", []) + [np.array(x0, float)]
         y = na.simulate(self.lib, self.C, x0[None], **self.sim)
         y = y + self.sigma * self.env.standard_normal(y.shape)
         self.Ys.append(y[0])
@@ -308,6 +310,8 @@ def run_trial(args):
         if smooth:                                 # E-step with the current model, then identify again
             s2 = se.noise_variance(eqs)
             eqs = na.identify(prob.smoothed(eqs, s2), rng, prob.lam, True, "t" in flags, prob.block)
+        if eqs is not None and protocol == "traj" and "J" in flags:      # all rows and equations of a trajectory together
+            eqs = tj.identify(rows, rng, prob.lam, "t" in flags, prob.block, eqs)
         if step in checks:
             mask = np.zeros_like(prob.truth)
             for e in eqs:
@@ -319,7 +323,9 @@ def run_trial(args):
         cand, idx = prob.smoothed_candidates(eqs, s2) if smooth else prob.candidates(eqs)
         if acq in ("iopt", "qr") and "w" not in flags and not baseline:      # the acquisition whitens the data itself
             eqs = na.whitened(eqs, rows, prob.block)
-        score = (na.variance_score(eqs, cand) if acq == "variance" else
+        score = (tj.score(eqs, cand) if acq == "qr" and "jtraj" in eqs[0] else
+                 tj.score_members(eqs, prob, idx) if acq == "qrE" and "jtraj" in eqs[0] else
+                 na.variance_score(eqs, cand) if acq == "variance" else
                  na.prediction_score(eqs, cand) if acq == "iopt" else
                  jn.score(eqs, prob.lib, prob.X) if acq == "qr" and exact and "joint" in eqs[0] else
                  jn.score_posterior(eqs, prob.lib, prob.X) if acq == "qrE" and exact and "joint" in eqs[0] else
@@ -334,7 +340,12 @@ def run_trial(args):
                  na.qr_score(eqs, cand) if acq == "qr" else
                  prob.member_score(eqs, acq) if acq in ("ydis", "kl") else
                  na.dopt_score(eqs, cand) if acq in ("dopt", "dflat", "dsteep") else rng.random(len(idx)))
-        if acq in ("maxmin", "blade"):          # baselines: space filling, and uncertainty + space filling (BLADE-style, equal-weight ranks)
+        if acq in ("maxmin", "blade") and protocol == "traj":     # space filling over initial states
+            M, w = np.array(prob.X0), prob.hi - prob.lo
+            dist = np.sqrt((((prob.actions[idx][:, None, :] - M[None]) / w) ** 2).sum(-1)).min(1)
+            score = dist if acq == "maxmin" else (np.argsort(np.argsort(np.nan_to_num(na.variance_score(eqs, cand), nan=-np.inf)))
+                                                   + np.argsort(np.argsort(dist)))
+        elif acq in ("maxmin", "blade"):          # baselines: space filling, and uncertainty + space filling (BLADE-style, equal-weight ranks)
             M, w = np.concatenate(prob.Xn), getattr(prob, "whi", prob.hi) - getattr(prob, "wlo", prob.lo)
             dist = np.sqrt((((prob.X[:, None, :] - M[None]) / w) ** 2).sum(-1)).min(1)
             score = dist if acq == "maxmin" else (np.argsort(np.argsort(np.nan_to_num(na.variance_score(eqs, cand), nan=-np.inf)))

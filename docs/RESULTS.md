@@ -1137,3 +1137,53 @@ Noisy derivatives (Gaussian, the same fraction of their RMS over the box as the 
 | **ours** | 53.3 | |
 
 Every rule loses about 30 points; the order is unchanged; the margin over space filling is within noise.
+
+## 23. Trajectory experiments with the joint noise model
+
+Code: `src/traj_joint.py` (identifier flag `J` on the `traj` protocol; acquisitions `qr` plug-in, `qrE` averaged over
+the posterior), `src/s_traj.py` (diagnostic). Protocol of How Low Can You Go? / section 6: 1 initial trajectory of
+10 samples, 9 chosen from 100 Latin-hypercube initial states; 4 polynomial systems at 5 and 10% noise.
+
+**Noise model.** A trajectory's K integral rows reuse its n measured states, so the residual vector of the whole
+trajectory (K d entries) has covariance S = sigma^2 R R^T, R = dr/dm = dB - dA . Xi (K d x n d). It couples rows
+(neighbouring windows share states) and equations (one state error enters every equation). The per-equation model
+(`esindy_wt`) keeps the first coupling only. For K = 1 with the derivative observed, S is the d x d matrix of
+section 22. Selection: log det(I + A_w G^-1 A_w^T) on the candidate's whitened predicted rows.
+
+**Why the noise model has little to choose from here.** With window 1 and the trapezoid rule, a row's residual is
+    r_k = (e_{k+1} - e_k) - (h/2)(J_k e_k + J_{k+1} e_{k+1}),
+a state-independent difference plus a part of order h|J|. Across candidates, the per-dimension geometric mean of S
+(`python src/s_traj.py`, true model) varies by:
+
+| system | h | median h·|J|₂ on trajectories | points: 90/10 ratio | trajectories: 90/10 ratio |
+|---|---|---|---|---|
+| Lorenz | 0.01 | 0.24 | 10.4 | 1.03 |
+| Van der Pol | 0.1 | 0.75 | 23.8 | 1.32 |
+| Hopf | 0.1 | 0.30 | 66.5 | 1.01 |
+| Lotka–Volterra | 0.1 | 0.24 | 7.9 | 1.06 |
+
+A point experiment observes the derivative, where the noise is J e and nothing else; a finely sampled trajectory
+observes differences, where the noise is mostly e_{k+1} - e_k, the same for every candidate. The score then reduces
+to an information criterion on predicted rows with nearly constant noise.
+
+**Results** (`results/trajJ_pilot.json`, `trajJ_pilot_qrE.json`, `trajJ_b.json`; 8 configurations, 128 seeds).
+Exact recovery (%) after k chosen trajectories, mean over configurations; last row: mean over the 9 steps.
+
+| k | random (per-eq.) | variance (per-eq.) | random | variance | D-optimal | space filling | ours, plug-in | **ours, averaged** |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 12.0 | 23.2 | 14.8 | 26.8 | 24.1 | 26.2 | 19.2 | 27.2 |
+| 3 | 28.6 | 58.5 | 33.7 | 64.5 | 55.2 | 56.5 | 47.9 | 57.9 |
+| 4 | 44.5 | 79.4 | 50.4 | 81.5 | 76.6 | 74.5 | 73.8 | 77.9 |
+| 9 | 82.6 | 92.0 | 83.5 | 92.0 | 93.5 | 91.0 | 93.3 | 92.9 |
+| mean | 45.2 | 61.2 | 48.1 | 62.7 | 61.2 | 60.0 | 59.4 | 62.0 |
+
+Columns 3-8 use the joint identifier. Ours (averaged over 16 ensemble members, each simulating the candidate) minus:
+ensemble variance -0.7 ± 1.0 (2/3/3), D-optimal +0.8 ± 0.5 (0/8/0), space filling +2.0 ± 1.7 (4/1/3),
+random +14.0 ± 2.1 (8/0/0), plug-in +2.7 ± 0.6 (5/3/0). Ahead of ensemble variance on Van der Pol, the system with
+the largest h|J| (76.6 / 72.0 against 74.6 / 68.4 at 5 / 10%).
+
+- **Level with ensemble variance**, as section 6 found with the per-equation model; the cause is now explained by the
+  row noise above, not by the criterion.
+- **Averaging over the posterior matters here** (+2.7 over the plug-in), unlike for points (section 22): a candidate
+  trajectory's rows depend on the model through the states it visits.
+- **The joint identifier helps every rule** (random +2.9, ensemble variance +1.5).

@@ -272,11 +272,26 @@ sd 0.5--1.5$\times$ per coord. & 85.7 & $+7.2$ & $+6.7$ & $+7.3$ & $+0.3\pm0.6$\
 \end{tabular}
 \end{table}
 
+\subsection{Trajectory experiments}
+\label{sec:traj}
+In the protocol of \cite{larranaga2026low} an experiment chooses an initial state and records a trajectory of 10 noisy samples; the rows are the integral form $x(t_{k+1})-x(t_k)=\tfrac h2(\Theta(x_k)+\Theta(x_{k+1}))\Xi$. All $K$ rows and $d$ equations of a trajectory reuse the same $n$ measured states, so the residual vector of the trajectory has covariance $S=\sigma^2RR^\top$ with $R=\partial r/\partial\tilde x$ ($Kd\times nd$); for one row with the derivative observed it is Eq.~\eqref{eq:S}. The identifier and the score carry over unchanged with this $S$; since a candidate's rows depend on the states it will visit, the score is averaged over the E-SINDy ensemble, each member simulating the candidate itself.
+
+\begin{proposition}[the noise of a trajectory row]
+\label{prop:traj}
+To first order in $e$, the residual of row $k$ is
+\[
+r_k=(e_{k+1}-e_k)-\tfrac h2\big(J_ke_k+J_{k+1}e_{k+1}\big)+O(h^3),
+\]
+the difference of two sensor errors, which does not depend on the state, plus a term of order $h\lVert J\rVert$.
+\end{proposition}
+\noindent So a point experiment, which observes the derivative, has the noise $Je$ and nothing else, while a finely sampled trajectory has mostly $e_{k+1}-e_k$, the same for every candidate. On the four systems of this protocol the median of $h\lVert J\rVert_2$ along trajectories is 0.24--0.75, and the per-dimension geometric mean of $S$ varies between the 10th and 90th percentile of candidates by a factor of 1.01--1.32, against 7.9--66.5 between candidate points. The noise model has little to choose from: on the four systems at 5 and 10\% noise (1 initial and 9 chosen trajectories from 100 candidates, 128 seeds), mean exact recovery over the 9 steps is 62.0\% for the averaged score, 62.7\% for ensemble variance, 61.2\% for D-optimal design, 60.0\% for space filling and 48.1\% for random sampling, all with the joint identifier; the plug-in score reaches 59.4\%. Our score is level with ensemble variance ($-0.7\pm1.0$; better in 2 configurations, worse in 3), and the two in which it is ahead are Van der Pol, the system with the largest $h\lVert J\rVert$ (72.0\% against 68.4\% at 10\% noise). The joint identifier still helps every rule: random sampling rises from 45.2\% to 48.1\% and ensemble variance from 61.2\% to 62.7\%. The noise model of the selection pays where the experiment observes derivatives, or where $h\lVert J\rVert$ is of order one.
+
+
 \subsection{Limitations}
 \begin{itemize}
 \item \emph{Space filling} is close: $+2.0\pm1.0$ points, tied in 34 of 40 configurations; level with it with unequal noise per coordinate, very few initial points, or 30 experiments. Where $S$ has rank one (a single equation, or a conservation law) the method has nothing over space filling.
 \item \emph{Budget.} The gain is largest with few experiments; with about 100 points random sampling catches up.
-\item \emph{Trajectory experiments}, where only the initial state is chosen, are not covered; there the candidate's rows must be predicted by the current model.
+\item \emph{Trajectory experiments.} With finely sampled trajectories the noise of a candidate hardly depends on the state (Proposition~\ref{prop:traj}), and our score is level with ensemble variance (Section~\ref{sec:traj}).
 \item \emph{Protocol.} Following Active E-SINDy, derivatives are exact in the main runs; with noisy derivatives the order of the rules holds but the margin over space filling is within noise, and $S$ does not include the derivative noise. The library contains the true terms.
 \item \emph{Local design.} $S$ uses the current estimate. Averaging the score over the ensemble's estimates changes nothing, so this is not what limits the method in our runs, but a badly wrong first model gives a wrong $S$.
 \end{itemize}
