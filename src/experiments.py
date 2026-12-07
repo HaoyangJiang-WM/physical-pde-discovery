@@ -84,7 +84,7 @@ class Points:
     def _states(self, n):
         return self.lo + (self.hi - self.lo) * self.env.random((n, self.lib.d))
 
-    noise_kind = "gauss"                        # robustness runs (kdd.py): "t3" heavy tails, "aniso" a different sd per coordinate
+    noise_kind = "gauss"                        # robustness runs (kdd.py): "t3" heavy tails, "aniso" a different sd per coordinate, "dnoise" noisy derivatives
 
     def _noise(self, shape):
         if self.noise_kind == "t3":                                 # Student t, 3 dof, scaled to unit variance
@@ -98,7 +98,13 @@ class Points:
         noisy = X + self.sigma * self._noise(X.shape)
         self.H = getattr(self, "H", []) + [na.laplacian(self.lib, noisy, 1e-3 * (self.hi - self.lo))]
         self.Xn = getattr(self, "Xn", []) + [noisy]             # measured states, for the exact noise model (exact_noise.py)
-        return self.lib(noisy), self.lib(X) @ self.C, self.lib.grad(noisy), None
+        y = self.lib(X) @ self.C
+        if self.noise_kind == "dnoise":                             # derivatives noisy too, same fraction of their RMS over the box
+            if not hasattr(self, "_dsd"):
+                Z = self.lo + (self.hi - self.lo) * np.random.default_rng(7).random((4000, self.lib.d))
+                self._dsd = self.sigma / np.sqrt(np.mean(Z ** 2)) * np.sqrt(np.mean((self.lib(Z) @ self.C) ** 2, 0))
+            y = y + self._dsd * self.env.standard_normal(y.shape)
+        return self.lib(noisy), y, self.lib.grad(noisy), None
 
     def debiased(self, rows, sigma2):           # second-order correction: E a(x + e) = a(x) + sigma^2/2 * Laplacian a(x)
         return (rows[0] - 0.5 * sigma2 * np.concatenate(self.H),) + tuple(rows[1:])

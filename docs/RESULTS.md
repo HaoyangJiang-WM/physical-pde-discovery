@@ -1110,3 +1110,30 @@ The bound of the paper's proposition (every term must be precise), Σ_j ε_j(Σ_
 | 5 initial points | 78.7 | 75.7 | +3.0 ± 1.3 | 6 / 32 / 2 |
 
 The direct target is worse, and falls below space filling (83.6, 77.9). It acts on the current estimate twice: the estimated support decides which terms count as false, and the estimated values decide how far a true term is from the threshold. Early, both are wrong, and the score spends the budget on the terms the estimate already doubts. The information gain treats all coefficients alike and is robust to that. The proposition stays as the explanation of why the whole library must be covered; the selection score is unchanged.
+
+### 22.x BLADE-style hybrid and noisy derivatives with the joint noise model
+
+`RULES=blade IDENT=esindy_wtuJ python src/kdd.py baselines 128` (74 configurations, seeds 0-127) and
+`IDENT=esindy_wtuJ python src/kdd.py dnoise 64` (40 configurations, seeds 0-63); tables: `python src/kdd_table.py joint`.
+
+BLADE-style hybrid (sum of the ranks of ensemble variance and distance), same identifier as every other rule:
+
+| range | space filling | BLADE-style | ours | ours − BLADE |
+|---|---|---|---|---|
+| initial (40) | 82.8 | 80.4 | 84.8 | +4.3 ± 1.5 (11/28/1) |
+| widened (34) | 89.6 | 88.0 | 92.5 | +4.5 ± 1.9 (9/24/1) |
+| all (74) | 85.9 | 83.9 | 88.3 | +4.4 ± 1.2 (20/52/2) |
+
+At k = 3 / 7 / 11 in the initial range: BLADE-style 56.8 / 77.1 / 80.4. It is below space filling: its variance half pulls it to the edge of the box.
+
+Noisy derivatives (Gaussian, the same fraction of their RMS over the box as the state noise; neither the identifier nor the score models it):
+
+| rule | exact (%) | ours − rule |
+|---|---|---|
+| random | 44.8 (13/26/1) | +8.5 ± 2.1 |
+| ensemble variance | 49.5 (8/31/1) | +3.8 ± 1.6 |
+| D-optimal | 48.3 (5/35/0) | +5.0 ± 1.4 |
+| space filling | 51.6 (2/38/0) | +1.7 ± 1.1 |
+| **ours** | 53.3 | |
+
+Every rule loses about 30 points; the order is unchanged; the margin over space filling is within noise.

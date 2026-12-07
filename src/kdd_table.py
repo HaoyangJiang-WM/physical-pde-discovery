@@ -77,7 +77,12 @@ def joint():
     wide = load("joint_wide")
     if wide:
         table(by_config(wide), rules, title="Joint noise model, widened range, 34 configurations, seeds 0-127")
-    for g in ["t3", "aniso", "c50", "c1000", "i5", "i20", "long"]:
+    blade = load("baselines_J_blade")
+    if blade and wide:
+        both = {k: v for k, v in list(runs.items()) + list(wide.items()) if k[3] in ("maxmin", "qr")}
+        both.update(blade)
+        table(by_config(both), ["maxmin", "blade", "qr"], title="BLADE-style hybrid, joint noise model, 74 configurations, seeds 0-127")
+    for g in ["t3", "aniso", "dnoise", "c50", "c1000", "i5", "i20", "long"]:
         r = load(g + "_J")
         if r:
             table(by_config(r), rules, title=f"{g}, joint noise model, after the last chosen experiment")

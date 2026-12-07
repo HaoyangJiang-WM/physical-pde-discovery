@@ -12,7 +12,7 @@
 \title{Measure the Error Where It Is Made: State-Space Experimental Design for Sparse Equation Discovery}
 
 \begin{abstract}
-Sparse identification of nonlinear dynamics (SINDy) recovers governing equations from data, and active learning chooses which experiment to run next when experiments are expensive. The selection rules in use, ensemble variance and D-optimal design, rank a candidate by the model's uncertainty there, as if every measurement were equally noisy. They are not. A sensor error $e$ of the same size everywhere enters every equation of the SINDy regression through the library, so one experiment produces a residual vector $r\approx-J(x)e$, with $J$ the Jacobian of the right-hand side: its covariance $S=\sigma^2JJ^\top$ changes with the state by more than an order of magnitude and couples the equations. We show that whitening by $S$ is the same as measuring the error in state space, where the noise is isotropic, and that the information an experiment brings is $\log\det(I+S^{-1}V)$, the model's predictive covariance $V$ against the residual covariance: the ratio of variance to noise, in matrix form. Fitting and selection then use one noise model; selection is greedy D-optimal design on the whitened library, with the $(1-1/e)$ guarantee of submodular maximisation; nothing is tuned. On 40 point-experiment configurations (six polynomial systems and eleven models from biology, chemistry and materials science), with 10 initial and 11 chosen experiments, the method recovers the exact equations in 84.8\% of runs, against 74.6--82.8\% for random sampling, ensemble variance, D-optimal design and space filling with the same identifier, and 62.4--73.2\% with the per-equation noise model. Against each of these rules it is worse in at most one of the 40 configurations.
+Sparse identification of nonlinear dynamics (SINDy) recovers governing equations from data, and active learning chooses which experiment to run next when experiments are expensive. The selection rules in use, ensemble variance and D-optimal design, rank a candidate by the model's uncertainty there, as if every measurement were equally noisy. They are not. A sensor error $e$ of the same size everywhere enters every equation of the SINDy regression through the library, so one experiment produces a residual vector $r\approx-J(x)e$, with $J$ the Jacobian of the right-hand side: its covariance $S=\sigma^2JJ^\top$ changes with the state by more than an order of magnitude and couples the equations. We show that whitening by $S$ is the same as measuring the error in state space, where the noise is isotropic, and that the information an experiment brings is $\log\det(I+S^{-1}V)$, the model's predictive covariance $V$ against the residual covariance: the ratio of variance to noise, in matrix form. Fitting and selection then use one noise model; selection is greedy D-optimal design on the whitened library, with the $(1-1/e)$ guarantee of submodular maximisation; nothing is tuned. On 40 point-experiment configurations (six polynomial systems and eleven models from biology, chemistry and materials science), with 10 initial and 11 chosen experiments, the method recovers the exact equations in 84.8\% of runs, against 74.6--82.8\% for random sampling, ensemble variance, D-optimal design, space filling and a BLADE-style hybrid with the same identifier, and 62.4--73.2\% with the per-equation noise model. Against each of these rules it is worse in at most one of the 40 configurations.
 \end{abstract}
 
 \keywords{active learning, optimal experimental design, sparse regression, equation discovery, SINDy, errors-in-variables, seemingly unrelated regressions}
@@ -36,7 +36,7 @@ with $J=\partial f/\partial x$ the $d\times d$ Jacobian. Two consequences follow
 \begin{itemize}
 \item We derive the residual covariance $S$ of one experiment, beyond first order by quadrature, and show that whitening by it is equivalent to measuring the error in state space (Proposition~\ref{prop:state}). The identifier becomes a seemingly unrelated regressions fit across equations; E-SINDy is otherwise unchanged.
 \item We derive the selection score $\log\det(I+S^{-1}V)$, the expected information gain of an experiment, and show that it is greedy D-optimal design on the whitened library with the $(1-1/e)$ guarantee for a fixed noise model (Propositions~\ref{prop:score}, \ref{prop:greedy}). For one equation it is $\log(1+v/s^2)$. We show why the design must cover the whole library and not only the terms believed present (Proposition~\ref{prop:support}).
-\item On 40 configurations, 128 seeds each, the method raises exact recovery after 11 experiments from 62--73\% to 85\%. Ablations attribute the gain to the cross-equation part of $S$ ($+9.6\pm2.0$ points) and to the selection rule ($+2$ to $+10$ over four baselines with the same identifier).
+\item On 40 configurations, 128 seeds each, the method raises exact recovery after 11 experiments from 62--73\% to 85\%. Ablations attribute the gain to the cross-equation part of $S$ ($+9.6\pm2.0$ points) and to the selection rule ($+2$ to $+10$ over five baselines with the same identifier).
 \item We report the explanations we tested and rejected, and where the method does not help.
 \end{itemize}
 
@@ -123,7 +123,7 @@ $z\sim\mathcal N(0,1)$. For a false term $\epsilon_j$ is the constant $2\Phi(-\s
 \subsection{Setup}
 \paragraph{Systems.} Six polynomial systems (Lorenz, Chen, Van der Pol, Duffing, Hopf, Lotka--Volterra; monomials of degree 1--3) at 5, 10 and 20\% noise, and eleven models from biology, chemistry and materials science (SIR, FitzHugh--Nagumo, Selkov, genetic toggle switch, Michaelis--Menten, Brusselator, reversible binding, Arrhenius reaction, Allen--Cahn, grain growth, Landau ferroelectric) at 5 and 10\%, with libraries that contain Hill, Michaelis--Menten and Arrhenius terms and distractors: 40 configurations. A further 34 let experiments leave the initial range (box widened by half its width on each side). Noise is a fraction of the RMS state.
 \paragraph{Protocol.} 10 random initial experiments, then 11 chosen one by one from 200 fresh random candidates; 128 seeds per configuration. Within a seed every rule sees the same system, initial data and candidate pools.
-\paragraph{Rules.} Random sampling; ensemble variance (Active E-SINDy); D-optimal design (the baseline of \cite{larranaga2026low}); space filling (the candidate farthest from the measured states); ours. Unless stated, all use the identifier of Section~\ref{sec:noise}, so differences between rules are due to selection alone.
+\paragraph{Rules.} Random sampling; ensemble variance (Active E-SINDy); D-optimal design (the baseline of \cite{larranaga2026low}); space filling (the candidate farthest from the measured states); a BLADE-style hybrid \cite{blade} (the sum of the ranks of ensemble variance and of that distance); ours. Unless stated, all use the identifier of Section~\ref{sec:noise}, so differences between rules are due to selection alone.
 \paragraph{Statistics.} Exact recovery averaged over configurations; mean paired difference with its standard error over configurations; number of configurations in which ours is better, tied or worse (difference beyond two standard errors over seeds).
 
 \subsection{Main result}
@@ -140,6 +140,7 @@ random & 48.7 & 69.1 & 74.6 & $+10.2\pm2.2$ (17/22/1)\\
 ensemble variance & 54.6 & 74.0 & 77.4 & $+7.4\pm1.8$ (15/24/1)\\
 D-optimal & 54.1 & 72.6 & 75.8 & $+9.0\pm2.0$ (16/24/0)\\
 space filling & 56.4 & 78.1 & 82.8 & $+2.0\pm1.0$ (6/34/0)\\
+BLADE-style & 56.8 & 77.1 & 80.4 & $+4.3\pm1.5$ (11/28/1)\\
 \textbf{ours} & \textbf{58.6} & \textbf{80.6} & \textbf{84.8} & \\
 \bottomrule
 \end{tabular}
@@ -160,7 +161,7 @@ one regression, diagonal of $S$ only & 75.1 & 63.7\\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:main}. Polynomial systems: 97.1\% against 90.6 / 90.0 / 92.0 / 94.9 (random, ensemble variance, D-optimal, space filling). Domain models: 74.7\% against 61.4 / 67.0 / 62.5 / 72.8. When experiments may leave the initial range (34 configurations, 128 seeds) the order is the same: 92.5\% against 83.3 / 84.4 / 87.6 / 89.6, ahead of space filling by $+2.9\pm1.2$ (6 configurations better, 1 worse). The largest gains are on Lorenz at 20\% noise (83.6\% against 56.2\%) and Selkov at 10\% (72.7\% against 50.8\%); the loss is the Arrhenius model at 10\% noise (47.7\% against 61.7\%).
+Table~\ref{tab:main}. Polynomial systems: 97.1\% against 90.6 / 90.0 / 92.0 / 94.9 (random, ensemble variance, D-optimal, space filling). Domain models: 74.7\% against 61.4 / 67.0 / 62.5 / 72.8. When experiments may leave the initial range (34 configurations, 128 seeds) the order is the same: 92.5\% against 83.3 / 84.4 / 87.6 / 89.6 / 88.0 (BLADE-style), ahead of space filling by $+2.9\pm1.2$ (6 configurations better, 1 worse). The largest gains are on Lorenz at 20\% noise (83.6\% against 56.2\%) and Selkov at 10\% (72.7\% against 50.8\%); the loss is the Arrhenius model at 10\% noise (47.7\% against 61.7\%).
 
 \begin{figure}[t]
 \centering
@@ -212,7 +213,7 @@ toggle switch & 37.5 & 52.7 & 38.7 & 51.6 & \textbf{64.5} & 69.1 & 88.3 & 87.5 &
 \label{fig:gap}
 \end{figure}
 
-\paragraph{Selection with the full noise model.} With the identifier fixed, the score~\eqref{eq:score} is ahead of every rule that ignores the noise ($+7$ to $+10$ points) and of space filling ($+2.0\pm1.0$, never worse). Space filling is the strongest baseline: it beats both uncertainty rules, which are drawn to the edge of the box where $S$ is largest.
+\paragraph{Selection with the full noise model.} With the identifier fixed, the score~\eqref{eq:score} is ahead of every rule that ignores the noise ($+7$ to $+10$ points) and of space filling ($+2.0\pm1.0$, never worse). Space filling is the strongest baseline: it beats both uncertainty rules, which are drawn to the edge of the box where $S$ is largest, and the BLADE-style hybrid, which is pulled there by its variance half (80.4\% against 82.8\%).
 
 \begin{figure*}[t]
 \centering
@@ -249,7 +250,7 @@ posterior-averaged score & 84.7 & 84.6 & 78.7 & 79.6\\
 With the per-equation noise model our rule lost to ensemble variance on the toggle switch and Michaelis--Menten at 5\% noise. Before finding the cross-equation term we tested and rejected: an error of the noise formula (predicted and measured residual variance agree within 0.91--1.03 with the true coefficients), the plug-in estimate of the noise (the loss remained with the true coefficients and $\sigma$), the bootstrap of the identifier, and the collinearity of the library (its condition number does not predict the effect of dividing by the noise, Spearman $-0.01$ over 40 configurations). A scaling argument in the library degree for where the rules measure was not supported either. The systematic part of the row error, $b(x)=(\Theta(x)-\Theta_{2\sigma^2}(x))\Xi\approx-\sigma^2\Delta f(x)$, is also missing from $S$; adding it to the per-equation score calibrates the noise at the flattest states but gains only $+0.8\pm0.4$ points.
 
 \subsection{Robustness and sensitivity}
-Table~\ref{tab:robust}: the main comparison repeated with one setting changed at a time (40 configurations, 64 seeds, joint noise model as identifier for every rule). The identifier and the score still assume equal Gaussian noise in the first two rows. Against random sampling, ensemble variance and D-optimal design the gain stays between $+4.5$ and $+11.8$ points in every setting. Against space filling it is clear with heavy-tailed noise, 50 or 1000 candidates and 20 initial points ($+1.6$ to $+3.2$, at least two standard errors), and level with unequal noise per coordinate, 5 initial points and 30 chosen experiments ($+0.1$ to $+0.8$).
+Table~\ref{tab:robust}: the main comparison repeated with one setting changed at a time (40 configurations, 64 seeds, joint noise model as identifier for every rule). In the first row the derivatives carry Gaussian noise too, with the same fraction of their RMS as the states, which neither the identifier nor the score models; in the next two the identifier and the score still assume equal Gaussian noise on the states. With noisy derivatives every rule loses about 30 points, and the order of the rules is unchanged. Against random sampling, ensemble variance and D-optimal design the gain stays between $+3.8$ and $+11.8$ points in every setting. Against space filling it is clear with heavy-tailed noise, 50 or 1000 candidates and 20 initial points ($+1.6$ to $+3.2$, at least two standard errors), and level with noisy derivatives, unequal noise per coordinate, 5 initial points and 30 chosen experiments ($+0.1$ to $+1.7$).
 
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
@@ -259,6 +260,7 @@ Table~\ref{tab:robust}: the main comparison repeated with one setting changed at
 \toprule
 setting & ours & random & variance & D-opt & space filling\\
 \midrule
+noisy derivatives & 53.3 & $+8.5$ & $+3.8$ & $+5.0$ & $+1.7\pm1.1$\\
 Student $t_3$ noise & 85.3 & $+9.6$ & $+5.6$ & $+7.5$ & $+1.6\pm0.8$\\
 sd 0.5--1.5$\times$ per coord. & 85.7 & $+7.2$ & $+6.7$ & $+7.3$ & $+0.3\pm0.6$\\
 50 candidates & 83.5 & $+9.6$ & $+7.4$ & $+7.0$ & $+3.2\pm0.9$\\
@@ -275,7 +277,7 @@ sd 0.5--1.5$\times$ per coord. & 85.7 & $+7.2$ & $+6.7$ & $+7.3$ & $+0.3\pm0.6$\
 \item \emph{Space filling} is close: $+2.0\pm1.0$ points, tied in 34 of 40 configurations; level with it with unequal noise per coordinate, very few initial points, or 30 experiments. Where $S$ has rank one (a single equation, or a conservation law) the method has nothing over space filling.
 \item \emph{Budget.} The gain is largest with few experiments; with about 100 points random sampling catches up.
 \item \emph{Trajectory experiments}, where only the initial state is chosen, are not covered; there the candidate's rows must be predicted by the current model.
-\item \emph{Protocol.} Following Active E-SINDy, derivatives are exact and only the state is noisy; the library contains the true terms.
+\item \emph{Protocol.} Following Active E-SINDy, derivatives are exact in the main runs; with noisy derivatives the order of the rules holds but the margin over space filling is within noise, and $S$ does not include the derivative noise. The library contains the true terms.
 \item \emph{Local design.} $S$ uses the current estimate. Averaging the score over the ensemble's estimates changes nothing, so this is not what limits the method in our runs, but a badly wrong first model gives a wrong $S$.
 \end{itemize}
 

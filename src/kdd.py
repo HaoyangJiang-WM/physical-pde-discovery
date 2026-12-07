@@ -6,6 +6,7 @@ candidates, identifier esindy_wtu in every arm), 64 seeds (0 to 63).
     baselines    space filling (maximin distance) and a BLADE-style hybrid (ranks of ensemble variance + distance),
                  on the 74 configurations; the other rules at seeds 0-63 come from the section-17 files
     t3, aniso    sensor noise heavy-tailed (Student t, 3 dof) or with a different sd per coordinate (0.5 to 1.5);
+    dnoise       the derivatives noisy too, Gaussian with the same fraction of their RMS over the box;
                  the identifier and the rule still assume equal Gaussian noise
     c50, c1000   50 or 1000 candidates per step instead of 200
     i5, i20      5 or 20 initial points instead of 10
@@ -32,7 +33,7 @@ SUFFIX = "" if IDENT == "esindy_wtu" else "_" + IDENT.removeprefix("esindy_wtu")
 if os.environ.get("RULES"):                                   # e.g. RULES=qrE: only these rules, file kdd_<group><SUFFIX>_<rules>.json
     RULES = os.environ["RULES"].split(",")
     SUFFIX += "_" + "_".join(RULES)
-VARIANTS = dict(t3=dict(noise_kind="t3"), aniso=dict(noise_kind="aniso"), c50=dict(n_cand=50), c1000=dict(n_cand=1000),
+VARIANTS = dict(t3=dict(noise_kind="t3"), aniso=dict(noise_kind="aniso"), dnoise=dict(noise_kind="dnoise"), c50=dict(n_cand=50), c1000=dict(n_cand=1000),
                 i5=dict(n_init=5), i20=dict(n_init=20), long=dict(n_steps=30))
 
 for name, attrs in VARIANTS.items():
@@ -43,7 +44,7 @@ for name, attrs in VARIANTS.items():
 def jobs(group, seeds):
     if group == "baselines":
         return [(p, s, nz, f"{IDENT}+{a}", sd) for p in ("small", "smallwide") for s, nz in sb.configs(p)
-                for a in ("maxmin", "blade") for sd in seeds]
+                for a in (os.environ["RULES"].split(",") if os.environ.get("RULES") else ("maxmin", "blade")) for sd in seeds]
     return [("small_" + group, s, nz, f"{IDENT}+{a}", sd) for s, nz in sb.configs("small") for a in RULES for sd in seeds]
 
 
