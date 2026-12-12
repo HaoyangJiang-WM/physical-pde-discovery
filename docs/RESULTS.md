@@ -1223,3 +1223,25 @@ D-optimal design. Share of D-optimal's gain in log det(A^T A) over random that s
 
 So in higher dimension what space filling lacks is only the noise model, and on these systems 21 points already
 bring every rule near the ceiling after 11 experiments.
+
+## 25. Real data: two public data sets checked, neither can rank the rules
+
+`src/realdata_check.py` -> `results/realdata_check.json` (data not redistributed; `data/` is git-ignored).
+
+| data set | samples | model | 1 - R^2 (all samples, least squares) | E-SINDy support on all samples |
+|---|---|---|---|---|
+| Silverbox (Wigren & Schoukens 2013), y'' | 80,411 | monomials <= 3 in (y, y', u) | 2.9e-5 | y, u |
+| chemostat (Blasius et al. 2020), A' | 1,894 | monomials <= 2 / <= 3 in (A, R) | 0.91 / 0.90 | 1, R, R^2 / A, AR, AR^2 |
+| chemostat, R' | 1,894 | same | 0.93 / 0.91 | 1, A, A^2 / 1, A, A^2, A^3 |
+
+- Silverbox: derivatives by spectral differentiation in the excited band (0-200 Hz). Almost noise-free, and the
+  cubic and damping terms have normalised coefficients 0.03-0.09 < lambda. The model is linear, J is constant,
+  S is the same everywhere: every rule recovers it; nothing to rank.
+- Chemostat: daily samples, three-point derivatives. A two-species polynomial model explains 7-10% of the
+  derivative variance (unobserved states: eggs, nitrogen; counting noise), and the support changes with the
+  library degree: no reference model to recover.
+- Initial-rate enzyme kinetics were considered and not tried: one equation, noise mainly in the measured rate,
+  pools of tens of points.
+
+A real test needs several coupled equations, non-negligible state noise, measurable derivatives and many
+candidate experiments. In the paper's limitations.
